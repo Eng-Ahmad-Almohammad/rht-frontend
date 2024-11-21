@@ -44,7 +44,6 @@
     "import/no-mutable-exports": "error",
     "import/named": "error",
     "import/first": "error",
-    "import/no-unresolved": "error",
     "import/newline-after-import": ["error", { "count": 1 }],
     "import/no-unassigned-import": [
       "error",
