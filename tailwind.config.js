@@ -8,8 +8,15 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: 'var(--background)',
-        foreground: 'var(--foreground)'
+        primary: {
+          darkGreen: '#3E4B39'
+        },
+        secondary: {
+          gray: '#D9D9D9',
+          darkGold: '#9B8B72',
+          lightGray: '#F8F8F8',
+          hoverGray: 'rgba(178.50, 178.50, 178.50, 0.15)'
+        }
       }
     }
   },
