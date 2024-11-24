@@ -5,21 +5,26 @@ import Avatar from './Avatar';
 import Link from 'next/link';
 import DropDownSettings from './Header_SettingsMenu';
 import DropDownReports from './Header_ReportMenu';
+import { useTranslation } from 'react-i18next';
 
-const Header = () => {
+const Header = ({ locale }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
-
+  const { t } = useTranslation('header');
   return (
     <div className="w-full bg-primary-darkGreen px-2 text-white">
       <div className="flex items-center justify-between py-2 gap-5">
         {/* Logo and Title */}
         <div className="flex items-center gap-4">
           <Image src="/Logo.png" width={50} height={50} alt="logo" />
-          <h5 className="text-base">Colonel Ahmed Mohammed</h5>
+          <h5 className="text-base">
+            {locale === 'en'
+              ? 'Colonel Ahmed Mohammed'
+              : 'المقدم عبدالرحمن محمد'}
+          </h5>
         </div>
 
         {/* Burger Menu Button */}
@@ -46,52 +51,51 @@ const Header = () => {
         {/* Desktop Navigation */}
         <div className="hidden lg:flex items-center gap-4 w-8/12 justify-between">
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            Users
+            {t('users')}
           </Link>
-          <DropDownSettings />
+          <DropDownSettings t={t} />
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            Accepted Students
-          </Link>
-          <Link href="#" className="text-base hover:text-secondary-darkGold">
-            Processing Transfers
+            {t('acceptedStudents')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            Add Objectors
+            {t('processingTransfers')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            Humanitarian Cases
+            {t('addObjectors')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            The Record
+            {t('humanitarianCases')}
           </Link>
-          <DropDownReports />
+          <Link href="#" className="text-base hover:text-secondary-darkGold">
+            {t('theRecord')}
+          </Link>
+          <DropDownReports t={t} />
         </div>
 
-        {/* Avatar */}
-        <Avatar />
+        <Avatar t={t} />
       </div>
 
       {/* Mobile and Tablet Navigation */}
       {isMenuOpen && (
         <div className="lg:hidden bg-primary-darkGreen flex flex-col gap-2 py-2">
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            Users
+            {t('users')}
           </Link>
           <DropDownSettings />
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            Accepted Students
+            {t('acceptedStudents')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            Processing Transfers
+            {t('processingTransfers')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            Add Objectors
+            {t('addObjectors')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            Humanitarian Cases
+            {t('humanitarianCases')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            The Record
+            {t('theRecord')}
           </Link>
           <DropDownReports />
         </div>

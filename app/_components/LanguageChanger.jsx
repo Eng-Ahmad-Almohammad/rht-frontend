@@ -3,15 +3,15 @@
 import { useRouter, usePathname } from 'next/navigation';
 import { useCurrentLocale } from 'next-i18n-router/client';
 import i18nConfig from '@/i18nConfig';
+import Image from 'next/image';
 
 const LanguageChanger = () => {
   const currentLocale = useCurrentLocale(i18nConfig);
   const router = useRouter();
   const currentPathname = usePathname();
 
-  const handleChange = e => {
-    const newLocale = e.target.value;
-
+  const handleChange = newLocale => {
+    if (newLocale === currentLocale) return;
     // set cookie for next-i18n-router
     const days = 30;
     const date = new Date();
@@ -29,15 +29,17 @@ const LanguageChanger = () => {
         currentPathname.replace(`/${currentLocale}`, `/${newLocale}`)
       );
     }
-
     router.refresh();
   };
 
   return (
-    <select onChange={handleChange} value={currentLocale}>
-      <option value="en">English</option>
-      <option value="ar">العربية</option>
-    </select>
+    <div
+      onClick={() => handleChange(currentLocale === 'ar' ? 'en' : 'ar')}
+      className="cursor-pointer flex justify-between px-4 py-2 text-black hover:bg-gray-100 hover:text-secondary-darkGold"
+    >
+      <button>{currentLocale === 'ar' ? 'English' : 'العربية'}</button>
+      <Image src="/Language.png" width={25} height={25} alt="logo" />
+    </div>
   );
 };
 
