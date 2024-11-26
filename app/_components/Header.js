@@ -3,11 +3,11 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Avatar from './Avatar';
 import Link from 'next/link';
-import DropDownSettings from './Header_SettingsMenu';
-import DropDownReports from './Header_ReportMenu';
+import DropDownSettings from './HeaderSettingsMenu';
+import DropDownReports from './HeaderReportMenu';
 import { useTranslation } from 'react-i18next';
 
-const Header = ({ locale }) => {
+const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const toggleMenu = () => {
@@ -20,11 +20,6 @@ const Header = ({ locale }) => {
         {/* Logo and Title */}
         <div className="flex items-center gap-4">
           <Image src="/Logo.png" width={50} height={50} alt="logo" />
-          <h5 className="text-base">
-            {locale === 'en'
-              ? 'Colonel Ahmed Mohammed'
-              : 'المقدم عبدالرحمن محمد'}
-          </h5>
         </div>
 
         {/* Burger Menu Button */}
