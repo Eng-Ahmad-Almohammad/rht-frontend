@@ -1,4 +1,3 @@
-import LanguageChanger from '@/app/components/LanguageChanger';
 import initTranslations from '@/app/i18n';
 
 const Page = async ({ params }) => {
@@ -7,7 +6,6 @@ const Page = async ({ params }) => {
   return (
     <>
       <h1>{t('hello')}</h1>
-      <LanguageChanger />
     </>
   );
 };
