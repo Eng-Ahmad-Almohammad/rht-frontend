@@ -1,0 +1,16 @@
+{
+  "login": "Login",
+  "username": "Username",
+  "password": "Password",
+  "newPassword": "New Password",
+  "confirmNewPassword": "Confirm New Password",
+  "signin": "Login",
+  "militaryLogo": "Military Logo",
+  "forgetPassword": "Forget Password?",
+  "mainTitle": "Directorate of Military Education and Culture",
+  "validation": {
+    "required": "This field is required.",
+    "onlyDigits": "Only digits are allowed."
+  },
+  "forgetPasswordTitle": "Forget Password"
+}

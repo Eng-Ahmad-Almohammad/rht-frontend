@@ -1,0 +1,8 @@
+{
+  "verificationCode": "رمز التحقق",
+  "invalid": "رمز التحقق غير صالح",
+  "validation": {
+    "required": "هذا الحقل مطلوب.",
+    "onlyDigits": "يجب أن يحتوي على أرقام فقط."
+  }
+}
