@@ -1,0 +1,8 @@
+{
+  "confirm": "Confirm",
+  "verify": "Verify",
+  "resend": "Resend",
+  "cancel": "Cancel",
+  "verifyByPhone": "Verify By Phone",
+  "verifyByEmail": "Verify By Email"
+}

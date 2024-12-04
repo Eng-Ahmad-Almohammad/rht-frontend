@@ -1,0 +1,138 @@
+import NextAuth, { CredentialsSignin } from 'next-auth';
+import Credentials from 'next-auth/providers/credentials';
+import { verifyLoginOTP, getRefreshToken } from '@/lib/auth';
+import { jwtDecode } from 'jwt-decode';
+import { NextResponse } from 'next/server';
+
+class InvalidLoginError extends CredentialsSignin {
+  code = 400;
+}
+
+class ServerError extends CredentialsSignin {
+  code = 500;
+}
+
+export const { handlers, signIn, signOut, auth } = NextAuth({
+  trustHost: true,
+  pages: {
+    signIn: '/login'
+  },
+  session: {
+    strategy: 'jwt'
+  },
+  callbacks: {
+    authorized({ auth, request }) {
+      // check user is logedin
+      const isLoggedIn = !!auth?.user;
+      if (
+        !isLoggedIn &&
+        (request.nextUrl.pathname.includes('/login') ||
+          request.nextUrl.pathname.includes('/forget-password') ||
+          request.nextUrl.pathname.includes('/forget-password-otp'))
+      ) {
+        return true;
+      }
+      if (
+        isLoggedIn &&
+        (request.nextUrl.pathname.includes('/login') ||
+          request.nextUrl.pathname.includes('/forget-password') ||
+          request.nextUrl.pathname.includes('/forget-password-otp'))
+      ) {
+        return NextResponse.redirect(new URL('/', request.nextUrl));
+      }
+      const mustChangePassword = auth?.user?.mustChangePassword;
+      if (
+        isLoggedIn &&
+        mustChangePassword === true &&
+        request.nextUrl.pathname.includes('/change-password')
+      ) {
+        return true;
+      }
+      if (mustChangePassword === true) {
+        return NextResponse.redirect(
+          new URL('/change-password', request.nextUrl)
+        );
+      }
+      return isLoggedIn;
+    },
+    async jwt({ token, user }) {
+      // First time JWT is created, add user info to the token
+
+      if (user) {
+        token.id = user.id;
+        token.isAdmin = user.isAdmin;
+        token.token = user.token;
+        token.refresh = user.refresh;
+        token.accessTokenExpires = user.exp;
+        token.iat = user.iat;
+        token.mustChangePassword = user.mustChangePassword;
+        token.permissions = user.permissions;
+      } else {
+        const currentTime = Math.floor(Date.now() / 1000);
+        if (currentTime >= token?.accessTokenExpires) {
+          const refreshToken = JSON.stringify({ refresh: token?.refresh });
+          const newToken = await getRefreshToken(refreshToken);
+          const jsonResponse = await newToken.json();
+          token.token = jsonResponse.access;
+          const decodedJWT = jwtDecode(jsonResponse.access);
+          token.accessTokenExpires = decodedJWT.exp;
+        }
+      }
+      return token;
+    },
+    session({ session, token }) {
+      // Send token properties to the client-side session object
+      session.user.id = token.id;
+      session.user.isAdmin = token.isAdmin;
+      session.user.token = token.token;
+      session.user.refresh = token.refresh;
+      session.user.accessTokenExpires = token.accessTokenExpires;
+      session.user.iat = token.iat;
+      session.user.permissions = token.permissions;
+      session.user.mustChangePassword = token.mustChangePassword;
+      return session;
+    }
+  },
+
+  providers: [
+    Credentials({
+      credentials: {
+        otpNumber: {}
+      },
+      //! give the user the credentials he have when he trying to login in to system
+      async authorize(credentials) {
+        let user = null;
+        const bodyJs = JSON.stringify({
+          // eslint-disable-next-line camelcase
+          otp_number: credentials.otpNumber
+        });
+        const response = await verifyLoginOTP(bodyJs);
+        if (response === null) {
+          throw new ServerError();
+        }
+        if (response.ok) {
+          const jsonResponse = await response.json();
+          const decodedJWT = jwtDecode(jsonResponse.access);
+          user = {
+            id: decodedJWT.user_id,
+            token: jsonResponse.access,
+            refresh: jsonResponse.refresh,
+            isAdmin: decodedJWT.is_admin,
+            exp: decodedJWT.exp,
+            iat: decodedJWT.iat,
+            mustChangePassword: decodedJWT.must_change_password,
+            permissions: decodedJWT.permissions
+          };
+        } else {
+          const jsonRes = await response.json();
+          throw new InvalidLoginError(jsonRes.otp_number[0]);
+        }
+        if (!user) {
+          return null;
+        }
+
+        return user;
+      }
+    })
+  ]
+});

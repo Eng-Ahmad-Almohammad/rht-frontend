@@ -1,0 +1,20 @@
+{
+  "login": "تسجيل الدخول",
+  "username": "اسم المستخدم",
+  "password": "كلمة المرور",
+  "newPassword": "كلمة المرور الجديدة",
+  "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+  "signin": "دخول",
+  "militaryLogo": "شعار الجيش العربي",
+  "forgetPassword": "نسيت كلمة المرور؟",
+  "mainTitle": "مديرية التربية والتعليم والثقافة العسكرية",
+  "validation": {
+    "required": "هذا الحقل مطلوب.",
+    "onlyDigits": "يجب أن يحتوي على أرقام فقط."
+  },
+  "forgetPasswordTitle": "نسيت كلمة المرور",
+  "failedToSendOTP": "تعذر إرسال رمز التحقق",
+  "invalidUsername": "اسم المستخدم غير مستعمل",
+  "failedToResetPassword": "فشل إعادة تعيين كلمة المرور",
+  "successResetPassword": "تم إعادة تعيين كلمة المرور"
+}

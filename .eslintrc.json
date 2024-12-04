@@ -66,7 +66,6 @@
     "no-multiple-empty-lines": ["error", { "max": 1 }],
     "no-console": ["error", { "allow": ["warn", "error"] }],
     "comma-dangle": ["error", "never"],
-    "space-before-function-paren": ["error", "always"],
     "consistent-return": "error",
     "prefer-arrow-callback": "error",
     "prefer-const": "error",
@@ -85,6 +84,7 @@
     "*.config.js",
     "config.js",
     ".next",
-    ".turbo"
+    ".turbo",
+    "LoadingProcess.jsx"
   ]
 }
