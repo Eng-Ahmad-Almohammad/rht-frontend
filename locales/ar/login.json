@@ -12,5 +12,9 @@
     "required": "هذا الحقل مطلوب.",
     "onlyDigits": "يجب أن يحتوي على أرقام فقط."
   },
-  "forgetPasswordTitle": "نسيت كلمة المرور"
+  "forgetPasswordTitle": "نسيت كلمة المرور",
+  "failedToSendOTP": "تعذر إرسال رمز التحقق",
+  "invalidUsername": "اسم المستخدم غير مستعمل",
+  "failedToResetPassword": "فشل إعادة تعيين كلمة المرور",
+  "successResetPassword": "تم إعادة تعيين كلمة المرور"
 }

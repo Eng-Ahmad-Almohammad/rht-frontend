@@ -12,5 +12,9 @@
     "required": "This field is required.",
     "onlyDigits": "Only digits are allowed."
   },
-  "forgetPasswordTitle": "Forget Password"
+  "forgetPasswordTitle": "Forget Password",
+  "failedToSendOTP": "Failed to send OTP",
+  "invalidUsername": "Invalid Username",
+  "failedToResetPassword": "Failed to reset password",
+  "successResetPassword": "Successfully reset password"
 }

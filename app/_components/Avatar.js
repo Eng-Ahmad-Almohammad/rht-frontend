@@ -1,6 +1,7 @@
 'use client';
 
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
+import { signOut } from 'next-auth/react';
 
 import Link from 'next/link';
 import LanguageChanger from '@/app/_components/LanguageChanger';
@@ -32,7 +33,7 @@ const Avatar = ({ t }) => {
           </Link>
         </MenuItem>
 
-        <MenuItem>
+        <MenuItem onClick={() => signOut()}>
           <Link
             href="#"
             className="flex justify-between px-4 py-2 text-sm text-black data-[focus]:bg-gray-100  data-[focus]:text-secondary-darkGold  "
