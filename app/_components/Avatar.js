@@ -1,12 +1,14 @@
 'use client';
 
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
+import { signOut, useSession } from 'next-auth/react';
 
 import Link from 'next/link';
 import LanguageChanger from '@/app/_components/LanguageChanger';
 import Image from 'next/image';
 
 const Avatar = ({ t, locale }) => {
+  const { data } = useSession();
   return (
     <Menu
       as="div"
@@ -25,7 +27,7 @@ const Avatar = ({ t, locale }) => {
         </MenuItem>
         <MenuItem>
           <Link
-            href={`/profile/${1}`}
+            href={`/profile/${data?.user.id}`}
             className="flex justify-between px-4 py-2 text-sm text-black data-[focus]:bg-gray-100  data-[focus]:text-secondary-darkGold  "
           >
             {t('myProfile')}
@@ -35,7 +37,7 @@ const Avatar = ({ t, locale }) => {
           </Link>
         </MenuItem>
 
-        <MenuItem>
+        <MenuItem onClick={() => signOut()}>
           <Link
             href="#"
             className="flex justify-between px-4 py-2 text-sm text-black data-[focus]:bg-gray-100  data-[focus]:text-secondary-darkGold  "

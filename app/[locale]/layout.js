@@ -5,6 +5,7 @@ import TranslationsProvider from '@/app/_components/TranslationsProvider';
 import initTranslations from '@/app/i18n';
 import '@/app/styles/globals.css';
 import 'react-toastify/dist/ReactToastify.css';
+import { SessionProvider } from 'next-auth/react';
 
 const i18nNameSpaces = ['translation'];
 
@@ -30,7 +31,9 @@ const RootLayout = async ({ children, params }) => {
         resources={resources}
       >
         <body className={'h-full w-full'}>
-          <main>{children}</main>
+          <SessionProvider>
+            <main className="w-full min-h-screen">{children}</main>
+          </SessionProvider>
         </body>
       </TranslationsProvider>
     </html>
