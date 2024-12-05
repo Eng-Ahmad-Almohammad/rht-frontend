@@ -432,7 +432,7 @@ const EditUser = ({ id }) => {
                 )}
                 <div className="col-span-1 px-2 mb-4 flex items-end">
                   <Link
-                    href="/change_password"
+                    href={`/user/${id}/change_password`}
                     className="text-center bg-primary-darkGreen text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen w-full md:w-fit"
                   >
                     {t('changePassword')}

@@ -70,7 +70,7 @@
     "prefer-arrow-callback": "error",
     "prefer-const": "error",
     "require-await": "error",
-    "camelcase": "warn",
+    "camelcase": "off",
     "eqeqeq": "error",
     "strict": ["error", "global"],
     "indent": ["warn", 2],

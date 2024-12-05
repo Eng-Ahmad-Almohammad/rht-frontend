@@ -11,7 +11,7 @@ import LoadingProcess from '@/app/_components/LoadingProcess';
 import { ChangePassword } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
 
-const AdminChangePassword = () => {
+const AdminChangePassword = ({ id }) => {
   const { t } = useTranslation(['translation']);
   const tranValidation = changePasswordSchema(t);
   const { i18n } = useTranslation();
@@ -45,7 +45,7 @@ const AdminChangePassword = () => {
       const changePassword = {
         password: password
       };
-      const response = await ChangePassword(changePassword);
+      const response = await ChangePassword(id, changePassword);
       if (response === null) {
         toast.error(t(`${validations}:failedToUpdatePassword`));
         setLoading(false);

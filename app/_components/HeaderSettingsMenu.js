@@ -18,7 +18,7 @@ const DropDownSettings = ({ t }) => {
     },
     {
       name: t('priorities'),
-      href: '#'
+      href: '/settings/all-priorities'
     }
   ];
   return (
