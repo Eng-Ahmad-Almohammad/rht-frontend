@@ -152,7 +152,6 @@ const AdminChangePassword = () => {
             </div>
           </form>
 
-          {/* Action Buttons */}
           <div className="flex flex-wrap gap-3 justify-end px-2 sm:px-3">
             <button
               disabled={loading}
