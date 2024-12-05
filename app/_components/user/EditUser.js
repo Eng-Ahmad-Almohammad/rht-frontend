@@ -193,7 +193,7 @@ const EditUser = ({ id }) => {
   return (
     <>
       <ToastContainer
-        position="top-right"
+        position="top-center"
         autoClose={5000}
         hideProgressBar={false}
         newestOnTop={false}
@@ -202,7 +202,7 @@ const EditUser = ({ id }) => {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="colored"
+        theme="light"
       />
       <div className="grid grid-cols-12 p-5 gap-4">
         <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
