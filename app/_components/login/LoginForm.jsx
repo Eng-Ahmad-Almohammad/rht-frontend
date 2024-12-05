@@ -12,7 +12,7 @@ import LoadingProcess from '@/app/_components/LoadingProcess';
 import { ToastContainer, toast } from 'react-toastify';
 
 const LoginForm = () => {
-  const { t } = useTranslation(['login', 'toast']);
+  const { t } = useTranslation(['translation']);
   const [passwordToggle, setPasswordToggle] = useState(true);
   const [formErrors, setFormErrors] = useState([]);
   const [showOTP, setShowOTP] = useState(false);

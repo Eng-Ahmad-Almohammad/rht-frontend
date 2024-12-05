@@ -13,13 +13,7 @@ import { toast } from 'react-toastify';
 
 const ForgetPasswordForm = () => {
   const router = useRouter();
-  const { t } = useTranslation([
-    'login',
-    'otp',
-    'buttons',
-    'userProfile',
-    'toast'
-  ]);
+  const { t } = useTranslation(['translation']);
   const [toggle, setToggle] = useState(true);
   const [confirmToggle, setConfirmToggle] = useState(true);
   const [formErrors, setFormErrors] = useState([]);
@@ -140,7 +134,7 @@ const ForgetPasswordForm = () => {
               className={`${resend ? 'cursor-not-allowed' : ''}`}
               disabled={resend}
             >
-              {t('resend', { ns: 'buttons' })}
+              {t('resend', { ns: 'translation' })}
             </button>
           </div>
         </div>
@@ -200,7 +194,7 @@ const ForgetPasswordForm = () => {
           {loading ? (
             <LoadingProcess width={50} height={25} />
           ) : (
-            t('confirm', { ns: 'buttons' })
+            t('confirm', { ns: 'translation' })
           )}
         </button>
       </div>

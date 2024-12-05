@@ -1,6 +1,6 @@
 'use server';
 
-import ChangePassword from '@/app/_components/login/ChangePassword';
+import ChangePassword from '@/app/_components/user/AdminChangePassword';
 
 const page = () => {
   return <ChangePassword />;

@@ -12,7 +12,7 @@ import LoadingProcess from '@/app/_components/LoadingProcess';
 
 const UsernameForm = () => {
   const router = useRouter();
-  const { t } = useTranslation(['login', 'buttons']);
+  const { t } = useTranslation(['translation']);
   const [formErrors, setFormErrors] = useState([]);
   const [username, setUsername] = useState('');
   const [loadingVerifyByPhone, setLoadingVerifyByPhone] = useState(false);
@@ -100,7 +100,7 @@ const UsernameForm = () => {
           {loadingVerifyByPhone ? (
             <LoadingProcess width={50} height={25} />
           ) : (
-            t('verifyByPhone', { ns: 'buttons' })
+            t('verifyByPhone', { ns: 'translation' })
           )}
         </button>
 
@@ -112,7 +112,7 @@ const UsernameForm = () => {
           {loadingVerifyByEmail ? (
             <LoadingProcess width={50} height={25} />
           ) : (
-            t('verifyByEmail', { ns: 'buttons' })
+            t('verifyByEmail', { ns: 'translation' })
           )}
         </button>
       </div>

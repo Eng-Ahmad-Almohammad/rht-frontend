@@ -1,0 +1,57 @@
+'use client';
+
+import React from 'react';
+
+const ListTable = ({ columns, rows }) => {
+  return (
+    <div className="w-full border border-gray-300">
+      <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300">
+        {columns.map((value, index) => {
+          // Check if it's the action column
+          const isActionColumn = index === columns.length - 1;
+          return (
+            <li
+              key={`column-${index}`}
+              className={`${
+                isActionColumn ? 'flex-1' : 'flex-1'
+              } text-center font-bold p-2 border-r border-gray-300`}
+            >
+              {value}
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Body */}
+      {rows?.map((row, rowIndex) => {
+        const rowClass = rowIndex % 2 === 1 ? 'bg-secondary-gridColor' : '';
+
+        return (
+          <ul
+            key={`row-${rowIndex}`}
+            className={`flex border-b border-gray-300 hover:bg-secondary-hoverGray ${rowClass}`}
+          >
+            {Object.keys(row).map((key, cellIndex) => {
+              const cell = row[key];
+              // Check if it's the action column
+              const isActionColumn = cellIndex === Object.keys(row).length - 1;
+
+              return (
+                <li
+                  key={`cell-${rowIndex}-${cellIndex}`}
+                  className={`${
+                    isActionColumn ? 'flex-1' : 'flex-1'
+                  } text-center p-2 border-r border-gray-300  table-cells break-words`}
+                >
+                  {cell}
+                </li>
+              );
+            })}
+          </ul>
+        );
+      })}
+    </div>
+  );
+};
+
+export default ListTable;

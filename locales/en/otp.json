@@ -1,8 +1,0 @@
-{
-  "verificationCode": "Verify Code",
-  "invalid": "Invalid OTP",
-  "validation": {
-    "required": "This field is required.",
-    "onlyDigits": "Only digits are allowed."
-  }
-}
