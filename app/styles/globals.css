@@ -18,3 +18,7 @@ body {
   padding: 0;
   font-family: Arial, sans-serif;
 }
+.table-cells {
+  word-wrap: break-word;
+  word-break: break-word;
+}

@@ -10,15 +10,16 @@ module.exports = {
       colors: {
         primary: {
           darkGreen: '#3E4B39',
-          loginBg: '#f5f5f1',
-          lightBrown: '#9B8B72'
+          hoverDarkGreen: 'rgba(62, 75, 57, 0.60)',
+          bgPage: '#EFEFEF',
+          red: '#CC0000'
         },
         secondary: {
           gray: '#D9D9D9',
           darkGold: '#9B8B72',
           lightGray: '#F8F8F8',
           hoverGray: 'rgba(178.50, 178.50, 178.50, 0.15)',
-          lightGreen: '#59734f'
+          gridColor: '#EBEBEB'
         }
       }
     }

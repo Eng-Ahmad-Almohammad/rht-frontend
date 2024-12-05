@@ -3,17 +3,17 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Avatar from './Avatar';
 import Link from 'next/link';
-import DropDownSettings from './HeaderSettingsMenu';
-import DropDownReports from './HeaderReportMenu';
+import DropDownSettings from '@/app/_components/HeaderSettingsMenu';
+import DropDownReports from '@/app/_components/HeaderReportMenu';
 import { useTranslation } from 'react-i18next';
 
-const Header = () => {
+const Header = ({ locale }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
-  const { t } = useTranslation('header');
+  const { t } = useTranslation('translation');
   return (
     <div className="w-full bg-primary-darkGreen px-2 text-white">
       <div className="flex items-center justify-between py-2 gap-5">
@@ -45,11 +45,17 @@ const Header = () => {
 
         {/* Desktop Navigation */}
         <div className="hidden lg:flex items-center gap-4 w-8/12 justify-between">
-          <Link href="#" className="text-base hover:text-secondary-darkGold">
+          <Link
+            href="/users"
+            className="text-base hover:text-secondary-darkGold"
+          >
             {t('users')}
           </Link>
           <DropDownSettings t={t} />
-          <Link href="#" className="text-base hover:text-secondary-darkGold">
+          <Link
+            href="/accepted-students"
+            className="text-base hover:text-secondary-darkGold"
+          >
             {t('acceptedStudents')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
@@ -67,7 +73,7 @@ const Header = () => {
           <DropDownReports t={t} />
         </div>
 
-        <Avatar t={t} />
+        <Avatar t={t} locale={locale} />
       </div>
 
       {/* Mobile and Tablet Navigation */}

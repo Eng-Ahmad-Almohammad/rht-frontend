@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 const Page = async ({ params }) => {
   const { locale } = await params;
-  const { t } = await initTranslations(locale, ['login']);
+  const { t } = await initTranslations(locale, ['translation']);
   return (
     <>
       {/* Desktop Layout */}

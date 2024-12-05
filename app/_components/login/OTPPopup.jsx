@@ -20,7 +20,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
   const [verifyLoading, setVerifyLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [disableResend, setDisableResend] = useState(false);
-  const { t } = useTranslation(['otp', 'buttons', 'toast']);
+  const { t } = useTranslation(['translation']);
   const router = useRouter();
 
   useEffect(() => {
@@ -137,7 +137,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
                   {verifyLoading ? (
                     <LoadingProcess width={50} height={25} />
                   ) : (
-                    t('verify', { ns: 'buttons' })
+                    t('verify', { ns: 'translation' })
                   )}
                 </button>
                 <button
@@ -148,7 +148,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
                   {resendLoading ? (
                     <LoadingProcess width={50} height={25} />
                   ) : (
-                    t('resend', { ns: 'buttons' })
+                    t('resend', { ns: 'translation' })
                   )}
                 </button>
               </div>
@@ -160,7 +160,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
                 onClick={onClose}
                 className="w-full py-2.5 border border-red-500 text-red-500 rounded-md hover:bg-red-50 transition-colors font-medium"
               >
-                {t('cancel', { ns: 'buttons' })}
+                {t('cancel', { ns: 'translation' })}
               </button>
             </div>
           </div>
