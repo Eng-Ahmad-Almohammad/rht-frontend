@@ -8,8 +8,8 @@ import { signOut } from 'next-auth/react';
 
 import { toast, ToastContainer } from 'react-toastify';
 import LoadingProcess from '@/app/_components/LoadingProcess';
-import { ChangePassword } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
+import { changePassword } from '@/lib/auth';
 
 const AdminChangePassword = ({ id }) => {
   const { t } = useTranslation(['translation']);
@@ -42,10 +42,10 @@ const AdminChangePassword = ({ id }) => {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
     } else {
       setFormErrors([]);
-      const changePassword = {
+      const change_password = {
         password: password
       };
-      const response = await ChangePassword(id, changePassword);
+      const response = await changePassword(id, change_password);
       if (response === null) {
         toast.error(t(`${validations}:failedToUpdatePassword`));
         setLoading(false);
