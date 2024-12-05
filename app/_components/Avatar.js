@@ -6,26 +6,47 @@ import { signOut, getSession } from 'next-auth/react';
 import Link from 'next/link';
 import LanguageChanger from '@/app/_components/LanguageChanger';
 import Image from 'next/image';
+import { signOut, getSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
+import { GetCurrentUserData } from '@/lib/actions';
+import { useTranslation } from 'react-i18next';
 
-const Avatar = ({ t, locale }) => {
-  const [session, setSession] = useState();
-  const setUserSession = async () => {
-    setSession(await getSession());
-  };
+const Avatar = ({ t }) => {
+  // eslint-disable-next-line no-unused-vars
+  const [session, setSession] = useState({});
+  const [response, setResponse] = useState({});
+
+  const { i18n } = useTranslation();
+  const locale = i18n.language;
 
   useEffect(() => {
-    setUserSession();
+    // eslint-disable-next-line consistent-return
+    const fetchData = async () => {
+      try {
+        const data = await getSession();
+        setSession(data);
+
+        if (data?.user?.id) {
+          const userData = await GetCurrentUserData(data.user.id);
+          setResponse(userData);
+        }
+      } catch (error) {
+        return error;
+      }
+    };
+    fetchData();
   }, []);
+
   return (
     <Menu
       as="div"
       className={`relative inline-block text-left ${locale === 'en' ? 'ml-auto' : 'mr-auto'}`}
     >
       <MenuButton className="inline-flex  justify-center w-11 rounded-full bg-secondary-gray p-3 text-sm font-semibold text-white ">
-        S
+        {locale === 'ar'
+          ? response?.responseBody?.full_name_ar?.charAt(0)
+          : response?.responseBody?.full_name_en?.charAt(0)}
       </MenuButton>
-
       <MenuItems
         transition
         className={`absolute ${locale === 'en' ? 'right-0' : 'left-0'}  z-10 mt-2 w-52 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black/5 transition focus:outline-none data-[closed]:scale-95 data-[closed]:transform data-[closed]:opacity-0 data-[enter]:duration-100 data-[leave]:duration-75 data-[enter]:ease-out data-[leave]:ease-in`}
@@ -45,7 +66,7 @@ const Avatar = ({ t, locale }) => {
           </Link>
         </MenuItem>
 
-        <MenuItem onClick={() => signOut()}>
+        <MenuItem onClick={() => signOut({ callbackUrl: '/login' })}>
           <Link
             href="#"
             className="flex justify-between px-4 py-2 text-sm text-black data-[focus]:bg-gray-100  data-[focus]:text-secondary-darkGold  "
