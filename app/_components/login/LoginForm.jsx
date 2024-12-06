@@ -37,7 +37,7 @@ const LoginForm = () => {
     } else {
       const response = await sendLoginOTP({ username, password });
       if (response === null) {
-        toast.error(t('somethingWentWring', { ns: 'toast' }));
+        toast.error(t('somethingWentWring'));
       } else {
         if (response.isOK) {
           setCredentials({ username, password });
@@ -62,7 +62,7 @@ const LoginForm = () => {
           />
         </div>
         <h1 className="text-primary-lightBrown text-2xl font-bold mb-6 text-center">
-          {t('login')}
+          {t('signin')}
         </h1>
         <div className="mb-4">
           <label htmlFor="username" className="block text-sm font-medium mb-1">

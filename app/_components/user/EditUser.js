@@ -245,7 +245,7 @@ const EditUser = ({ id }) => {
                     className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="full_name_ar"
                   >
-                    {t('full_name_ar')} <span className="text-red-500">*</span>
+                    {t('userNameAr')} <span className="text-red-500">*</span>
                   </label>
                   <input
                     className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
@@ -261,7 +261,7 @@ const EditUser = ({ id }) => {
                     className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="full_name_en"
                   >
-                    {t('full_name_en')} <span className="text-red-500">*</span>
+                    {t('userNameEn')} <span className="text-red-500">*</span>
                   </label>
                   <input
                     className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
@@ -277,7 +277,7 @@ const EditUser = ({ id }) => {
                     className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="military_rank"
                   >
-                    {t('military_rank')} <span className="text-red-500">*</span>
+                    {t('militaryRank')} <span className="text-red-500">*</span>
                   </label>
                   <select
                     id="military_rank"
@@ -301,7 +301,7 @@ const EditUser = ({ id }) => {
                     className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="phone_number"
                   >
-                    {t('phone_number')} <span className="text-red-500">*</span>
+                    {t('phoneNumber')} <span className="text-red-500">*</span>
                   </label>
                   <input
                     className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"

@@ -3,32 +3,59 @@ import Image from 'next/image';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import FormErrorField from '@/app/_components/FormErrorField';
-import { changePasswordSchema } from '@/app/lib/zod';
+import { changePasswordSchema } from '@/lib/zod';
 import { useTranslation } from 'react-i18next';
+import { useSession, signOut } from 'next-auth/react';
+import { UpdateProfile } from '@/lib/actions';
+import { toast, ToastContainer } from 'react-toastify';
+import OTPPopup from '@/app/_components/user/OTPPopup';
+import LoadingProcess from '@/app/_components/LoadingProcess';
 
 const ChangePassword = () => {
-  const { t } = useTranslation(['userprofile']);
-  const tranValidation = changePasswordSchema(t);
+  const { t } = useTranslation(['translation']);
+  const { data } = useSession();
+  const [showOTP, setShowOTP] = useState(false);
+  const [password, setPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const [formErrors, setFormErrors] = useState([]);
 
-  const createUser = e => {
+  const handleSubmit = async e => {
     e.preventDefault();
+    setFormErrors([]);
+    setLoading(true);
+    const tranValidation = changePasswordSchema(t);
     const password = e.target.password.value;
     const confirmPassword = e.target.confirmPassword.value;
     const verifiedBy = e.target.verifiedBy.value;
-
     const validatedFields = tranValidation.safeParse({
       password: password,
-      confirmPassword: confirmPassword,
-      verifiedBy: verifiedBy
+      confirmPassword: confirmPassword
     });
 
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
     } else {
-      setFormErrors([]);
+      const response = await UpdateProfile({
+        is_phone_number: verifiedBy === 'phone_number'
+      });
+      if (response === null) {
+        toast.error(t('somethingWentWring'));
+      } else {
+        const { status } = response;
+        if (status === 401) {
+          signOut();
+          return;
+        }
+        if (status === 201) {
+          setPassword(password);
+          setShowOTP(true);
+        } else {
+          toast.error(t('contactAdmin'));
+        }
+      }
     }
+    setLoading(false);
   };
 
   return (
@@ -47,8 +74,8 @@ const ChangePassword = () => {
       </div>
       <div className="bg-white col-span-12 sm:col-start-3 sm:col-end-11 lg:col-start-5 lg:col-end-9 rounded-md p-4 sm:p-6">
         <form
-          id="AddUserForm"
-          onSubmit={e => createUser(e)}
+          onSubmit={e => handleSubmit(e)}
+          id="otp"
           className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6"
         >
           {/* Password Input */}
@@ -99,10 +126,11 @@ const ChangePassword = () => {
                   type="radio"
                   name="verifiedBy"
                   value="phone_number"
+                  defaultChecked
                   className="form-radio text-primary-darkGreen"
                 />
                 <span className="ml-2 px-2 text-gray-700">
-                  {t('phone_number')}
+                  {t('phoneNumber')}
                 </span>
               </label>
               <label className="inline-flex items-center">
@@ -115,27 +143,43 @@ const ChangePassword = () => {
                 <span className="ml-2 px-2 text-gray-700">{t('email')}</span>
               </label>
             </div>
-            <FormErrorField error={formErrors?.verifiedBy} />
           </div>
         </form>
 
         {/* Action Buttons */}
         <div className="flex flex-wrap gap-3 justify-between px-2 sm:px-3">
           <Link
-            href="#"
+            href={`/profile/${data?.user.id}`}
             className="bg-primary-red  w-full sm:w-[85px] p-3 text-white text-center rounded-md hover:bg-red-500"
           >
             {t('cancel')}
           </Link>
           <button
-            form="AddUserForm"
+            form="otp"
             type="submit"
-            className="text-center bg-primary-darkGreen  w-full sm:w-[85px] text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
+            className="flex justify-center text-center bg-primary-darkGreen  w-full sm:w-[85px] text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
           >
-            {t('save')}
+            {loading ? <LoadingProcess width={25} height={25} /> : t('save')}
           </button>
         </div>
       </div>
+      <OTPPopup
+        isOpen={showOTP}
+        onClose={() => setShowOTP(false)}
+        password={password}
+      />
+      <ToastContainer
+        position="top-center"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
     </div>
   );
 };

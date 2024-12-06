@@ -11,7 +11,7 @@ import { toast } from 'react-toastify';
 import LoadingProcess from '@/app/_components/LoadingProcess';
 
 const ChangePassword = () => {
-  const { t } = useTranslation(['userProfile']);
+  const { t } = useTranslation(['translation']);
   const { data } = useSession();
   const tranValidation = changePasswordSchema(t);
 
@@ -34,7 +34,7 @@ const ChangePassword = () => {
     } else {
       const response = await changePassword(data.user.id, { password });
       if (response === null) {
-        toast.error(t('somethingWentWring', { ns: 'toast' }));
+        toast.error(t('somethingWentWring'));
       } else {
         if (response.isOK) {
           signOut();

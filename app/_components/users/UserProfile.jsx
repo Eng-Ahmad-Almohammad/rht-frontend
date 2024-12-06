@@ -3,42 +3,44 @@ import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { getUser } from '@/lib/actions';
-import { toast } from 'react-toastify';
+import { GetCurrentUserData } from '@/lib/actions';
+import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from '@/auth';
 import Loading from '@/app/_components/Loading';
 import ChangePhone from './ChangePhone';
 
 const UserProfile = ({ id }) => {
-  const { t, i18n } = useTranslation(['userProfile', 'toast']);
+  const { t, i18n } = useTranslation(['translation']);
   const locale = i18n.language;
   const [userData, setUserData] = useState({});
   const [loading, setLoading] = useState(true);
-  const [showPhoneChange, setShowPhoneChange] = useState(false);
+  const [show, setShow] = useState(false);
+  const [fieldToChange, setFieldToChange] = useState('');
+  const [update, setUpdate] = useState(false);
 
   const getUserData = async () => {
-    const response = await getUser(id);
+    const response = await GetCurrentUserData(id);
 
     if (response === null) {
-      toast.error(t('somethingWentWring', { ns: 'toast' }));
+      toast.error(t('somethingWentWring'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
         signOut();
       } else if (status === 403) {
-        toast.error('dontHavePermission', { ns: 'toast' });
+        toast.error('dontHavePermission');
       } else if (status === 200) {
         setUserData(responseBody);
         setLoading(false);
       } else {
-        toast.error('Contact admin.');
+        toast.error(t('contactAdmin'));
       }
     }
   };
 
   useEffect(() => {
     getUserData();
-  }, []);
+  }, [update]);
   const createUser = e => {
     e.preventDefault();
   };
@@ -61,7 +63,7 @@ const UserProfile = ({ id }) => {
                 alt="logo"
               />
             </span>
-            <span className="px-2">{t('pageTittle')}</span>
+            <span className="px-2">{t('profile')}</span>
           </div>
           <div className="bg-white col-start-1 col-span-12 rounded-md p-4 sm:p-6">
             <form
@@ -158,7 +160,10 @@ const UserProfile = ({ id }) => {
                     value={userData?.phone_number}
                   />
                   <button
-                    onClick={() => setShowPhoneChange(true)}
+                    onClick={() => {
+                      setFieldToChange('phone');
+                      setShow(true);
+                    }}
                     className="text-center bg-primary-darkGreen text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen w-full md:w-auto"
                   >
                     {t('changePhoneNum')}
@@ -182,48 +187,50 @@ const UserProfile = ({ id }) => {
                     disabled
                     value={userData?.email}
                   />
-                  <Link
-                    href="#"
+                  <button
+                    onClick={() => {
+                      setFieldToChange('email');
+                      setShow(true);
+                    }}
                     className="text-center bg-primary-darkGreen text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen w-full md:w-auto"
                   >
                     {t('changeEmail')}
-                  </Link>
+                  </button>
                 </div>
               </div>
 
               <div className="col-span-1 px-2 sm:px-3 mb-4">
                 <Link
-                  href="/change-password"
+                  href="/profile/change-password"
                   className="text-center bg-primary-darkGreen text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen w-full md:w-fit"
                 >
                   {t('changePassword')}
                 </Link>
               </div>
             </form>
-
-            <div className="w-full flex-wrap flex flex-row justify-between">
-              <Link
-                href="#"
-                className="bg-primary-red p-3 text-white text-center rounded-md  w-full sm:w-[85px] hover:bg-red-500 mx-0 sm:mx-5"
-              >
-                {t('cancel')}
-              </Link>
-              <button
-                form="ProfileUserForm"
-                type="submit"
-                className="text-center bg-primary-darkGreen  w-full sm:w-[85px] text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
-              >
-                {t('save')}
-              </button>
-            </div>
           </div>
           <ChangePhone
-            isOpen={showPhoneChange}
-            onClose={() => setShowPhoneChange(false)}
+            isOpen={show}
+            onClose={() => setShow(false)}
             userID={id}
+            isPhoneNumber={fieldToChange === 'phone'}
+            update={update}
+            setUpdate={setUpdate}
           />
         </div>
       )}
+      <ToastContainer
+        position="top-center"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
     </div>
   );
 };

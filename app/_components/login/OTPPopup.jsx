@@ -53,15 +53,15 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
         });
         if (result.code === '400') {
           // eslint-disable-next-line camelcase
-          setFormErrors({ otp_number: [t('invalid')] });
+          setFormErrors({ otp_number: [t('invalidOTP')] });
         } else if (result.code === '500') {
-          toast.error(t('somethingWentWring', { ns: 'toast' }));
+          toast.error(t('somethingWentWring'));
         } else {
           router.push('/');
           router.refresh();
         }
       } catch (error) {
-        toast.error(t('somethingWentWring', { ns: 'toast' }));
+        toast.error(t('somethingWentWring'));
       }
     }
     setVerifyLoading(false);
@@ -74,11 +74,11 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
 
     const response = await sendLoginOTP({ username, password });
     if (response === null) {
-      toast.error(t('somethingWentWring', { ns: 'toast' }));
+      toast.error(t('somethingWentWring'));
       onClose();
     } else {
       if (response.isOK) {
-        toast.success(t('otpIsSent', { ns: 'toast' }));
+        toast.success(t('otpIsSent'));
       } else {
         onClose();
       }
@@ -137,7 +137,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
                   {verifyLoading ? (
                     <LoadingProcess width={50} height={25} />
                   ) : (
-                    t('verify', { ns: 'translation' })
+                    t('verify')
                   )}
                 </button>
                 <button
@@ -148,7 +148,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
                   {resendLoading ? (
                     <LoadingProcess width={50} height={25} />
                   ) : (
-                    t('resend', { ns: 'translation' })
+                    t('resend')
                   )}
                 </button>
               </div>
@@ -160,7 +160,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
                 onClick={onClose}
                 className="w-full py-2.5 border border-red-500 text-red-500 rounded-md hover:bg-red-50 transition-colors font-medium"
               >
-                {t('cancel', { ns: 'translation' })}
+                {t('cancel')}
               </button>
             </div>
           </div>

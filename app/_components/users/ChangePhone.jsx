@@ -6,20 +6,38 @@ import {
 } from '@headlessui/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { signOut } from 'next-auth/react';
 import FormErrorField from '@/app/_components/FormErrorField';
 import LoadingProcess from '@/app/_components/LoadingProcess';
-import { ToastContainer } from 'react-toastify';
+import { emailSchema, phoneNumberSchema, OTPSchema } from '@/lib/zod';
+import { UpdateProfile, verifyOTP } from '@/lib/actions';
+import { toast } from 'react-toastify';
 
-const ChangePhone = ({ isOpen, onClose }) => {
+const ChangePhone = ({ isOpen, onClose, isPhoneNumber, update, setUpdate }) => {
   const [otp, setOtp] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [email, setEmail] = useState('');
   const [formErrors, setFormErrors] = useState([]);
   const [loading, setLoading] = useState(false);
-  const { t } = useTranslation(['otp', 'buttons', 'toast', 'userProfile']);
+  const [sendOTP, setSendOTP] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const { t, i18n } = useTranslation(['translation']);
 
-  useEffect(() => {
+  const resetState = () => {
+    setOtp('');
+    setPhoneNumber('');
+    setEmail('');
     setFormErrors([]);
     setLoading(false);
+    setSendOTP(false);
+    setIsSubmitted(false);
+  };
+  const handleClose = () => {
+    resetState();
+    onClose();
+  };
+
+  useEffect(() => {
     if (isOpen) {
       document.body.classList.add('overflow-hidden');
     } else {
@@ -29,13 +47,113 @@ const ChangePhone = ({ isOpen, onClose }) => {
     return () => document.body.classList.remove('overflow-hidden');
   }, [isOpen]);
 
+  const handleSendOtp = async () => {
+    setLoading(true);
+    setFormErrors([]);
+    const schema = isPhoneNumber ? phoneNumberSchema(t) : emailSchema(t);
+    let validatedFields;
+    if (isPhoneNumber) {
+      validatedFields = schema.safeParse({
+        phoneNumber: phoneNumber
+      });
+    } else {
+      validatedFields = schema.safeParse({
+        email
+      });
+    }
+    if (!validatedFields.success) {
+      setFormErrors(validatedFields.error.flatten().fieldErrors);
+    } else {
+      let response;
+      if (isPhoneNumber) {
+        response = await UpdateProfile({
+          is_phone_number: true,
+          new_phone_number: phoneNumber
+        });
+      } else {
+        response = await UpdateProfile({
+          is_phone_number: false,
+          new_email: email
+        });
+      }
+      if (response === null) {
+        toast.error(t('somethingWentWring'));
+      } else {
+        const { status } = response;
+        if (status === 401) {
+          signOut();
+          return;
+        }
+        if (status === 201) {
+          setSendOTP(true);
+        } else {
+          toast.error(t('contactAdmin'));
+        }
+      }
+    }
+    setLoading(false);
+  };
+
+  const handleSubmit = async () => {
+    setIsSubmitted(true);
+    setFormErrors([]);
+    const schema = OTPSchema(t);
+
+    const validatedFields = schema.safeParse({
+      otp_number: otp
+    });
+
+    if (!validatedFields.success) {
+      setIsSubmitted(false);
+      setFormErrors(validatedFields.error.flatten().fieldErrors);
+    } else {
+      let response;
+      if (isPhoneNumber) {
+        response = await verifyOTP(
+          {
+            otp_number: otp,
+            phone_number: phoneNumber
+          },
+          i18n.language
+        );
+      } else {
+        response = await verifyOTP(
+          {
+            otp_number: otp,
+            email: email
+          },
+          i18n.language
+        );
+      }
+      if (response === null) {
+        toast.error(t('somethingWentWring'));
+        setIsSubmitted(false);
+      } else {
+        const { status, responseBody } = response;
+        if (status === 401) {
+          signOut();
+          return;
+        }
+        if (status === 200) {
+          handleClose();
+          toast.success(t('yourDataWasUpdated'));
+          setUpdate(!update);
+        } else if (status === 400) {
+          setIsSubmitted(false);
+          setFormErrors(responseBody);
+        } else {
+          toast.error(t('contactAdmin'));
+        }
+      }
+    }
+  };
   return (
     <Dialog
       open={isOpen}
       onClose={() => {
         // Prevent the dialog from closing on outside clicks
         if (isOpen) return;
-        onClose();
+        handleClose();
       }}
       className="relative z-50"
     >
@@ -49,81 +167,101 @@ const ChangePhone = ({ isOpen, onClose }) => {
             <div className="flex justify-between items-center mb-6">
               <DialogTitle className="text-xl font-semibold">OTP</DialogTitle>
               <button
-                onClick={onClose}
+                onClick={handleClose}
                 className="text-gray-400 hover:text-gray-600 transition-colors"
               >
                 X
               </button>
             </div>
 
-            <form>
+            <div>
               <label
                 className="block font-bold text-gray-600 mb-1"
-                htmlFor="phoneNumber"
+                htmlFor={isPhoneNumber ? 'phoneNumber' : 'email'}
               >
-                {t('phoneNumber', { ns: 'userProfile' })}{' '}
+                {isPhoneNumber ? t('phoneNumber') : t('email')}{' '}
                 <span className="text-red-500">*</span>
               </label>
               <div className="flex flex-wrap items-center gap-2">
                 <input
-                  id="phoneNumber"
-                  name="phoneNumber"
-                  type="text"
-                  value={phoneNumber}
-                  onChange={e => setPhoneNumber(e.target.value)}
+                  id={isPhoneNumber ? 'phoneNumber' : 'email'}
+                  name={isPhoneNumber ? 'phoneNumber' : 'email'}
+                  type={isPhoneNumber ? 'text' : 'email'}
+                  value={isPhoneNumber ? phoneNumber : email}
+                  onChange={e =>
+                    isPhoneNumber
+                      ? setPhoneNumber(e.target.value)
+                      : setEmail(e.target.value)
+                  }
                   className="w-full sm:w-auto flex-1 h-12 px-4 border border-gray-300 rounded-md text-right focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
                 />
                 <button
+                  onClick={handleSendOtp}
                   disabled={loading}
                   className={`w-full sm:w-auto px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium ${loading ? 'cursor-not-allowed' : ''}`}
                 >
                   {loading ? (
                     <LoadingProcess width={50} height={25} />
                   ) : (
-                    t('verify', { ns: 'buttons' })
+                    t('send')
                   )}
                 </button>
               </div>
-              <FormErrorField error={formErrors?.otp_number} />
-              <label
-                className="block font-bold text-gray-600 mb-1"
-                htmlFor="otp_number"
-              >
-                {t('verificationCode')} <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="otp_number"
-                name="otp_number"
-                type="text"
-                value={otp}
-                onChange={e => setOtp(e.target.value)}
-                className="w-full sm:w-auto flex-1 h-12 px-4 border border-gray-300 rounded-md text-right focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
-              />
-            </form>
-
-            <div className="mt-4">
-              <button
-                onClick={onClose}
-                className="w-full py-2.5 border border-red-500 text-red-500 rounded-md hover:bg-red-50 transition-colors font-medium"
-              >
-                {t('cancel', { ns: 'buttons' })}
-              </button>
+              {isPhoneNumber ? (
+                <FormErrorField error={formErrors?.phoneNumber} />
+              ) : (
+                <FormErrorField error={formErrors?.email} />
+              )}
+              {sendOTP ? (
+                <div className="mt-3">
+                  <label
+                    className="block font-bold text-gray-600 mb-1"
+                    htmlFor="otp_number"
+                  >
+                    {t('verificationCode')}{' '}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="otp_number"
+                    name="otp_number"
+                    type="text"
+                    value={otp}
+                    onChange={e => setOtp(e.target.value)}
+                    className="w-full flex-1 h-12 px-4 border border-gray-300 rounded-md text-right focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
+                  />
+                  <FormErrorField error={formErrors?.otp_number} />
+                </div>
+              ) : (
+                ''
+              )}
             </div>
+            {sendOTP ? (
+              <div className="flex justify-between gap-10 mt-6">
+                <button
+                  onClick={handleClose}
+                  className="w-full py-2.5 border border-red-500 text-red-500 rounded-md hover:bg-red-50 transition-colors font-medium"
+                >
+                  {t('cancel')}
+                </button>
+                <button
+                  disabled={isSubmitted}
+                  onClick={handleSubmit}
+                  className={`w-full py-2.5 border border-primary-darkGreen text-primary-darkGreen rounded-md hover:bg-secondary-lightGray transition-colors font-medium ${isSubmitted ? 'cursor-not-allowed' : ''}`}
+                >
+                  {t('verify')}
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={handleClose}
+                className="w-full mt-6 py-2.5 border border-red-500 text-red-500 rounded-md hover:bg-red-50 transition-colors font-medium"
+              >
+                {t('cancel')}
+              </button>
+            )}
           </div>
         </DialogPanel>
       </div>
-      <ToastContainer
-        position="top-center"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-      />
     </Dialog>
   );
 };
