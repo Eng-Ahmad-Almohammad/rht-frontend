@@ -110,8 +110,8 @@ const Page = () => {
             columns={[
               t('username'),
               t('fullName'),
-              t('military_rank'),
-              t('phone_number'),
+              t('militaryRank'),
+              t('phoneNumber'),
               t('email'),
               t('permission'),
               t('isActive'),

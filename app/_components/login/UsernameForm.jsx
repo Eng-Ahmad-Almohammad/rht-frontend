@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import { sendForgetPasswordOTP } from '@/lib/auth';
 import { toast } from 'react-toastify';
 import LoadingProcess from '@/app/_components/LoadingProcess';
+import Link from 'next/link';
 
 const UsernameForm = () => {
   const router = useRouter();
@@ -56,7 +57,7 @@ const UsernameForm = () => {
           router.push('/forget-password-otp');
           router.refresh();
         } else {
-          toast.error('Contact admin.');
+          toast.error(t('contactAdmin'));
         }
       }
     }
@@ -100,7 +101,7 @@ const UsernameForm = () => {
           {loadingVerifyByPhone ? (
             <LoadingProcess width={50} height={25} />
           ) : (
-            t('verifyByPhone', { ns: 'translation' })
+            t('verifyByPhone')
           )}
         </button>
 
@@ -112,9 +113,14 @@ const UsernameForm = () => {
           {loadingVerifyByEmail ? (
             <LoadingProcess width={50} height={25} />
           ) : (
-            t('verifyByEmail', { ns: 'translation' })
+            t('verifyByEmail')
           )}
         </button>
+      </div>
+      <div className="mt-5">
+        <Link href={'/login'} className="text-blue-500 hover:underline">
+          {t('signin')}
+        </Link>
       </div>
     </div>
   );

@@ -29,10 +29,7 @@ const ForgetPasswordForm = () => {
     const password = e.target.password.value;
     const confirmPassword = e.target.confirmPassword.value;
 
-    const schema = ForgetPasswordSchema(t, {
-      otp: 'otp',
-      userProfile: 'userProfile'
-    });
+    const schema = ForgetPasswordSchema(t);
     const validatedFields = schema.safeParse({
       // eslint-disable-next-line camelcase
       otp_number,
@@ -65,7 +62,7 @@ const ForgetPasswordForm = () => {
             router.refresh();
           }, 5000);
         } else {
-          toast.error('Contact admin.');
+          toast.error(t('contactAdmin'));
         }
       }
     }
@@ -91,9 +88,9 @@ const ForgetPasswordForm = () => {
         return;
       }
       if (status === 201) {
-        toast.success(t('otpIsSent', { ns: 'toast' }));
+        toast.success(t('otpIsSent'));
       } else {
-        toast.error('Contact admin.');
+        toast.error(t('contactAdmin'));
       }
     }
   };
@@ -114,7 +111,7 @@ const ForgetPasswordForm = () => {
       </h1>
       <div className="mb-4">
         <label htmlFor="otp_number" className="block text-sm font-medium mb-1">
-          {t('verificationCode', { ns: 'otp' })}
+          {t('verificationCode')}
           <span className="text-red-500">*</span>
         </label>
         <div className="flex mt-1">
@@ -134,7 +131,7 @@ const ForgetPasswordForm = () => {
               className={`${resend ? 'cursor-not-allowed' : ''}`}
               disabled={resend}
             >
-              {t('resend', { ns: 'translation' })}
+              {t('resend')}
             </button>
           </div>
         </div>
@@ -191,15 +188,11 @@ const ForgetPasswordForm = () => {
           type="submit"
           className={`text-center h-full bg-primary-darkGreen text-white py-2 rounded-md hover:bg-primary-lightGreen px-3 ${loading ? 'cursor-not-allowed' : ''}`}
         >
-          {loading ? (
-            <LoadingProcess width={50} height={25} />
-          ) : (
-            t('confirm', { ns: 'translation' })
-          )}
+          {loading ? <LoadingProcess width={50} height={25} /> : t('confirm')}
         </button>
       </div>
       <Link href={'/login'} className="text-blue-500 hover:underline">
-        {t('login')}
+        {t('signin')}
       </Link>
     </form>
   );
