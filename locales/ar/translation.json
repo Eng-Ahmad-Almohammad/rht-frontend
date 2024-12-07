@@ -115,5 +115,11 @@
   "failedToUpdatePassword": "فشل في تحديث كلمة المرور",
   "passwordHasBeenUpdatedSuccessfully": "تم تحديث كلمة المرور بنجاح.",
   "phoneNumberStartWith": "يجب على رقم الهاتف أن يبدأ 77,78,79",
-  "yourDataWasUpdated": "تم تحديث معلوماتك الشخصية"
+  "yourDataWasUpdated": "تم تحديث معلوماتك الشخصية",
+  "recovery": "استرجاع",
+  "noData": "لا توجد معلومات",
+  "getConfigurations": "استرجاع الاعدادات",
+  "getConfigSuccess": "تم استرجاع المعلومات بنجاح",
+  "next": "التالي",
+  "previous": "السابق"
 }

@@ -115,5 +115,11 @@
   "failedToUpdatePassword": "Failed to update Password",
   "passwordHasBeenUpdatedSuccessfully": "password has been updated successfully.",
   "phoneNumberStartWith": "The phone number must start with 77, 78, 79",
-  "yourDataWasUpdated": "Your personal data was updated"
+  "yourDataWasUpdated": "Your personal data was updated",
+  "recovery": "Recovery",
+  "noData": "No data available",
+  "getConfigurations": "Get Configurations",
+  "getConfigSuccess": "Successfully retrieved the information",
+  "next": "Next",
+  "previous": "Previous"
 }

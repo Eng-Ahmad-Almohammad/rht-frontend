@@ -1,12 +1,9 @@
-const Loading = ({ w = 16, h = 16 }) => {
-  // Ensure you use the correct class format, for example: "w-15 h-15"
-  const widthClass = `w-${w}`;
-  const heightClass = `h-${h}`;
-
+const Loading = ({ w = '100px', h = '100px' }) => {
   return (
     <div
       role="status"
-      className={`${widthClass} ${heightClass} flex justify-center`}
+      className="flex justify-center"
+      style={{ width: w, height: h }}
     >
       <svg
         aria-hidden="true"
