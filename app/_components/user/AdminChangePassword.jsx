@@ -10,6 +10,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import LoadingProcess from '@/app/_components/LoadingProcess';
 import { useRouter } from 'next/navigation';
 import { changePassword } from '@/lib/auth';
+import Link from 'next/link';
 
 const AdminChangePassword = ({ id }) => {
   const { t } = useTranslation(['translation']);
@@ -152,7 +153,13 @@ const AdminChangePassword = ({ id }) => {
             </div>
           </form>
 
-          <div className="flex flex-wrap gap-3 justify-end px-2 sm:px-3">
+          <div className="flex flex-wrap gap-3 justify-between px-2 sm:px-3">
+            <Link
+              href={`/user/${id}`}
+              className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500"
+            >
+              {t('cancel')}
+            </Link>
             <button
               disabled={loading}
               form="ChangePasswordForm"

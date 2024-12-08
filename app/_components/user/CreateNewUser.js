@@ -431,9 +431,8 @@ const CreateNewUser = () => {
               </form>
               <div className="w-full flex flex-row justify-between">
                 <Link
-                  href="#"
+                  href="/users"
                   className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500 mx-5"
-                  onClick={() => router.push('/users')}
                   disabled={loadingBTN || blockSubmit}
                 >
                   {t('cancel')}
