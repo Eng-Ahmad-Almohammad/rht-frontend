@@ -20,9 +20,20 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
   const [verifyLoading, setVerifyLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [disableResend, setDisableResend] = useState(false);
-  const { t } = useTranslation(['translation']);
+  const { t, i18n } = useTranslation(['translation']);
   const router = useRouter();
 
+  const resetState = () => {
+    setOtp('');
+    setFormErrors([]);
+    setVerifyLoading(false);
+    setResendLoading(false);
+    setDisableResend(false);
+  };
+  const handleClose = () => {
+    resetState();
+    onClose();
+  };
   useEffect(() => {
     if (isOpen) {
       document.body.classList.add('overflow-hidden');
@@ -72,15 +83,15 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
     setResendLoading(true);
     setDisableResend(true);
 
-    const response = await sendLoginOTP({ username, password });
+    const response = await sendLoginOTP({ username, password }, i18n.language);
     if (response === null) {
       toast.error(t('somethingWentWring'));
-      onClose();
+      handleClose();
     } else {
       if (response.isOK) {
         toast.success(t('otpIsSent'));
       } else {
-        onClose();
+        handleClose();
       }
     }
     setResendLoading(false);
@@ -92,7 +103,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
       onClose={() => {
         // Prevent the dialog from closing on outside clicks
         if (isOpen) return;
-        onClose();
+        handleClose();
       }}
       className="relative z-50"
     >
@@ -106,7 +117,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
             <div className="flex justify-between items-center mb-6">
               <DialogTitle className="text-xl font-semibold">OTP</DialogTitle>
               <button
-                onClick={onClose}
+                onClick={handleClose}
                 className="text-gray-400 hover:text-gray-600 transition-colors"
               >
                 X
@@ -127,7 +138,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
                   type="text"
                   value={otp}
                   onChange={e => setOtp(e.target.value)}
-                  className="w-full sm:w-auto flex-1 h-12 px-4 border border-gray-300 rounded-md text-right focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
+                  className="w-full sm:w-auto flex-1 h-12 px-4 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
                 />
                 <button
                   onClick={handleVerify}
@@ -157,7 +168,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
 
             <div className="mt-4">
               <button
-                onClick={onClose}
+                onClick={handleClose}
                 className="w-full py-2.5 border border-red-500 text-red-500 rounded-md hover:bg-red-50 transition-colors font-medium"
               >
                 {t('cancel')}

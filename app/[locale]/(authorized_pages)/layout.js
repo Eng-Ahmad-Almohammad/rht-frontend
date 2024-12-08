@@ -24,7 +24,7 @@ const RootLayout = async ({ children, params }) => {
       >
         <body className={'h-full w-full bg-primary-bgPage '}>
           <Header locale={locale} />
-          <main className="w-full min-h-screen">{children}</main>
+          {children}
         </body>
       </TranslationsProvider>
     </html>

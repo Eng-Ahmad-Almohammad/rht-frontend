@@ -127,7 +127,7 @@ const OTPPopup = ({ isOpen, onClose, password }) => {
                   type="text"
                   value={otp}
                   onChange={e => setOtp(e.target.value)}
-                  className="w-full sm:w-auto flex-1 h-12 px-4 border border-gray-300 rounded-md text-right focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
+                  className="w-full sm:w-auto flex-1 h-12 px-4 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
                 />
                 <button
                   onClick={handleVerify}

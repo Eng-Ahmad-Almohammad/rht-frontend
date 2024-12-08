@@ -12,7 +12,7 @@ import LoadingProcess from '@/app/_components/LoadingProcess';
 import { ToastContainer, toast } from 'react-toastify';
 
 const LoginForm = () => {
-  const { t } = useTranslation(['translation']);
+  const { t, i18n } = useTranslation(['translation']);
   const [passwordToggle, setPasswordToggle] = useState(true);
   const [formErrors, setFormErrors] = useState([]);
   const [showOTP, setShowOTP] = useState(false);
@@ -35,7 +35,10 @@ const LoginForm = () => {
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
     } else {
-      const response = await sendLoginOTP({ username, password });
+      const response = await sendLoginOTP(
+        { username, password },
+        i18n.language
+      );
       if (response === null) {
         toast.error(t('somethingWentWring'));
       } else {

@@ -193,7 +193,7 @@ const ChangePhone = ({ isOpen, onClose, isPhoneNumber, update, setUpdate }) => {
                       ? setPhoneNumber(e.target.value)
                       : setEmail(e.target.value)
                   }
-                  className="w-full sm:w-auto flex-1 h-12 px-4 border border-gray-300 rounded-md text-right focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
+                  className="w-full sm:w-auto flex-1 h-12 px-4 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
                 />
                 <button
                   onClick={handleSendOtp}
@@ -227,7 +227,7 @@ const ChangePhone = ({ isOpen, onClose, isPhoneNumber, update, setUpdate }) => {
                     type="text"
                     value={otp}
                     onChange={e => setOtp(e.target.value)}
-                    className="w-full flex-1 h-12 px-4 border border-gray-300 rounded-md text-right focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
+                    className="w-full flex-1 h-12 px-4 border border-gray-300 rounded-md  focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
                   />
                   <FormErrorField error={formErrors?.otp_number} />
                 </div>
