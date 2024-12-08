@@ -194,7 +194,7 @@ const CreateNewUser = () => {
         <div className="bg-white col-start-1 col-span-12 rounded-md p-5">
           {loading === true ? (
             <div className="w-[60px] h-[60px]">
-              <Loading w={3} h={3} />
+              <Loading w={'12px'} h={'12px'} />
             </div>
           ) : (
             <>
@@ -444,7 +444,7 @@ const CreateNewUser = () => {
                   disabled={loadingBTN || blockSubmit}
                   className="text-center bg-primary-darkGreen min-w-[55px] text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
                 >
-                  {loadingBTN ? <Loading w={3} h={3} /> : t('create')}
+                  {loadingBTN ? <Loading w={'12px'} h={'12px'} /> : t('create')}
                 </button>
               </div>
             </>

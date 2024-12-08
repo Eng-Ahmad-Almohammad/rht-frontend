@@ -49,7 +49,7 @@ const UserProfile = ({ id }) => {
     <div>
       {loading ? (
         <div className="flex justify-center items-center h-[92vh]">
-          <Loading w={'[160px]'} h={'[160px]'} />
+          <Loading w={'160px'} h={'160px'} />
         </div>
       ) : (
         <div className="grid grid-cols-12 p-5 gap-4">
