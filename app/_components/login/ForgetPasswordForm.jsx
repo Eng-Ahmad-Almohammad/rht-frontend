@@ -52,8 +52,7 @@ const ForgetPasswordForm = () => {
         const { status, responseBody } = response;
         if (status === 400) {
           setFormErrors(responseBody);
-        }
-        if (status === 200) {
+        } else if (status === 200) {
           toast.success(t('successResetPassword'));
           sessionStorage.removeItem('username');
           sessionStorage.removeItem('verifyBy');
@@ -124,11 +123,11 @@ const ForgetPasswordForm = () => {
             />
           </div>
           <div
-            onClick={handleResendOTP}
-            className={`flex justify-center items-center text-center w-full cursor-pointer px-2 max-h-[42px] bg-primary-darkGreen text-white rounded-l ${resend ? 'cursor-not-allowed' : ''}`}
+            className={`flex justify-center items-center text-center w-full cursor-pointer max-h-[42px] bg-primary-darkGreen text-white rounded-l ${resend ? 'cursor-not-allowed' : ''}`}
           >
             <button
-              className={`${resend ? 'cursor-not-allowed' : ''}`}
+              onClick={handleResendOTP}
+              className={`w-full h-full ${resend ? 'cursor-not-allowed' : ''}`}
               disabled={resend}
             >
               {t('resend')}
@@ -182,11 +181,11 @@ const ForgetPasswordForm = () => {
         </div>
         <FormErrorField error={formErrors?.confirmPassword} />
       </div>
-      <div className="text-center max-h-[42px] w-full bg-primary-darkGreen text-white rounded-md hover:bg-primary-lightGreen px-4 mb-3">
+      <div className="text-center max-h-[42px] w-full bg-primary-darkGreen text-white rounded-md hover:bg-primary-lightGreen mb-3">
         <button
           disabled={loading}
           type="submit"
-          className={`text-center h-full bg-primary-darkGreen text-white py-2 rounded-md hover:bg-primary-lightGreen px-3 ${loading ? 'cursor-not-allowed' : ''}`}
+          className={`w-full text-center h-full bg-primary-darkGreen text-white py-2 rounded-md hover:bg-primary-lightGreen px-3 ${loading ? 'cursor-not-allowed' : ''}`}
         >
           {loading ? <LoadingProcess width={50} height={25} /> : t('confirm')}
         </button>

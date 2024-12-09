@@ -12,7 +12,7 @@ import OTPPopup from '@/app/_components/user/OTPPopup';
 import LoadingProcess from '@/app/_components/LoadingProcess';
 
 const ChangePassword = () => {
-  const { t } = useTranslation(['translation']);
+  const { t, i18n } = useTranslation(['translation']);
   const { data } = useSession();
   const [showOTP, setShowOTP] = useState(false);
   const [password, setPassword] = useState(false);
@@ -36,9 +36,12 @@ const ChangePassword = () => {
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
     } else {
-      const response = await UpdateProfile({
-        is_phone_number: verifiedBy === 'phone_number'
-      });
+      const response = await UpdateProfile(
+        {
+          is_phone_number: verifiedBy === 'phone_number'
+        },
+        i18n.language
+      );
       if (response === null) {
         toast.error(t('somethingWentWring'));
       } else {
