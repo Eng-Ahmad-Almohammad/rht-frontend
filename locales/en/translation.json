@@ -92,7 +92,7 @@
   "mustBeArabic": "Field Must be in Arabic",
   "editUser": "Edit User",
   "mustbe9OrCharactersLong": "The Filed Must be 9 Characters Long",
-  "secondaryBranch": "Secondary Branch",
+  "secondaryBranch": "High School Branch",
   "beneficiaryEntity": "Beneficiary Entity",
   "religion": "Religion",
   "gender": "Gender",
@@ -121,5 +121,6 @@
   "getConfigurations": "Get Configurations",
   "getConfigSuccess": "Successfully retrieved the information",
   "next": "Next",
-  "previous": "Previous"
+  "previous": "Previous",
+  "send": "Send"
 }

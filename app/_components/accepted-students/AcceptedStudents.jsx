@@ -40,14 +40,14 @@ const AcceptedStudents = () => {
           ? v?.residant_gov?.name_ar
           : v?.residant_gov?.name_en,
 
-        v?.score,
+        v?.score === 'None' ? '' : v.score,
         i18n.language === 'ar'
           ? v?.university?.name_ar
           : v?.university?.name_en,
         i18n.language === 'ar' ? v?.major?.name_ar : v?.major?.name_en,
         i18n.language === 'ar' ? v?.gender?.name_ar : v?.gender?.name_en,
         i18n.language === 'ar' ? v?.religion?.name_ar : v?.religion?.name_en,
-        v?.score,
+        v?.beneficiary,
         i18n.language === 'ar'
           ? v?.high_school_certificate?.name_ar
           : v?.high_school_certificate?.name_en,

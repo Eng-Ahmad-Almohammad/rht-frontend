@@ -171,7 +171,9 @@ const ChangePhone = ({ isOpen, onClose, isPhoneNumber, update, setUpdate }) => {
         <DialogPanel className="bg-white w-full max-w-lg md:max-w-xl lg:max-w-2xl rounded-lg shadow-lg">
           <div className="p-4">
             <div className="flex justify-between items-center mb-6">
-              <DialogTitle className="text-xl font-semibold">OTP</DialogTitle>
+              <DialogTitle className="text-xl font-semibold">
+                {isPhoneNumber ? t('changePhoneNum') : t('changeEmail')}
+              </DialogTitle>
               <button
                 onClick={handleClose}
                 className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -253,7 +255,7 @@ const ChangePhone = ({ isOpen, onClose, isPhoneNumber, update, setUpdate }) => {
                 <button
                   disabled={isSubmitted}
                   onClick={handleSubmit}
-                  className={`w-full py-2.5 border border-primary-darkGreen text-primary-darkGreen rounded-md hover:bg-secondary-lightGray transition-colors font-medium ${isSubmitted ? 'cursor-not-allowed' : ''}`}
+                  className={`w-full py-2.5 border border-green-500 text-green-500 rounded-md hover:bg-green-50 hover:text-green-500 transition-colors font-medium ${isSubmitted ? 'cursor-not-allowed' : ''}`}
                 >
                   {t('verify')}
                 </button>

@@ -32,7 +32,7 @@ const RootLayout = async ({ children, params }) => {
       >
         <body className={'h-full w-full'}>
           <SessionProvider>
-            <main className="w-full min-h-screen">{children}</main>
+            <main>{children}</main>
           </SessionProvider>
         </body>
       </TranslationsProvider>

@@ -121,5 +121,6 @@
   "getConfigurations": "استرجاع الاعدادات",
   "getConfigSuccess": "تم استرجاع المعلومات بنجاح",
   "next": "التالي",
-  "previous": "السابق"
+  "previous": "السابق",
+  "send": "إرسال"
 }
