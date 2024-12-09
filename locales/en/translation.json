@@ -155,5 +155,13 @@
   "confirmationDelete": "Are you sure you want to delete priority?",
   "At least one priority number must be selected": "At least one priority number must be selected",
   "priorityNumbersMustNotContainDuplicates": "Priority numbers must not contain duplicates",
-  "priorityMustBeAtLeast1": "Priority must be at least 1"
+  "priorityMustBeAtLeast1": "Priority must be at least 1",
+  "objectors": "Objectors",
+  "fourthOption": "Fourth Option",
+  "late": "Late",
+  "addObjector": "Add Objector",
+  "selectUniversity": "Select University",
+  "selectMajor": "Select Major",
+  "failedToFetchUniversitiesData": "Failed To Fetch Universities Data",
+  "failedToFetchMajorsData": "Failed To Fetch Majors Data"
 }

@@ -64,7 +64,10 @@ const Header = ({ locale }) => {
           >
             {t('processingTransfers')}
           </Link>
-          <Link href="#" className="text-base hover:text-secondary-darkGold">
+          <Link
+            href="/objectors"
+            className="text-base hover:text-secondary-darkGold"
+          >
             {t('addObjectors')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
