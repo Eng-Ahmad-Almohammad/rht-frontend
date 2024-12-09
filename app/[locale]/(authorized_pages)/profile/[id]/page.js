@@ -1,5 +1,5 @@
 'use server';
-import UserProfile from '@/app/_components/users/UserProfile';
+import UserProfile from '@/app/_components/user/UserProfile';
 
 const page = async ({ params }) => {
   const { id } = await params;

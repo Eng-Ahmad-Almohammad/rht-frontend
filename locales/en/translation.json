@@ -122,5 +122,6 @@
   "getConfigSuccess": "Successfully retrieved the information",
   "next": "Next",
   "previous": "Previous",
-  "send": "Send"
+  "send": "Send",
+  "OnlyLetters": "Only letters, apostrophes, underscores, hyphens, and periods are allowed, without spaces."
 }
