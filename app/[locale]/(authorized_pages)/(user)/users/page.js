@@ -7,15 +7,19 @@ import { toast, ToastContainer } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { GetUsersData } from '@/lib/actions';
 import 'react-toastify/dist/ReactToastify.css';
+import Pagination from '@/app/_components/Pagination';
 
 const Page = () => {
-  const [users, setUsers] = useState([]);
   const validations = 'translation';
   const { t } = useTranslation(['translation']);
   // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(false);
   const { i18n } = useTranslation();
   const locale = i18n.language;
+  const [totalCount, setTotalCount] = useState(0);
+  const [pageSize, setPageSize] = useState(5);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rows, setRows] = useState(1);
 
   const parseUserData = data => {
     const parsedData = [];
@@ -51,14 +55,14 @@ const Page = () => {
           </Link>
         )
       });
-      setUsers(parsedData);
+      setRows(parsedData);
     });
     return parsedData;
   };
 
   const fetchUserData = async () => {
     setLoading(true);
-    const response = await GetUsersData();
+    const response = await GetUsersData((currentPage - 1) * pageSize, pageSize);
     let parsedData = [];
     if (response === null) {
       toast.error(t(`${validations}:failedToFetchUser`));
@@ -70,6 +74,8 @@ const Page = () => {
       if (status === 200) {
         const { results } = responseBody;
         parsedData = parseUserData(results);
+        setPageSize(5);
+        setTotalCount(responseBody.count);
       } else if (status === 403) {
         toast.error(t(`${validations}:youDoNotHavePermission`));
       } else {
@@ -81,7 +87,7 @@ const Page = () => {
 
   useEffect(() => {
     fetchUserData();
-  }, []);
+  }, [currentPage]);
 
   return (
     <>
@@ -94,10 +100,10 @@ const Page = () => {
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
           <div className="flex flex-row gap-3">
-            <input
+            {/* <input
               className="w-full p-2 border-collapse border border-gray-300 rounded-t-md"
               placeholder={t('search')}
-            />
+            /> */}
             <Link
               href="/new-user"
               className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
@@ -106,7 +112,7 @@ const Page = () => {
             </Link>
           </div>
           <Table
-            rows={users}
+            rows={rows}
             columns={[
               t('username'),
               t('fullName'),
@@ -118,15 +124,12 @@ const Page = () => {
               ''
             ]}
           />
-          <div className="flex justify-end mt-4">
-            <nav className="flex items-center space-x-1">
-              <button className="px-3 py-1 bg-gray-200 rounded-md">1</button>
-              <button className="px-3 py-1 bg-gray-100">2</button>
-              <button className="px-3 py-1 bg-gray-100">3</button>
-              <button className="px-3 py-1 bg-gray-100">4</button>
-              <button className="px-3 py-1 bg-gray-100">5</button>
-            </nav>
-          </div>
+          <Pagination
+            totalCount={totalCount}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+          />
         </div>
       </div>
       <ToastContainer
