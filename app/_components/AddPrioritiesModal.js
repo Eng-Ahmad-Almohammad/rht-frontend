@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Dialog,
   DialogBackdrop,
@@ -9,133 +9,204 @@ import {
 } from '@headlessui/react';
 
 import { useTranslation } from 'react-i18next';
+import {
+  addNewPriorities,
+  GetGovernorates,
+  GetUniversities
+} from '@/lib/actions';
+import { toast } from 'react-toastify';
+import Loading from './Loading';
+import { createPrioritiesSchema } from '@/lib/zod';
+import FormErrorField from './FormErrorField';
 
 const AddPrioritiesModal = () => {
   const [open, setOpen] = useState(true);
   const { t } = useTranslation(['translation']);
   const { i18n } = useTranslation();
+  const [loading, setLoading] = useState(false);
+  const [governorates, setGovernorates] = useState([]);
+  const [universities, setUniversities] = useState([]);
+  const [formErrors, setFormErrors] = useState([]);
+  const [loadingBTN, setLoadingBTN] = useState(false);
+  const [blockSubmit, setBlockSubmit] = useState(false);
+  const tranValidation = createPrioritiesSchema(t);
+
+  const validations = 'validations';
   const locale = i18n.language;
 
-  const governors = [
-    {
-      id: 0,
-      name_en: 'Irbid',
-      name_ar: 'إربد'
-    },
-    {
-      id: 1,
-      name_en: 'Amman',
-      name_ar: 'عمان'
-    },
-    {
-      id: 2,
-      name_en: 'Mafraq',
-      name_ar: 'المفرق'
-    },
-    {
-      id: 3,
-      name_en: 'Ajloun',
-      name_ar: 'عجلون'
-    },
-    {
-      id: 4,
-      name_en: 'Jerash',
-      name_ar: 'جرش'
+  async function FetchDataGovernorates() {
+    setLoading(true);
+
+    const response = await GetGovernorates();
+    if (response === null) {
+      toast.error(t(`${validations}failedToFetchPermissionsData`));
+    } else {
+      const { status, responseBody } = response;
+      if (status === 401) {
+        return toast.error(t(`${validations}failedToFetchPermissionsData`));
+      }
+      if (status === 200) {
+        setGovernorates(responseBody);
+      } else if (status === 403) {
+        toast.error(t(`${validations}youDoNotHavePermission`));
+      } else {
+        toast.error(t(`${validations}contactAdmin`));
+      }
     }
-  ];
-  const [universities, setUniversities] = useState([
-    {
-      id: 1,
-      name_en: 'University of Jordan',
-      name_ar: 'الجامعة الأردنية',
-      checked: false,
-      priority: null
-    },
-    {
-      id: 2,
-      name_en: 'Jordan University of Science and Technology',
-      name_ar: 'جامعة العلوم والتكنولوجيا الأردنية',
-      checked: false,
-      priority: null
-    },
-    {
-      id: 3,
-      name_en: 'Yarmouk University',
-      name_ar: 'جامعة اليرموك',
-      checked: false,
-      priority: null
-    },
-    {
-      id: 4,
-      name_en: 'Mutah University',
-      name_ar: 'جامعة مؤتة',
-      checked: false,
-      priority: null
-    },
-    {
-      id: 5,
-      name_en: 'Al-Balqa Applied University',
-      name_ar: 'جامعة البلقاء التطبيقية',
-      checked: false,
-      priority: null
+    setLoading(false);
+  }
+
+  async function FetchDataUniversities() {
+    setLoading(true);
+    const response = await GetUniversities();
+    if (response === null) {
+      toast.error(t(`${validations}failedToFetchPermissionsData`));
+    } else {
+      const { status, responseBody } = response;
+      if (status === 401) {
+        return toast.error(t(`${validations}failedToFetchPermissionsData`));
+      }
+      if (status === 200) {
+        setUniversities(responseBody);
+      } else if (status === 403) {
+        toast.error(t(`${validations}youDoNotHavePermission`));
+      } else {
+        toast.error(t(`${validations}contactAdmin`));
+      }
     }
-  ]);
+    setLoading(false);
+  }
+  useEffect(() => {
+    FetchDataGovernorates();
+    FetchDataUniversities();
+  }, []);
+
   const handleCheck = id => {
-    setUniversities(prevTools =>
-      prevTools.map(universities =>
-        universities.id === id
-          ? { ...universities, checked: !universities.checked, priority: null }
-          : universities
+    setUniversities(prevUniversities =>
+      prevUniversities.map(university =>
+        university.id === id
+          ? { ...university, checked: !university.checked, priority: null }
+          : university
       )
     );
   };
 
   const handlePriorityChange = (id, priority) => {
-    setUniversities(prevTools =>
-      prevTools.map(universities =>
-        universities.id === id
-          ? { ...universities, priority: Number(priority) || null }
-          : universities
+    setUniversities(prevUniversities =>
+      prevUniversities.map(university =>
+        university.id === id
+          ? { ...university, priority: Number(priority) || null }
+          : university
       )
     );
   };
 
-  // Sort tools by priority if set, else keep the order
-  const sortedTools = [...universities].sort((a, b) => {
+  const sortedUniversities = [...universities]?.sort((a, b) => {
+    // Checked universities appear at the top
+    if (a.checked && !b.checked) return -1;
+    if (!a.checked && b.checked) return 1;
+
+    // If both are checked or unchecked, sort by priority (ascending)
     if (a.priority !== null && b.priority !== null)
       return a.priority - b.priority;
+
+    // If only one has a priority, it comes first
     if (a.priority !== null) return -1;
     if (b.priority !== null) return 1;
+
+    // Otherwise, maintain the order by ID
     return a.id - b.id;
   });
+
+  async function CreatePriorities(e) {
+    e.preventDefault();
+    setFormErrors([]);
+    setLoadingBTN(true);
+    setBlockSubmit(true);
+
+    // Collect the governorate from the form
+    const governorate = e.target.governorate.value;
+    // Validate the data using Zod
+    const validatedFields = tranValidation.safeParse({
+      governorate: governorate,
+      universities: universities
+    });
+
+    if (!validatedFields.success) {
+      setFormErrors(validatedFields.error.flatten().fieldErrors);
+      setLoadingBTN(false);
+      setBlockSubmit(false);
+      return;
+    }
+
+    const priority = {
+      governorate: governorate,
+      orders: universities
+        .filter(university => university.checked)
+        .map((university, index) => ({
+          university: university.id,
+          order: index + 1
+        }))
+    };
+
+    try {
+      const response = await addNewPriorities(priority);
+      if (response === null) {
+        toast.error(t(`${validations}failedToFetchUser!`));
+      } else {
+        const { status, responseBody } = response;
+        if (status === 201) {
+          toast.success(t(`${validations}userHasBeenAddedSuccessfully`));
+        } else if (status === 400) {
+          // Handle validation errors from the backend
+          setFormErrors(responseBody);
+          setBlockSubmit(false);
+        } else if (status === 403) {
+          toast.error(t(`${validations}youDoNotHavePermission`));
+        } else {
+          toast.error(t(`${validations}contactAdmin`));
+        }
+      }
+    } catch (error) {
+      toast.error(t(`${validations}unexpectedError`));
+    } finally {
+      setLoadingBTN(false);
+    }
+  }
 
   return (
     // eslint-disable-next-line no-empty-function
     <Dialog open={open} onClose={() => {}} className="relative z-10">
       <DialogBackdrop
         transition
-        className="fixed inset-0 bg-gray-500/75 transition-opacity data-[closed]:opacity-0 data-[enter]:duration-300 data-[leave]:duration-200 data-[enter]:ease-out data-[leave]:ease-in"
+        className="fixed inset-0 bg-gray-500/75 transition-opacity"
       />
 
       <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
-        <div className="flex min-h-full items-end justify-center p-4   sm:items-center sm:p-0">
-          <DialogPanel
-            transition
-            className="relative transform overflow-hidden rounded-lg bg-white   shadow-xl transition-all data-[closed]:translate-y-4 data-[closed]:opacity-0 data-[enter]:duration-300 data-[leave]:duration-200 data-[enter]:ease-out data-[leave]:ease-in sm:my-8 sm:w-full sm:max-w-lg data-[closed]:sm:translate-y-0 data-[closed]:sm:scale-95"
-          >
+        <div className="flex min-h-full items-end justify-center p-4 sm:items-center sm:p-0">
+          <DialogPanel className="relative transform overflow-hidden rounded-lg bg-white shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
             <div className="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
-              <div className="mt-3   sm:ml-4 sm:mt-0">
-                <DialogTitle
-                  as="h3"
-                  className="text-base font-semibold text-gray-900"
+              <DialogTitle
+                as="h3"
+                className="text-base font-semibold text-gray-900"
+              >
+                {t('add_priorities')}
+              </DialogTitle>
+
+              {loading ? (
+                <div className="h-36 w-36">
+                  <Loading />
+                </div>
+              ) : (
+                <form
+                  id="AddPrioritiesForm"
+                  onSubmit={e => CreatePriorities(e)}
+                  className="mt-2"
                 >
-                  {t('add_priorities')}
-                </DialogTitle>
-                <div className="mt-2">
-                  <div className="col-span-1 px-3 mb-4">
+                  <div className="mb-4">
                     <label
-                      className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
                       htmlFor="governorate"
+                      className="block text-primary-darkGreen font-bold mb-2"
                     >
                       {t('governorate')}
                       <span className="text-red-500"> * </span>
@@ -144,84 +215,76 @@ const AddPrioritiesModal = () => {
                       id="governorate"
                       name="governorate"
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      defaultValue={'governorate'}
+                      defaultValue=""
                     >
                       <option value="" disabled>
                         -- {t('selectGovernorate')} --
                       </option>
-                      {governors.map(option => (
+                      {governorates.map(option => (
                         <option key={option.id} value={option.id}>
                           {locale === 'en' ? option.name_en : option.name_ar}
                         </option>
                       ))}
                     </select>
-                    {/* <FormErrorField error={formErrors?.military_rank} /> */}
+                    <FormErrorField error={formErrors?.governorate} />
                   </div>
-                </div>
-                <div className="mt-2">
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="choose_university"
+                </form>
+              )}
+
+              {loading === true ? (
+                ''
+              ) : (
+                <ul className="space-y-2 h-96 overflow-auto ">
+                  {sortedUniversities.map(university => (
+                    <li
+                      key={university.id}
+                      className="flex items-center justify-between w-full"
                     >
-                      {t('choose_university')}
-                      <span className="text-red-500"> * </span>
-                    </label>
-                    <div className="flex flex-col gap-2">
-                      <ul>
-                        {sortedTools.map(universities => (
-                          <li
-                            key={universities.id}
-                            className="flex flex-row w-full justify-between"
-                          >
-                            <label>
-                              <input
-                                className={`${locale === 'ar' ? 'ml-3' : 'mr-3'}`}
-                                type="checkbox"
-                                checked={universities.checked}
-                                onChange={() => handleCheck(universities.id)}
-                              />
-                              {locale === 'ar'
-                                ? universities.name_ar
-                                : universities.name_en}
-                            </label>
-                            <input
-                              className={`mb-3 appearance-none block w-[30%] ${universities.checked ? 'bg-white' : 'bg-secondary-gray'}  text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500`}
-                              type="number"
-                              min="1"
-                              placeholder={
-                                locale === 'ar' ? 'رقم الأولوية' : 'Priority'
-                              }
-                              value={universities.priority || ''}
-                              onChange={e =>
-                                handlePriorityChange(
-                                  universities.id,
-                                  e.target.value
-                                )
-                              }
-                              disabled={universities.checked ? false : true}
-                            />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    {/* <FormErrorField error={formErrors?.military_rank} /> */}
-                  </div>
-                </div>
-              </div>
+                      <label className=" w-[80%]">
+                        <input
+                          type="checkbox"
+                          className="mr-2 w-5"
+                          checked={university.checked}
+                          onChange={() => handleCheck(university.id)}
+                          name="checkUniversity"
+                        />
+                        {locale === 'ar'
+                          ? university.name_ar
+                          : university.name_en}
+                      </label>
+                      <input
+                        className={`mb-3 appearance-none block w-[30%] ${
+                          university.checked ? 'bg-white' : 'bg-secondary-gray'
+                        } text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500`}
+                        type="number"
+                        min="1"
+                        placeholder={
+                          locale === 'ar' ? 'رقم الأولوية' : 'Priority'
+                        }
+                        value={university.priority || ''}
+                        onChange={e =>
+                          handlePriorityChange(university.id, e.target.value)
+                        }
+                        disabled={!university.checked}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <div className="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 justify-between">
               <button
-                type="button"
-                onClick={() => setOpen(false)}
+                form="AddPrioritiesForm"
+                type="submit"
+                disabled={loadingBTN || blockSubmit}
+                // onClick={() => setOpen(false)}
                 className="min-w-[100px] flex justify-center items-center text-center bg-primary-darkGreen w-full sm:w-auto text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
               >
                 {t('save')}
               </button>
               <button
                 type="button"
-                data-autofocus
                 onClick={() => setOpen(false)}
                 className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500  "
               >
@@ -234,4 +297,5 @@ const AddPrioritiesModal = () => {
     </Dialog>
   );
 };
+
 export default AddPrioritiesModal;
