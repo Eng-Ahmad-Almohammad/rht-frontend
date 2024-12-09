@@ -66,15 +66,21 @@ const ChangePhone = ({ isOpen, onClose, isPhoneNumber, update, setUpdate }) => {
     } else {
       let response;
       if (isPhoneNumber) {
-        response = await UpdateProfile({
-          is_phone_number: true,
-          new_phone_number: phoneNumber
-        });
+        response = await UpdateProfile(
+          {
+            is_phone_number: true,
+            new_phone_number: phoneNumber
+          },
+          i18n.language
+        );
       } else {
-        response = await UpdateProfile({
-          is_phone_number: false,
-          new_email: email
-        });
+        response = await UpdateProfile(
+          {
+            is_phone_number: false,
+            new_email: email
+          },
+          i18n.language
+        );
       }
       if (response === null) {
         toast.error(t('somethingWentWring'));
@@ -184,6 +190,7 @@ const ChangePhone = ({ isOpen, onClose, isPhoneNumber, update, setUpdate }) => {
               </label>
               <div className="flex flex-wrap items-center gap-2">
                 <input
+                  disabled={sendOTP}
                   id={isPhoneNumber ? 'phoneNumber' : 'email'}
                   name={isPhoneNumber ? 'phoneNumber' : 'email'}
                   type={isPhoneNumber ? 'text' : 'email'}
@@ -193,12 +200,12 @@ const ChangePhone = ({ isOpen, onClose, isPhoneNumber, update, setUpdate }) => {
                       ? setPhoneNumber(e.target.value)
                       : setEmail(e.target.value)
                   }
-                  className="w-full sm:w-auto flex-1 h-12 px-4 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
+                  className={`w-full sm:w-auto flex-1 h-12 px-4 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all ${sendOTP ? 'cursor-not-allowed' : ''}`}
                 />
                 <button
                   onClick={handleSendOtp}
-                  disabled={loading}
-                  className={`w-full sm:w-auto px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium ${loading ? 'cursor-not-allowed' : ''}`}
+                  disabled={loading || sendOTP}
+                  className={`w-full sm:w-auto px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium ${loading || sendOTP ? 'cursor-not-allowed' : ''}`}
                 >
                   {loading ? (
                     <LoadingProcess width={50} height={25} />
