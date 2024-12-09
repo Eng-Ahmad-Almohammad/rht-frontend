@@ -1,5 +1,5 @@
 'use server';
-import ChangePassword from '@/app/_components/users/ChangePassword';
+import ChangePassword from '@/app/_components/user/ChangePassword';
 
 const page = async ({ params }) => {
   const { id } = await params;
