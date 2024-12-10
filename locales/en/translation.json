@@ -140,5 +140,10 @@
   "secondOption": "Second Option",
   "thirdOption": "Third Option",
   "forthOption": "Forth Option",
-  "retrieveAcceptedStudents": "The list of accepted scholarship students must be retrieved."
+  "retrieveAcceptedStudents": "The list of accepted scholarship students must be retrieved.",
+  "priorityMustBeGreaterThanZero": "Priority Must Be Greater Than Zero",
+  "checkedUniversitiesMustHavePriority": "Checked Universities Must Have Priority",
+  "failedToFetchGovernorate": "Failed To Fetch Governorate",
+  "prioritiesHasBeenAddedSuccessfully": "Priorities Has Been Added Successfully",
+  "failedToFetchPriorities": "Failed To Fetch Priorities"
 }

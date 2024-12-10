@@ -18,8 +18,9 @@ import { toast } from 'react-toastify';
 import Loading from './Loading';
 import { createPrioritiesSchema } from '@/lib/zod';
 import FormErrorField from './FormErrorField';
+import { signOut } from 'next-auth/react';
 
-const AddPrioritiesModal = () => {
+const AddPrioritiesModal = ({ setUpdate, update }) => {
   const [open, setOpen] = useState(true);
   const { t } = useTranslation(['translation']);
   const { i18n } = useTranslation();
@@ -31,7 +32,7 @@ const AddPrioritiesModal = () => {
   const [blockSubmit, setBlockSubmit] = useState(false);
   const tranValidation = createPrioritiesSchema(t);
 
-  const validations = 'validations';
+  const validations = 'validations:';
   const locale = i18n.language;
 
   async function FetchDataGovernorates() {
@@ -43,7 +44,7 @@ const AddPrioritiesModal = () => {
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
-        return toast.error(t(`${validations}failedToFetchPermissionsData`));
+        return signOut({ callbackUrl: '/login' });
       }
       if (status === 200) {
         setGovernorates(responseBody);
@@ -64,7 +65,7 @@ const AddPrioritiesModal = () => {
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
-        return toast.error(t(`${validations}failedToFetchPermissionsData`));
+        return signOut({ callbackUrl: '/login' });
       }
       if (status === 200) {
         setUniversities(responseBody);
@@ -124,12 +125,10 @@ const AddPrioritiesModal = () => {
     setLoadingBTN(true);
     setBlockSubmit(true);
 
-    // Collect the governorate from the form
-    const governorate = e.target.governorate.value;
-    // Validate the data using Zod
+    const governorate_id = e.target.governorate_id.value;
     const validatedFields = tranValidation.safeParse({
-      governorate: governorate,
-      universities: universities
+      governorate_id: governorate_id
+      // universities: universities
     });
 
     if (!validatedFields.success) {
@@ -139,26 +138,29 @@ const AddPrioritiesModal = () => {
       return;
     }
 
-    const priority = {
-      governorate: governorate,
-      orders: universities
-        .filter(university => university.checked)
-        .map((university, index) => ({
-          university: university.id,
-          order: index + 1
-        }))
-    };
+    const priority = [
+      {
+        governorate_id: governorate_id,
+        orders: universities
+          .filter(university => university.checked)
+          .map((university, index) => ({
+            university: university.id,
+            order: Number(university.priority || index + 1)
+          }))
+      }
+    ];
 
     try {
       const response = await addNewPriorities(priority);
       if (response === null) {
-        toast.error(t(`${validations}failedToFetchUser!`));
+        toast.error(t(`${validations}failedToFetchGovernorate`));
       } else {
         const { status, responseBody } = response;
         if (status === 201) {
-          toast.success(t(`${validations}userHasBeenAddedSuccessfully`));
+          toast.success(t(`${validations}prioritiesHasBeenAddedSuccessfully`));
+          setOpen(false);
+          setUpdate(!update);
         } else if (status === 400) {
-          // Handle validation errors from the backend
           setFormErrors(responseBody);
           setBlockSubmit(false);
         } else if (status === 403) {
@@ -205,15 +207,15 @@ const AddPrioritiesModal = () => {
                 >
                   <div className="mb-4">
                     <label
-                      htmlFor="governorate"
+                      htmlFor="governorate_id"
                       className="block text-primary-darkGreen font-bold mb-2"
                     >
                       {t('governorate')}
                       <span className="text-red-500"> * </span>
                     </label>
                     <select
-                      id="governorate"
-                      name="governorate"
+                      id="governorate_id"
+                      name="governorate_id"
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                       defaultValue=""
                     >
@@ -226,7 +228,7 @@ const AddPrioritiesModal = () => {
                         </option>
                       ))}
                     </select>
-                    <FormErrorField error={formErrors?.governorate} />
+                    <FormErrorField error={formErrors?.governorate_id} />
                   </div>
                 </form>
               )}
@@ -258,10 +260,12 @@ const AddPrioritiesModal = () => {
                         } text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500`}
                         type="number"
                         min="1"
+                        id="priority"
+                        name="priority"
                         placeholder={
                           locale === 'ar' ? 'رقم الأولوية' : 'Priority'
                         }
-                        value={university.priority || ''}
+                        // value={university.priority || ''}
                         onChange={e =>
                           handlePriorityChange(university.id, e.target.value)
                         }
