@@ -67,6 +67,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.iat = user.iat;
         token.mustChangePassword = user.mustChangePassword;
         token.permissions = user.permissions;
+        token.name = user.name;
+        token.rank = user.rank;
+        token.rankCode = user.rankCode;
       } else {
         const currentTime = Math.floor(Date.now() / 1000);
         if (currentTime >= token?.accessTokenExpires) {
@@ -90,6 +93,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       session.user.iat = token.iat;
       session.user.permissions = token.permissions;
       session.user.mustChangePassword = token.mustChangePassword;
+      session.user.name = token.name;
+      session.user.rank = token.rank;
+      session.user.rankCode = token.rankCode;
       return session;
     }
   },
@@ -121,7 +127,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             exp: decodedJWT.exp,
             iat: decodedJWT.iat,
             mustChangePassword: decodedJWT.must_change_password,
-            permissions: decodedJWT.permissions
+            permissions: decodedJWT.permissions,
+            name: 'محمد عبد الغفور',
+            rank: 'نقيب',
+            rankCode: '02'
           };
         } else {
           const jsonRes = await response.json();

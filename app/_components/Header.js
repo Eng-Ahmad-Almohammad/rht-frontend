@@ -18,7 +18,7 @@ const Header = ({ locale }) => {
     <div className="w-full bg-primary-darkGreen px-2 text-white">
       <div className="flex items-center justify-between py-2 gap-5">
         {/* Logo and Title */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 overflow-hidden rounded-md">
           <Image src="/Logo.png" width={50} height={50} alt="logo" />
         </div>
 
