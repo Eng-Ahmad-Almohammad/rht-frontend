@@ -12,7 +12,7 @@ import LoadingProcess from '@/app/_components/LoadingProcess';
 import { toast } from 'react-toastify';
 import { verifyOTP } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
-import { useSession, signOut } from 'next-auth/react';
+import { getSession, signOut } from 'next-auth/react';
 
 const OTPPopup = ({ isOpen, onClose, password }) => {
   const [otp, setOtp] = useState('');
@@ -20,7 +20,14 @@ const OTPPopup = ({ isOpen, onClose, password }) => {
   const [verifyLoading, setVerifyLoading] = useState(false);
   const { t, i18n } = useTranslation(['translation']);
   const router = useRouter();
-  const { data } = useSession();
+  const [session, setSession] = useState();
+  const setUserSession = async () => {
+    setSession(await getSession());
+  };
+
+  useEffect(() => {
+    setUserSession();
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -73,7 +80,7 @@ const OTPPopup = ({ isOpen, onClose, password }) => {
           handleClose();
           toast.success(t('yourDataWasUpdated'));
           setTimeout(() => {
-            router.push(`/profile/${data.user.id}`);
+            router.push(`/profile/${session?.user?.id}`);
             router.refresh();
           }, 5000);
         } else if (status === 400) {

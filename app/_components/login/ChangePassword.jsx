@@ -1,23 +1,30 @@
 'use client';
 import Image from 'next/image';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import FormErrorField from '@/app/_components/FormErrorField';
 import { changePasswordSchema } from '@/lib/zod';
 import { useTranslation } from 'react-i18next';
 import { changePassword } from '@/lib/auth';
-import { useSession, signOut } from 'next-auth/react';
+import { getSession, signOut } from 'next-auth/react';
 
 import { toast } from 'react-toastify';
 import LoadingProcess from '@/app/_components/LoadingProcess';
 
 const ChangePassword = () => {
   const { t } = useTranslation(['translation']);
-  const { data } = useSession();
   const tranValidation = changePasswordSchema(t);
 
   const [formErrors, setFormErrors] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  const [session, setSession] = useState();
+  const setUserSession = async () => {
+    setSession(await getSession());
+  };
+
+  useEffect(() => {
+    setUserSession();
+  }, []);
   const handleSubmit = async e => {
     e.preventDefault();
     setLoading(true);
@@ -32,7 +39,7 @@ const ChangePassword = () => {
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
     } else {
-      const response = await changePassword(data.user.id, { password });
+      const response = await changePassword(session?.user?.id, { password });
       if (response === null) {
         toast.error(t('somethingWentWring'));
       } else {

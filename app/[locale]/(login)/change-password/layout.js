@@ -1,12 +1,7 @@
 import '@/app/styles/globals.css';
-import { SessionProvider } from 'next-auth/react';
 
 const PagesRootLayout = ({ children }) => {
-  return (
-    <SessionProvider>
-      <div>{children}</div>
-    </SessionProvider>
-  );
+  return <div>{children}</div>;
 };
 
 export default PagesRootLayout;
