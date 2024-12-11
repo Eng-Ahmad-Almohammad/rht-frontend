@@ -1,11 +1,11 @@
 'use client';
 import Image from 'next/image';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import FormErrorField from '@/app/_components/FormErrorField';
 import { changePasswordSchema } from '@/lib/zod';
 import { useTranslation } from 'react-i18next';
-import { useSession, signOut } from 'next-auth/react';
+import { getSession, signOut } from 'next-auth/react';
 import { UpdateProfile } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import OTPPopup from '@/app/_components/user/OTPPopup';
@@ -13,12 +13,19 @@ import LoadingProcess from '@/app/_components/LoadingProcess';
 
 const ChangePassword = () => {
   const { t, i18n } = useTranslation(['translation']);
-  const { data } = useSession();
+  const [session, setSession] = useState();
   const [showOTP, setShowOTP] = useState(false);
   const [password, setPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const [formErrors, setFormErrors] = useState([]);
+  const setUserSession = async () => {
+    setSession(await getSession());
+  };
+
+  useEffect(() => {
+    setUserSession();
+  }, []);
 
   const handleSubmit = async e => {
     e.preventDefault();
@@ -152,7 +159,7 @@ const ChangePassword = () => {
         {/* Action Buttons */}
         <div className="flex flex-wrap gap-3 justify-between px-2 sm:px-3">
           <Link
-            href={`/profile/${data?.user.id}`}
+            href={`/profile/${session?.user?.id}`}
             className="bg-primary-red  w-full sm:w-[85px] p-3 text-white text-center rounded-md hover:bg-red-500"
           >
             {t('cancel')}
