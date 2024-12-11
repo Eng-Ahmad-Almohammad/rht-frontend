@@ -145,5 +145,12 @@
   "checkedUniversitiesMustHavePriority": "Checked Universities Must Have Priority",
   "failedToFetchGovernorate": "Failed To Fetch Governorate",
   "prioritiesHasBeenAddedSuccessfully": "Priorities Has Been Added Successfully",
-  "failedToFetchPriorities": "Failed To Fetch Priorities"
+  "failedToFetchPriorities": "Failed To Fetch Priorities",
+  "editPriority": "Edit Priority",
+  "prioritiesHasBeenEditSuccessfully": "Priorities Has Been Edited Successfully",
+  "delete": "Delete",
+  "deletePriority": "Delete Priority",
+  "priorityHasBeenDeletedSuccessfully": "Priority has been deleted successfully",
+  "failedToDeletePriority": "Failed to delete Priority",
+  "confirmationDelete": "Are you sure you want to delete priority?"
 }

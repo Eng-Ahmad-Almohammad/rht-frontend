@@ -145,5 +145,12 @@
   "checkedUniversitiesMustHavePriority": "يجب أن يكون للجامعات الأولوية",
   "failedToFetchGovernorate": "فشل في جلب المحافظات",
   "prioritiesHasBeenAddedSuccessfully": "تمت إضافة الأولويات بنجاح",
-  "failedToFetchPriorities": "فشل في جلب الأولويات"
+  "failedToFetchPriorities": "فشل في جلب الأولويات",
+  "editPriority": "تعديل الاولوية",
+  "prioritiesHasBeenEditSuccessfully": "تم تعديل الأولوية بنجاح",
+  "delete": "حذف",
+  "deletePriority": "حذف أولوية",
+  "priorityHasBeenDeletedSuccessfully": "لقد ام حذف الأولوية بنجاح",
+  "failedToDeletePriority": "فشل في حذف الأولوية",
+  "confirmationDelete": "هل أنت متأكد أنك تريد حذف الأولوية؟"
 }

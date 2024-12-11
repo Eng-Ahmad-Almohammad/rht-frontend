@@ -9,19 +9,27 @@ import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
 import Loading from '@/app/_components/Loading';
 import EditPrioritiesModal from '@/app/_components/EditPrioritiesModal';
+import ConfirmDeleteModal from '@/app/_components/ConfirmationDeleteModal';
+import Pagination from '@/app/_components/Pagination';
 
 const Page = () => {
   const { t } = useTranslation(['settings']);
   const [open, setOpen] = useState(false);
   const [openEditModal, setOpenEditModal] = useState(false);
 
-  const [users, setUsers] = useState([]);
+  const [rows, setRows] = useState(1);
   const [loading, setLoading] = useState(false);
   const [update, setUpdate] = useState(false);
   const [editPriorities, setEditPriorities] = useState({});
   const validations = 'translation';
   const { i18n } = useTranslation();
   const locale = i18n.language;
+  const [confirmDeleteModal, setConfirmDeleteModal] = useState(false);
+  const [deletePriorityId, setDeletePriorityId] = useState({});
+  const [refreshDelete, setRefreshDelete] = useState(false);
+  const [totalCount, setTotalCount] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const refineData = data => {
     const groupedData = data.reduce((acc, item) => {
@@ -64,37 +72,60 @@ const Page = () => {
     setOpenEditModal(true);
   };
 
+  const handleDeletePriorities = governorate_id => {
+    setDeletePriorityId(governorate_id);
+    setConfirmDeleteModal(true);
+  };
+
   const parsePrioritiesData = data => {
     const refinedData = refineData(data);
     const parsedData = Object.values(refinedData).map((group, i) => ({
       governorate: group.governorate.name,
-      universities: group.universities.map(u => u.name).join('\n'),
-      order: group.universities[0]?.order,
+      universities: group.universities.reduce((acc, u, i) => {
+        acc[i] = u.name;
+        return acc;
+      }, {}),
+      order: group.universities.reduce((acc, u, i) => {
+        acc[i] = u.order;
+        return acc;
+      }, {}),
       action: [
-        <button
-          key={i}
-          onClick={() =>
-            handleEditPriorities(
-              group.governorate.id,
-              group.governorate.name,
-              group.universities,
-              group.order
-            )
-          }
-          className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
-        >
-          {t('edit')}
-        </button>
+        <div className="flex flex-col gap-1 items-center" key={i}>
+          <button
+            key={i}
+            onClick={() =>
+              handleEditPriorities(
+                group.governorate.id,
+                group.governorate.name,
+                group.universities,
+                group.order
+              )
+            }
+            className="bg-primary-darkGreen  min-w-20 text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
+          >
+            {t('edit')}
+          </button>
+          <button
+            key={i}
+            onClick={() => handleDeletePriorities(group.governorate.id)}
+            className="bg-primary-red  min-w-20 text-white text-center px-4 py-2 rounded hover:bg-red-500  "
+          >
+            {t('delete')}
+          </button>
+        </div>
       ]
     }));
 
-    setUsers(parsedData);
+    setRows(parsedData);
     return parsedData;
   };
 
   const fetchPrioritiesData = async () => {
     setLoading(true);
-    const response = await GetPriorities();
+    const response = await GetPriorities(
+      (currentPage - 1) * pageSize,
+      pageSize
+    );
     let parsedData = [];
     if (response === null) {
       toast.error(t(`${validations}:failedToFetchPriorities`));
@@ -105,7 +136,9 @@ const Page = () => {
       }
       if (status === 200) {
         parsedData = parsePrioritiesData(responseBody);
-        setUsers(parsedData);
+        setRows(parsedData);
+        setPageSize(5);
+        setTotalCount(responseBody.count);
       } else if (status === 403) {
         toast.error(t(`${validations}:youDoNotHavePermission`));
       } else {
@@ -118,7 +151,7 @@ const Page = () => {
 
   useEffect(() => {
     fetchPrioritiesData();
-  }, [update]);
+  }, [update, currentPage]);
 
   return (
     <div className="grid grid-cols-12 p-5 gap-4">
@@ -141,20 +174,18 @@ const Page = () => {
             </button>
           </div>
           <Table
-            rows={users}
+            rows={rows}
             columns={[t('governorate'), t('university'), t('priority'), '']}
           />
-          <div className="flex justify-end mt-4">
-            <nav className="flex items-center space-x-1">
-              <button className="px-3 py-1 bg-gray-200 rounded-md">1</button>
-              <button className="px-3 py-1 bg-gray-100">2</button>
-              <button className="px-3 py-1 bg-gray-100">3</button>
-              <button className="px-3 py-1 bg-gray-100">4</button>
-              <button className="px-3 py-1 bg-gray-100">5</button>
-            </nav>
-          </div>
+          <Pagination
+            totalCount={totalCount}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+          />
         </div>
       )}
+
       {open && (
         <AddPrioritiesModal
           setOpen={setOpen}
@@ -163,6 +194,7 @@ const Page = () => {
           setUpdate={setUpdate}
         />
       )}
+
       {openEditModal && (
         <EditPrioritiesModal
           setOpen={setOpenEditModal}
@@ -170,6 +202,15 @@ const Page = () => {
           update={update}
           setUpdate={setUpdate}
           editPriorities={editPriorities}
+        />
+      )}
+      {confirmDeleteModal && (
+        <ConfirmDeleteModal
+          confirmDeleteModal={confirmDeleteModal}
+          setConfirmDeleteModal={setConfirmDeleteModal}
+          deletePriorityId={deletePriorityId}
+          setRefreshDelete={setRefreshDelete}
+          refreshDelete={refreshDelete}
         />
       )}
       <ToastContainer
