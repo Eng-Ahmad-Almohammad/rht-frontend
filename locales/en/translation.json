@@ -13,7 +13,7 @@
   "priorities": "Priorities",
   "acceptedStudents": "Accepted Students",
   "processingTransfers": "Processing Transfers",
-  "addObjectors": "Add Objectors",
+  "addObjectors": "Add Objected Student",
   "humanitarianCases": "Humanitarian Cases",
   "theRecord": "The Record",
   "reports": "Reports",
@@ -136,6 +136,7 @@
   "foreign": "Foreign",
   "teachingAssistants": "Teaching Assistants",
   "external": "External",
+  "objectors": "Objected Students",
   "firstOption": "First Option",
   "secondOption": "Second Option",
   "thirdOption": "Third Option",
@@ -156,12 +157,12 @@
   "At least one priority number must be selected": "At least one priority number must be selected",
   "priorityNumbersMustNotContainDuplicates": "Priority numbers must not contain duplicates",
   "priorityMustBeAtLeast1": "Priority must be at least 1",
-  "objectors": "Objectors",
   "fourthOption": "Fourth Option",
   "late": "Late",
   "addObjector": "Add Objector",
   "selectUniversity": "Select University",
   "selectMajor": "Select Major",
   "failedToFetchUniversitiesData": "Failed To Fetch Universities Data",
-  "failedToFetchMajorsData": "Failed To Fetch Majors Data"
+  "failedToFetchMajorsData": "Failed To Fetch Majors Data",
+  "studentNotFound": "Student not found"
 }

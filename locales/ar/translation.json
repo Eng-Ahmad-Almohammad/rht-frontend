@@ -163,5 +163,6 @@
   "selectUniversity": "إختر الجامعة",
   "selectMajor": "إختر التخصص",
   "failedToFetchUniversitiesData": "فشل في جلب بيانات الجامعات",
-  "failedToFetchMajorsData": "فشل في جلب بيانات التخصصات الرئيسية"
+  "failedToFetchMajorsData": "فشل في جلب بيانات التخصصات الرئيسية",
+  "studentNotFound": "لم يتم إيجاد الطالب"
 }
