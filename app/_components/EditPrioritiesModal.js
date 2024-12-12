@@ -16,34 +16,33 @@ import {
 } from '@/lib/actions';
 import { toast } from 'react-toastify';
 import Loading from './Loading';
-import { createPrioritiesSchema } from '@/lib/zod';
+import { editPrioritiesSchema } from '@/lib/zod';
 import FormErrorField from './FormErrorField';
 import { signOut } from 'next-auth/react';
 
 const EditPrioritiesModal = ({
   editPriorities,
-  setOpen,
-  open,
+  setOpenEditModal,
+  openEditModal,
   update,
   setUpdate
 }) => {
-  const { t } = useTranslation(['translation']);
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation(['translation']);
   const [loading, setLoading] = useState(false);
   const [governorates, setGovernorates] = useState([]);
-  const [universities, setUniversities] = useState([]);
   const [formErrors, setFormErrors] = useState([]);
   const [loadingBTN, setLoadingBTN] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
-  const tranValidation = createPrioritiesSchema(t);
-  const validations = 'validations:';
+  const tranValidation = editPrioritiesSchema(t);
+  const [unselectedUniversities, setUnselectedUniversities] = useState([]);
+  const [selectedUniversities, setSelectedUniversities] = useState([]);
   const locale = i18n.language;
 
   async function FetchDataGovernorates() {
     setLoading(true);
     const response = await GetGovernorates();
     if (response === null) {
-      toast.error(t(`${validations}failedToFetchPermissionsData`));
+      toast.error(t('failedToFetchPermissionsData'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
@@ -52,9 +51,9 @@ const EditPrioritiesModal = ({
       if (status === 200) {
         setGovernorates(responseBody);
       } else if (status === 403) {
-        toast.error(t(`${validations}youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
       } else {
-        toast.error(t(`${validations}contactAdmin`));
+        toast.error(t('contactAdmin'));
       }
     }
     setLoading(false);
@@ -64,28 +63,35 @@ const EditPrioritiesModal = ({
     setLoading(true);
     const response = await GetUniversities();
     if (response === null) {
-      toast.error(t(`${validations}failedToFetchPermissionsData`));
+      toast.error(t('failedToFetchPermissionsData'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
         return signOut({ callbackUrl: '/login' });
       }
       if (status === 200) {
-        const updatedUniversities = responseBody.map(university => {
+        const selectedData = [];
+        const unSelectedData = [];
+        responseBody.map(university => {
           const un = editPriorities?.universities.find(
             item => item.id === university.id
           );
           if (un) {
-            return { ...university, checked: true, order: un.order };
+            selectedData.push({
+              ...university,
+              checked: true,
+              order: un.order
+            });
           } else {
-            return university;
+            unSelectedData.push(university);
           }
         });
-        setUniversities(updatedUniversities);
+        setUnselectedUniversities(unSelectedData);
+        setSelectedUniversities(selectedData);
       } else if (status === 403) {
-        toast.error(t(`${validations}youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
       } else {
-        toast.error(t(`${validations}contactAdmin`));
+        toast.error(t('contactAdmin'));
       }
     }
     setLoading(false);
@@ -97,36 +103,31 @@ const EditPrioritiesModal = ({
   }, []);
 
   const handleCheck = id => {
-    const updatedUniversities = universities.map(university =>
-      university.id === id
-        ? { ...university, checked: !university?.checked }
-        : university
-    );
-    setUniversities(updatedUniversities);
+    const foundIndex = unselectedUniversities.findIndex(obj => obj.id === id);
+    const foundObject = unselectedUniversities.splice(foundIndex, 1)[0];
+    const newSelected = [{ ...foundObject, order: 0 }, ...selectedUniversities];
+    setSelectedUniversities(newSelected);
+  };
+
+  const handleUncheck = id => {
+    const foundIndex = selectedUniversities.findIndex(obj => obj.id === id);
+    const foundObject = selectedUniversities.splice(foundIndex, 1)[0];
+    const newUnselected = [
+      { ...foundObject, order: 0 },
+      ...unselectedUniversities
+    ];
+    setUnselectedUniversities(newUnselected);
   };
 
   const handlePriorityChange = (id, priority) => {
-    const updatedUniversities = universities.map(university =>
-      university.id === id ? { ...university, order: priority } : university
+    setSelectedUniversities(prevUniversities =>
+      prevUniversities.map(university =>
+        university.id === id
+          ? { ...university, order: Number(priority) || 0 }
+          : university
+      )
     );
-    setUniversities(updatedUniversities);
   };
-
-  const sortedUniversities = [...universities]?.sort((a, b) => {
-    // Checked universities appear at the top
-    if (a.checked && !b.checked) return -1;
-    if (!a.checked && b.checked) return 1;
-
-    // If both are checked or unchecked, sort by priority (ascending)
-    if (a.order !== null && b.order !== null) return a.order - b.order;
-
-    // If only one has a priority, it comes first
-    if (a.order !== null) return -1;
-    if (b.order !== null) return 1;
-
-    // Otherwise, maintain the order by ID
-    return a.id - b.id;
-  });
 
   async function CreatePriorities(e) {
     e.preventDefault();
@@ -135,9 +136,11 @@ const EditPrioritiesModal = ({
     setBlockSubmit(true);
 
     const governorate_id = e.target.governorate_id.value;
+
+    const priorityNumber = selectedUniversities.map(v => v.order);
     const validatedFields = tranValidation.safeParse({
-      governorate_id: governorate_id
-      // universities: universities
+      governorate_id: governorate_id,
+      priorityNumber: priorityNumber
     });
 
     if (!validatedFields.success) {
@@ -149,13 +152,12 @@ const EditPrioritiesModal = ({
 
     const priority = {
       governorate: governorate_id,
-      orders: universities
-        .filter(university => university.checked)
-        .map(university => ({
-          university: university.id,
-          order: Number(university.order)
-        }))
+      orders: selectedUniversities.map(university => ({
+        university: university.id,
+        order: Number(university.order)
+      }))
     };
+
     try {
       const response = await updatePriorities(
         editPriorities.governorate_id,
@@ -163,31 +165,39 @@ const EditPrioritiesModal = ({
       );
 
       if (response === null) {
-        toast.error(t(`${validations}failedToFetchGovernorate`));
+        toast.error(t('failedToFetchGovernorate'));
       } else {
         const { status, responseBody } = response;
         if (status === 200) {
-          toast.success(t(`${validations}prioritiesHasBeenEditSuccessfully`));
-          setOpen(false);
+          toast.success(t('prioritiesHasBeenEditSuccessfully'));
+          setOpenEditModal(false);
           setUpdate(!update);
         } else if (status === 400) {
           setFormErrors(responseBody);
           setBlockSubmit(false);
         } else if (status === 403) {
-          toast.error(t(`${validations}youDoNotHavePermission`));
+          toast.error(t('youDoNotHavePermission'));
         } else {
-          toast.error(t(`${validations}contactAdmin`));
+          toast.error(t('contactAdmin'));
         }
       }
     } catch (error) {
-      toast.error(t(`${validations}unexpectedError`));
+      toast.error(t('unexpectedError'));
     } finally {
       setLoadingBTN(false);
     }
   }
+  const handleClose = () => {
+    setOpenEditModal(false);
+  };
+
   return (
     // eslint-disable-next-line no-empty-function
-    <Dialog open={open} onClose={() => {}} className="relative z-10">
+    <Dialog
+      open={openEditModal}
+      onClose={() => handleClose()}
+      className="relative z-10"
+    >
       <DialogBackdrop
         transition
         className="fixed inset-0 bg-gray-500/75 transition-opacity"
@@ -203,7 +213,6 @@ const EditPrioritiesModal = ({
               >
                 {t('editPriority')}
               </DialogTitle>
-
               {loading ? (
                 <div className="h-36 w-36">
                   <Loading />
@@ -242,12 +251,46 @@ const EditPrioritiesModal = ({
                   </div>
                 </form>
               )}
-
               {loading === true ? (
                 ''
               ) : (
                 <ul className="space-y-2 h-96 overflow-auto ">
-                  {sortedUniversities.map(university => (
+                  {selectedUniversities.map(un => {
+                    return (
+                      <>
+                        <li
+                          key={un.id}
+                          className="flex items-center justify-between w-full"
+                        >
+                          <input
+                            type="checkbox"
+                            className="mr-2 w-5"
+                            checked={true}
+                            onChange={() => handleUncheck(un.id)}
+                            name={`checkUniversity-${un.id}`}
+                          />
+                          <label className=" w-[80%]">
+                            {locale === 'ar' ? un.name_ar : un.name_en}
+                          </label>
+                          <input
+                            className="mb-3 appearance-none block w-[30%] text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                            type="number"
+                            min="1"
+                            id="priorityNumber"
+                            name="priorityNumber"
+                            placeholder={
+                              locale === 'ar' ? 'رقم الأولوية' : 'Priority'
+                            }
+                            value={un.order || ''}
+                            onChange={e =>
+                              handlePriorityChange(un.id, e.target.value)
+                            }
+                          />
+                        </li>
+                      </>
+                    );
+                  })}
+                  {unselectedUniversities.map(university => (
                     <li
                       key={university.id}
                       className="flex items-center justify-between w-full"
@@ -256,7 +299,7 @@ const EditPrioritiesModal = ({
                         <input
                           type="checkbox"
                           className="mr-2 w-5"
-                          checked={university.checked || false}
+                          checked={false}
                           onChange={() => handleCheck(university.id)}
                           name="checkUniversity"
                         />
@@ -265,28 +308,20 @@ const EditPrioritiesModal = ({
                           : university.name_en}
                       </label>
                       <input
-                        className={`mb-3 appearance-none block w-[30%] ${
-                          !university.checked
-                            ? editPriorities?.editPriorities?.universities?.find(
-                                selectedUniversity =>
-                                  selectedUniversity.id === university.id
-                              )?.order
-                            : university.checked
-                              ? 'bg-white'
-                              : 'bg-secondary-gray'
-                        } text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500`}
+                        className={`mb-3 appearance-none block w-[30%] bg-secondary-gray 
+                         text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500`}
                         type="number"
                         min="1"
-                        id="priority"
-                        name="priority"
-                        value={university.order}
+                        id="priorityNumber"
+                        name="priorityNumber"
+                        value={''}
                         placeholder={
                           locale === 'ar' ? 'رقم الأولوية' : 'Priority'
                         }
                         onChange={e =>
                           handlePriorityChange(university.id, e.target.value)
                         }
-                        disabled={!university.checked || false}
+                        disabled={true}
                       />
                     </li>
                   ))}
@@ -294,22 +329,27 @@ const EditPrioritiesModal = ({
               )}
             </div>
 
-            <div className="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 justify-between">
-              <button
-                form="EditPriorityForm"
-                type="submit"
-                disabled={loadingBTN || blockSubmit}
-                className="min-w-[100px] flex justify-center items-center text-center bg-primary-darkGreen w-full sm:w-auto text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
-              >
-                {t('save')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500  "
-              >
-                {t('cancel')}
-              </button>
+            <div className="bg-gray-50 px-4 py-3 sm:flex sm:flex-col sm:px-6 justify-between">
+              <div className="text-xl mb-3">
+                <FormErrorField error={formErrors?.priorityNumber} />
+              </div>
+              <div className="flex flex-row justify-between w-full">
+                <button
+                  type="button"
+                  onClick={() => setOpenEditModal(false)}
+                  className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500  "
+                >
+                  {t('cancel')}
+                </button>
+                <button
+                  form="EditPriorityForm"
+                  type="submit"
+                  disabled={loadingBTN || blockSubmit}
+                  className="min-w-[100px] flex justify-center items-center text-center bg-primary-darkGreen w-full sm:w-auto text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
+                >
+                  {t('save')}
+                </button>
+              </div>
             </div>
           </DialogPanel>
         </div>

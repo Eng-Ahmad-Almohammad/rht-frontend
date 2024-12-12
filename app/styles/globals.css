@@ -22,3 +22,6 @@ body {
   word-wrap: break-word;
   word-break: break-word;
 }
+.university-item {
+  transition: transform 0.3s ease-in-out;
+}

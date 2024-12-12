@@ -150,7 +150,10 @@
   "prioritiesHasBeenEditSuccessfully": "تم تعديل الأولوية بنجاح",
   "delete": "حذف",
   "deletePriority": "حذف أولوية",
-  "priorityHasBeenDeletedSuccessfully": "لقد ام حذف الأولوية بنجاح",
+  "priorityHasBeenDeletedSuccessfully": "لقد تم حذف الأولوية بنجاح",
   "failedToDeletePriority": "فشل في حذف الأولوية",
-  "confirmationDelete": "هل أنت متأكد أنك تريد حذف الأولوية؟"
+  "confirmationDelete": "هل أنت متأكد أنك تريد حذف الأولوية؟",
+  "atLeastOnePriorityNumberMustBeSelected": "يجب تحديد رقم أولوية واحد على الأقل",
+  "priorityNumbersMustNotContainDuplicates": "يجب ألا تحتوي أرقام الأولوية على أرقام مكررة",
+  "priorityMustBeAtLeast1": "يجب أن يكون رقم الأولوية 1 على الأقل"
 }

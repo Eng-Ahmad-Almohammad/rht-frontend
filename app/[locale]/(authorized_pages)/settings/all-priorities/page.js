@@ -14,10 +14,9 @@ import Pagination from '@/app/_components/Pagination';
 
 const Page = () => {
   const { t } = useTranslation(['settings']);
-  const [open, setOpen] = useState(false);
+  const [openAddModal, setOpenAddModal] = useState(false);
   const [openEditModal, setOpenEditModal] = useState(false);
 
-  const [rows, setRows] = useState(1);
   const [loading, setLoading] = useState(false);
   const [update, setUpdate] = useState(false);
   const [editPriorities, setEditPriorities] = useState({});
@@ -28,28 +27,35 @@ const Page = () => {
   const [deletePriorityId, setDeletePriorityId] = useState({});
   const [refreshDelete, setRefreshDelete] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
+  const [rows, setRows] = useState(1);
 
   const refineData = data => {
     const groupedData = data.reduce((acc, item) => {
-      const { governorate, university, order } = item;
-      const govId = item.governorate.id;
+      const govId = item.governorate_id;
+
       if (!acc[govId]) {
         acc[govId] = {
           governorate: {
-            name: locale === 'ar' ? governorate.name_ar : governorate.name_en,
+            name: locale === 'ar' ? item.name_ar : item.name_en,
             id: govId
           },
           universities: []
         };
       }
 
-      acc[govId].universities.push({
-        name: locale === 'ar' ? university.name_ar : university.name_en,
-        id: university.id,
-        order
+      item.orders.forEach(order => {
+        acc[govId].universities.push({
+          name:
+            locale === 'ar'
+              ? order.university_name_ar
+              : order.university_name_en,
+          id: order.university_id,
+          order: order.order
+        });
       });
+
       return acc;
     }, {});
 
@@ -98,7 +104,7 @@ const Page = () => {
                 group.governorate.id,
                 group.governorate.name,
                 group.universities,
-                group.order
+                group.universities.map(order => order.order)
               )
             }
             className="bg-primary-darkGreen  min-w-20 text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
@@ -115,7 +121,6 @@ const Page = () => {
         </div>
       ]
     }));
-
     setRows(parsedData);
     return parsedData;
   };
@@ -135,8 +140,7 @@ const Page = () => {
         return signOut({ callbackUrl: '/login' });
       }
       if (status === 200) {
-        parsedData = parsePrioritiesData(responseBody);
-        setRows(parsedData);
+        parsedData = parsePrioritiesData(responseBody.results);
         setPageSize(5);
         setTotalCount(responseBody.count);
       } else if (status === 403) {
@@ -151,7 +155,7 @@ const Page = () => {
 
   useEffect(() => {
     fetchPrioritiesData();
-  }, [update, currentPage]);
+  }, [update, currentPage, refreshDelete]);
 
   return (
     <div className="grid grid-cols-12 p-5 gap-4">
@@ -167,7 +171,7 @@ const Page = () => {
         <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
           <div className="flex flex-row gap-3">
             <button
-              onClick={() => setOpen(!open)}
+              onClick={() => setOpenAddModal(true)}
               className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
             >
               {t('create')}
@@ -186,10 +190,10 @@ const Page = () => {
         </div>
       )}
 
-      {open && (
+      {openAddModal && (
         <AddPrioritiesModal
-          setOpen={setOpen}
-          open={open}
+          setOpenAddModal={setOpenAddModal}
+          openAddModal={openAddModal}
           update={update}
           setUpdate={setUpdate}
         />
@@ -197,8 +201,8 @@ const Page = () => {
 
       {openEditModal && (
         <EditPrioritiesModal
-          setOpen={setOpenEditModal}
-          open={openEditModal}
+          setOpenEditModal={setOpenEditModal}
+          openEditModal={openEditModal}
           update={update}
           setUpdate={setUpdate}
           editPriorities={editPriorities}
@@ -213,6 +217,7 @@ const Page = () => {
           refreshDelete={refreshDelete}
         />
       )}
+
       <ToastContainer
         position="top-center"
         autoClose={5000}
