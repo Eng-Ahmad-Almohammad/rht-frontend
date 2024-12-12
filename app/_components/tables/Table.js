@@ -41,7 +41,7 @@ const ListTable = ({ columns, rows }) => {
 
                 return (
                   <li
-                    key={`cell-${rowIndex}-${cellIndex}`}
+                    key={`cell-${rowIndex}-${cellIndex}-${key}`}
                     className={`${
                       isActionColumn ? 'flex-1' : 'flex-1'
                     } text-center  border-r border-gray-300  table-cells break-words `}

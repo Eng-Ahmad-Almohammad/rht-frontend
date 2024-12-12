@@ -12,6 +12,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
 import Loading from '@/app/_components/Loading';
+import { signOut } from 'next-auth/react';
 /* eslint-disable camelcase */
 
 const CreateNewUser = () => {
@@ -42,7 +43,7 @@ const CreateNewUser = () => {
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
-        return toast.error(t(`${validations}failedToFetchRanksData`));
+        return signOut({ callbackUrl: '/login' });
       }
       if (status === 200) {
         setRanks(responseBody);

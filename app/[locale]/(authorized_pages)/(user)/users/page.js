@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { GetUsersData } from '@/lib/actions';
 import 'react-toastify/dist/ReactToastify.css';
 import Pagination from '@/app/_components/Pagination';
+import { signOut } from 'next-auth/react';
 
 const Page = () => {
   const validations = 'translation';
@@ -23,7 +24,7 @@ const Page = () => {
 
   const parseUserData = data => {
     const parsedData = [];
-    data.map(v => {
+    data.map((v, i) => {
       parsedData.push({
         username: v.username,
         full_name_ar: locale === 'ar' ? v.full_name_ar : v.full_name_en,
@@ -46,14 +47,15 @@ const Page = () => {
           : locale === 'ar'
             ? 'لا'
             : 'No',
-        action: (
+        action: [
           <Link
+            key={i}
             className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
             href={`/user/${v.id}/`}
           >
             {t('edit')}
           </Link>
-        )
+        ]
       });
       setRows(parsedData);
     });
@@ -69,7 +71,7 @@ const Page = () => {
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
-        // return "signOut({ callbackUrl: '/login' });"
+        return signOut({ callbackUrl: '/login' });
       }
       if (status === 200) {
         const { results } = responseBody;
