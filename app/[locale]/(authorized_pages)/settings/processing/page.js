@@ -1,6 +1,6 @@
 'use server';
 
-import ProcessingCom from '@/app/_components/processing/processing-com';
+import ProcessingSetting from '@/app/_components/processing/processing-setting';
 
 const response = [
   {
@@ -329,8 +329,8 @@ const response = [
   }
 ];
 
-const Processing = () => {
-  return <ProcessingCom processingData={response} />;
+const ProcessingSettingPage = () => {
+  return <ProcessingSetting processingData={response} />;
 };
 
-export default Processing;
+export default ProcessingSettingPage;

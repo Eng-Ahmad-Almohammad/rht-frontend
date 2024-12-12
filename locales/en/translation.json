@@ -127,5 +127,18 @@
   "welcomemsg": "Thank you for your leadership and service. Your decisions today shape the leaders of tomorrow.",
   "landingWelcome": "Welcome",
   "landingTo": "To",
-  "landingMsg": "The Royal Highness Transfers Portal."
+  "landingMsg": "The Royal Highness Transfers Portal.",
+  "retrieveTheListOfObjectors": "Retrieve the list of objectors",
+  "startTransfers": "Start Transfers",
+  "exportToExcel": "Export to Excel",
+  "exportToPDF": "Export to PDF",
+  "regular": "Regular",
+  "foreign": "Foreign",
+  "teachingAssistants": "Teaching Assistants",
+  "external": "External",
+  "firstOption": "First Option",
+  "secondOption": "Second Option",
+  "thirdOption": "Third Option",
+  "forthOption": "Forth Option",
+  "retrieveAcceptedStudents": "The list of accepted scholarship students must be retrieved."
 }

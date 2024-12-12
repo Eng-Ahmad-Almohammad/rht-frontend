@@ -24,7 +24,7 @@ const ListTable = ({ columns, rows }) => {
         })}
       </ul>
 
-      {rows.length > 0 ? (
+      {rows?.length > 0 ? (
         rows?.map((row, rowIndex) => {
           const rowClass = rowIndex % 2 === 1 ? 'bg-secondary-gridColor' : '';
 
@@ -35,7 +35,6 @@ const ListTable = ({ columns, rows }) => {
             >
               {Object.keys(row).map((key, cellIndex) => {
                 const cell = row[key];
-                console.warn('Cell', cell);
                 // Check if it's the action column
                 const isActionColumn =
                   cellIndex === Object.keys(row).length - 1;
@@ -47,7 +46,7 @@ const ListTable = ({ columns, rows }) => {
                       isActionColumn ? 'flex-1' : 'flex-1'
                     } text-center  border-r border-gray-300  table-cells break-words `}
                   >
-                    {typeof cell === 'object' ? (
+                    {typeof cell === 'object' && cell !== null ? (
                       Object.keys(cell).map((key, cellIndex) => {
                         return (
                           <li

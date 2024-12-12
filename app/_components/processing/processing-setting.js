@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import EditableTable from '@/app/_components/tables/editable-table';
 import { useEffect, useState } from 'react';
 
-const ProcessingCom = ({ processingData }) => {
+const ProcessingSetting = ({ processingData }) => {
   const { t } = useTranslation(['translation']);
   const [data, setData] = useState();
 
@@ -60,4 +60,4 @@ const ProcessingCom = ({ processingData }) => {
   );
 };
 
-export default ProcessingCom;
+export default ProcessingSetting;

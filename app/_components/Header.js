@@ -58,7 +58,10 @@ const Header = ({ locale }) => {
           >
             {t('acceptedStudents')}
           </Link>
-          <Link href="#" className="text-base hover:text-secondary-darkGold">
+          <Link
+            href="/processing-transfers"
+            className="text-base hover:text-secondary-darkGold"
+          >
             {t('processingTransfers')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
