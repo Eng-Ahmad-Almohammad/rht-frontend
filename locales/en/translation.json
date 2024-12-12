@@ -123,5 +123,9 @@
   "next": "Next",
   "previous": "Previous",
   "send": "Send",
-  "OnlyLetters": "Only letters, apostrophes, underscores, hyphens, and periods are allowed, without spaces."
+  "OnlyLetters": "Only letters, apostrophes, underscores, hyphens, and periods are allowed, without spaces.",
+  "welcomemsg": "Thank you for your leadership and service. Your decisions today shape the leaders of tomorrow.",
+  "landingWelcome": "Welcome",
+  "landingTo": "To",
+  "landingMsg": "The Royal Highness Transfers Portal."
 }
