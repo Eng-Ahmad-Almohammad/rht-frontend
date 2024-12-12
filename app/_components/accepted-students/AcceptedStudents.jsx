@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Table from '@/app/_components/Table';
+import Table from '@/app/_components/tables/Table';
 import {
   recoveryStudents,
   getAcceptedStudents,

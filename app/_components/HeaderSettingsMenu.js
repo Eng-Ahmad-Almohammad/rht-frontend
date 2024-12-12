@@ -10,7 +10,7 @@ const DropDownSettings = ({ t }) => {
     },
     {
       name: t('processingSettings'),
-      href: '#'
+      href: '/settings/processing'
     },
     {
       name: t('similarMajors'),
