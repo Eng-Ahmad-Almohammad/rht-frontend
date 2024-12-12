@@ -2,17 +2,10 @@
 
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
-import { useEffect } from 'react';
-import './landing-page.css';
 
 const LandingPage = ({ user }) => {
-  const { t } = useTranslation(['translation']);
-
-  useEffect(() => {
-    AOS.init();
-  }, []);
+  const { t, i18n } = useTranslation(['translation']);
+  const language = i18n.language;
 
   return (
     <div className="bg-primary-bgPage text-center h-[90vh]">
@@ -40,14 +33,15 @@ const LandingPage = ({ user }) => {
           </div>
           <div className="ml-6 flex-1">
             <h1 data-aos="fade-right" className="text-4xl font-bold p-4">
-              {user.name}
+              {language === 'ar' ? user.arabicName : user.englishName}
             </h1>
             <h2
               data-aos="fade-right"
               data-aos-delay="100"
               className="pb-4 text-2xl font-semibold"
             >
-              {t('militaryRank')} : {user.rank}
+              {t('militaryRank')} :{' '}
+              {language === 'ar' ? user.arabicRank : user.englishRank}
             </h2>
             <p
               data-aos="fade-right"
@@ -72,7 +66,7 @@ const LandingPage = ({ user }) => {
           data-aos="fade-right"
           data-aos-delay="200"
           data-aos-duration="1000"
-          className="text-2xl font-bold my-2 mr-20 drop-shadow-lg"
+          className="text-3xl font-bold my-2 mr-20 drop-shadow-lg"
         >
           {t('landingTo')}
         </h2>
@@ -85,45 +79,6 @@ const LandingPage = ({ user }) => {
           {t('landingMsg')}
         </h2>
       </div>
-      <svg
-        className="waves"
-        viewBox="0 24 150 28"
-        preserveAspectRatio="none"
-        shapeRendering="auto"
-      >
-        <defs>
-          <path
-            id="gentle-wave"
-            d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"
-          />
-        </defs>
-        <g className="parallax">
-          <use
-            xlinkHref="#gentle-wave"
-            x="48"
-            y="0"
-            fill="rgba(62, 75, 57,0.7)"
-          />
-          <use
-            xlinkHref="#gentle-wave"
-            x="48"
-            y="3"
-            fill="rgba(62, 75, 57,0.5)"
-          />
-          <use
-            xlinkHref="#gentle-wave"
-            x="48"
-            y="5"
-            fill="rgba(255,255,255,0.3)"
-          />
-          <use
-            xlinkHref="#gentle-wave"
-            x="48"
-            y="7"
-            fill="rgba(62, 75, 57,0.8)"
-          />
-        </g>
-      </svg>
     </div>
   );
 };

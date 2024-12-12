@@ -127,5 +127,18 @@
   "welcomemsg": "شكراً لقيادتك وخدمتك. قراراتك اليوم تشكل قادة الغد.",
   "landingWelcome": "مرحباً بكم",
   "landingTo": "في",
-  "landingMsg": "موقع المناقلات الملكية"
+  "landingMsg": "موقع المناقلات الملكية",
+  "retrieveTheListOfObjectors": "استرجاع قائمة المعترضين",
+  "startTransfers": "بدء المناقلات",
+  "exportToExcel": "تصدير إكسيل",
+  "exportToPDF": "PDF تصدير",
+  "regular": "نظامي",
+  "foreign": "أجنبية",
+  "teachingAssistants": "معيدين",
+  "external": "خارجية",
+  "firstOption": "الخيار الاول",
+  "secondOption": "الخيار الثاني",
+  "thirdOption": "الخيار الثالث",
+  "forthOption": "الخيار الرابع",
+  "retrieveAcceptedStudents": "يجب استرجاع قائمة طلاب المكرمة المقبولين"
 }

@@ -67,8 +67,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.iat = user.iat;
         token.mustChangePassword = user.mustChangePassword;
         token.permissions = user.permissions;
-        token.name = user.name;
-        token.rank = user.rank;
+        token.arabicName = user.arabicName;
+        token.englishName = user.englishName;
+        token.arabicRank = user.arabicRank;
+        token.englishRank = user.englishRank;
         token.rankCode = user.rankCode;
       } else {
         const currentTime = Math.floor(Date.now() / 1000);
@@ -93,8 +95,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       session.user.iat = token.iat;
       session.user.permissions = token.permissions;
       session.user.mustChangePassword = token.mustChangePassword;
-      session.user.name = token.name;
-      session.user.rank = token.rank;
+      session.user.arabicName = token.arabicName;
+      session.user.englishName = token.englishName;
+      session.user.arabicRank = token.arabicRank;
+      session.user.englishRank = token.englishRank;
       session.user.rankCode = token.rankCode;
       return session;
     }
@@ -128,9 +132,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             iat: decodedJWT.iat,
             mustChangePassword: decodedJWT.must_change_password,
             permissions: decodedJWT.permissions,
-            name: 'محمد عبد الغفور',
-            rank: 'نقيب',
-            rankCode: '02'
+            arabicName: decodedJWT.arabicName,
+            englishName: decodedJWT.englishName,
+            arabicRank: decodedJWT.arabicRank,
+            englishRank: decodedJWT.englishRank,
+            rankCode: decodedJWT.rankCode
           };
         } else {
           const jsonRes = await response.json();

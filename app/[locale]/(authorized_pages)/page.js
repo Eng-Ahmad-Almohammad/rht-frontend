@@ -1,4 +1,3 @@
-import Header from '@/app/_components/Header';
 import { auth } from '@/auth';
 import LandingPage from '@/app/_components/landing-page/landing-page';
 
@@ -7,7 +6,6 @@ const Page = async () => {
 
   return (
     <>
-      <Header />
       <LandingPage user={session.user} />
     </>
   );

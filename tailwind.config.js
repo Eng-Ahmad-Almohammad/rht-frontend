@@ -21,7 +21,8 @@ module.exports = {
           darkGold: '#9B8B72',
           lightGray: '#F8F8F8',
           hoverGray: 'rgba(178.50, 178.50, 178.50, 0.15)',
-          gridColor: '#EBEBEB'
+          gridColor: '#EBEBEB',
+          overlay: 'rgba(0, 0, 0, 0.5)'
         }
       }
     }

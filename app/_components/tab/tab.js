@@ -12,11 +12,11 @@ const Tab = ({ tabs }) => {
   return (
     <div>
       <div className="flex gap-10 border-b-2 border-black mb-2">
-        {tabs.map((item, index) => (
+        {tabs?.map((item, index) => (
           <h2
             key={index}
             onClick={() => handelTabClick(index)}
-            className="flex-1 text-center"
+            className="flex-1 text-center cursor-pointer hover:bg-secondary-gray rounded-sm"
           >
             {item.name}
             {activeTab === index && (
@@ -25,8 +25,8 @@ const Tab = ({ tabs }) => {
           </h2>
         ))}
       </div>
-      <div className="min-h-[450px]">
-        {tabs[activeTab].componant || (
+      <div className="">
+        {(tabs && tabs[activeTab].componant) || (
           <div className="flex justify-center items-center h-32 text-secondary-darkGold font-medium">
             {t('noData')}
           </div>
