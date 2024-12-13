@@ -1,8 +1,6 @@
 'use client';
 
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import { signOut, getSession } from 'next-auth/react';
-
 import Link from 'next/link';
 import LanguageChanger from '@/app/_components/LanguageChanger';
 import Image from 'next/image';

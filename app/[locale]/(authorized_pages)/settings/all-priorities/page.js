@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import Table from '@/app/_components/Table';
+import Table from '@/app/_components/tables/Table';
 import AddPrioritiesModal from '@/app/_components/AddPrioritiesModal';
 import { useTranslation } from 'react-i18next';
 import { GetPriorities } from '@/lib/actions';
