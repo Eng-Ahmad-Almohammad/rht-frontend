@@ -33,7 +33,7 @@ const CreateNewObjectedStudent = () => {
   const [blockSubmit, setBlockSubmit] = useState(false);
   const [studentData, setStudentData] = useState({});
   const [firstUniversity, setFirstUniversity] = useState('');
-  const [firstMajor, setFirstMajor] = useState('');
+  const [firstMajor, setFirstMajor] = useState([]);
 
   const [secondUniversity, setSecondUniversity] = useState('');
   const [secondMajor, setSecondMajor] = useState('');
@@ -45,8 +45,9 @@ const CreateNewObjectedStudent = () => {
   const [fourthMajor, setFourthMajor] = useState('');
   const disabledFieldsClasses =
     'cursor-not-allowed mb-3 block w-full bg-gray-100 text-gray-500 border border-gray-300 rounded-md py-2 px-3 shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400';
-  // eslint-disable-next-line space-before-function-paren
-  async function FetchDataUniversities() {
+
+  // eslint-disable-next-line consistent-return
+  const FetchDataUniversities = async () => {
     const response = await getUniversities();
     if (response === null) {
       toast.error(t('somethingWentWring'));
@@ -64,38 +65,37 @@ const CreateNewObjectedStudent = () => {
       }
     }
     setLoading(false);
-  }
-  // eslint-disable-next-line space-before-function-paren
-  async function FetchMajorsData(university_id, id) {
-    setLoading(true);
+  };
+  // eslint-disable-next-line consistent-return
+  const fetchMajorsData = async (university_id, uniqueKey) => {
     const response = await getMajors(university_id);
+    console.log(response);
     if (response === null) {
-      toast.error(t(`${validations}failedToFetchMajorsData`));
+      toast.error(t('somethingWentWring'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
-        return toast.error(t(`${validations}failedToFetchMajorsData`));
+        return signOut({ callbackUrl: '/login' });
       } else if (status === 200) {
-        if (id === 0) {
+        if (uniqueKey === 'firstUniversity') {
           setFirstMajor(responseBody);
-        } else if (id === 1) {
+        } else if (uniqueKey === 'secondUniversity') {
           setSecondMajor(responseBody);
-        } else if (id === 2) {
+        } else if (uniqueKey === 'thirdUniversity') {
           setThirdMajor(responseBody);
         } else {
           setFourthMajor(responseBody);
         }
       } else if (status === 403) {
-        toast.error(t(`${validations}youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
       } else {
-        toast.error(t(`${validations}contactAdmin`));
+        toast.error(t('contactAdmin'));
       }
     }
-    setLoading(false);
-  }
+  };
 
+  // eslint-disable-next-line consistent-return
   const handleGetStudentInfo = async studentId => {
-    console.log('Helllo');
     const response = await getAcceptedStudentByNationalId(studentId);
     if (response === null) {
       toast.error(t('somethingWentWring'));
@@ -110,7 +110,6 @@ const CreateNewObjectedStudent = () => {
         } else {
           setStudentData(responseBody.results[0]);
         }
-        console.log(responseBody);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
       } else if (status === 404) {
@@ -475,7 +474,7 @@ const CreateNewObjectedStudent = () => {
                       defaultValue=""
                       onChange={e => {
                         setFirstUniversity(e.target.value);
-                        FetchMajorsData(e.target.value);
+                        fetchMajorsData(e.target.value, 'firstUniversity');
                       }}
                     >
                       <option value="" disabled>
@@ -507,8 +506,8 @@ const CreateNewObjectedStudent = () => {
                       <option value="" disabled>
                         -- {t('selectMajor')} --
                       </option>
-                      {major &&
-                        major.map(option => (
+                      {firstMajor &&
+                        firstMajor.map(option => (
                           <option key={option.id} value={option.id}>
                             {locale === 'en' ? option.name_en : option.name_ar}
                           </option>
@@ -530,7 +529,10 @@ const CreateNewObjectedStudent = () => {
                       name="secondUniversity"
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                       defaultValue=""
-                      onChange={e => setSecondUniversity(e.target.value)}
+                      onChange={e => {
+                        setSecondUniversity(e.target.value);
+                        fetchMajorsData(e.target.value, 'secondUniversity');
+                      }}
                     >
                       <option value="" disabled>
                         -- {t('selectUniversity')} --
@@ -560,11 +562,12 @@ const CreateNewObjectedStudent = () => {
                       <option value="" disabled>
                         -- {t('selectMajor')} --
                       </option>
-                      {major.map(option => (
-                        <option key={option.id} value={option.university}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
+                      {secondMajor &&
+                        secondMajor.map(option => (
+                          <option key={option.id} value={option.university}>
+                            {locale === 'en' ? option.name_en : option.name_ar}
+                          </option>
+                        ))}
                     </select>
                     <FormErrorField error={formErrors?.secondMajor} />
                   </div>
@@ -582,7 +585,10 @@ const CreateNewObjectedStudent = () => {
                       name="thirdUniversity"
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                       defaultValue=""
-                      onChange={e => setThirdUniversity(e.target.value)}
+                      onChange={e => {
+                        setThirdUniversity(e.target.value);
+                        fetchMajorsData(e.target.value, 'thirdUniversity');
+                      }}
                     >
                       <option value="" disabled>
                         -- {t('selectUniversity')} --
@@ -612,11 +618,12 @@ const CreateNewObjectedStudent = () => {
                       <option value="" disabled>
                         -- {t('selectMajor')} --
                       </option>
-                      {major.map(option => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
+                      {thirdMajor &&
+                        thirdMajor.map(option => (
+                          <option key={option.id} value={option.id}>
+                            {locale === 'en' ? option.name_en : option.name_ar}
+                          </option>
+                        ))}
                     </select>
                     <FormErrorField error={formErrors?.thirdMajor} />
                   </div>
@@ -634,7 +641,10 @@ const CreateNewObjectedStudent = () => {
                       name="fourthUniversity"
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                       defaultValue=""
-                      onChange={e => setFourthUniversity(e.target.value)}
+                      onChange={e => {
+                        setFourthUniversity(e.target.value);
+                        fetchMajorsData(e.target.value, 'fourthUniversity');
+                      }}
                     >
                       <option value="" disabled>
                         -- {t('selectUniversity')} --
@@ -664,11 +674,12 @@ const CreateNewObjectedStudent = () => {
                       <option value="" disabled>
                         -- {t('selectMajor')} --
                       </option>
-                      {major.map(option => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
+                      {fourthMajor &&
+                        fourthMajor.map(option => (
+                          <option key={option.id} value={option.id}>
+                            {locale === 'en' ? option.name_en : option.name_ar}
+                          </option>
+                        ))}
                     </select>
                     <FormErrorField error={formErrors?.thirdMajor} />
                   </div>
