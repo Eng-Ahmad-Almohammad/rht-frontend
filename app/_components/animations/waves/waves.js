@@ -7,12 +7,16 @@ import './waves.css';
 
 const Waves = ({ ...props }) => {
   useEffect(() => {
-    AOS.init();
+    AOS.init({
+      duration: 500,
+      once: true,
+      offset: 50
+    });
   }, []);
 
   return (
     <svg
-      className="waves mt-2"
+      className="waves"
       viewBox="0 24 150 28"
       preserveAspectRatio="none"
       shapeRendering="auto"

@@ -46,22 +46,24 @@ const ListTable = ({ columns, rows }) => {
                       isActionColumn ? 'flex-1' : 'flex-1'
                     } text-center  border-r border-gray-300  table-cells break-words `}
                   >
-                    {typeof cell === 'object' && cell !== null ? (
-                      Object.keys(cell).map((key, cellIndex) => {
-                        return (
-                          <li
-                            key={`cell-${rowIndex}-${cellIndex}`}
-                            className={`${
-                              isActionColumn ? 'flex-1' : 'flex-1'
-                            } text-center p-2 border-t border-gray-300  table-cells break-words`}
-                          >
-                            {cell[key]}
-                          </li>
-                        );
-                      })
-                    ) : (
-                      <div className="content-center h-full">{cell}</div>
-                    )}
+                    <ul className="h-full">
+                      {typeof cell === 'object' && cell !== null ? (
+                        Object.keys(cell).map((key, cellIndex) => {
+                          return (
+                            <li
+                              key={`cell-${rowIndex}-${cellIndex}`}
+                              className={`${
+                                isActionColumn ? 'flex-1' : 'flex-1'
+                              } text-center p-2 border-t border-gray-300  table-cells break-words`}
+                            >
+                              {cell[key]}
+                            </li>
+                          );
+                        })
+                      ) : (
+                        <div className="content-center h-full">{cell}</div>
+                      )}
+                    </ul>
                   </li>
                 );
               })}
