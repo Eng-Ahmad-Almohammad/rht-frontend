@@ -11,7 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import {
   GetGovernorates,
-  GetUniversities,
+  getUniversities,
   updatePriorities
 } from '@/lib/actions';
 import { toast } from 'react-toastify';
@@ -61,7 +61,7 @@ const EditPrioritiesModal = ({
 
   async function FetchDataUniversities() {
     setLoading(true);
-    const response = await GetUniversities();
+    const response = await getUniversities();
     if (response === null) {
       toast.error(t('failedToFetchPermissionsData'));
     } else {

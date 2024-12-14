@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import Table from '@/app/_components/Table';
+import Table from '@/app/_components/tables/Table';
 import { toast, ToastContainer } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { getManuallyAddedObjectedStudent } from '@/lib/actions';
@@ -30,25 +30,28 @@ const Page = () => {
     data.map(v => {
       parsedData.push([
         // eslint-disable-next-line react/jsx-key
-        <div className="flex flex-col justify-end items-center gap-3">
-          <Link
-            className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
-            href={`/objected-student/${v.id}/`}
-            key={'edit'}
-          >
-            {t('edit')}
-          </Link>
-          <button
-            className="bg-primary-red text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
-            onClick={() => {
-              setSelectedStudentToDelete(v.id);
-              setShow(!show);
-            }}
-            key={'delete'}
-          >
-            {t('delete')}
-          </button>
-        </div>,
+        [
+          // eslint-disable-next-line react/jsx-key
+          <div className="flex flex-col justify-end items-center gap-3">
+            <Link
+              className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
+              href={`/objected-student/${v.id}/`}
+              key={'edit'}
+            >
+              {t('edit')}
+            </Link>
+            <button
+              className="bg-primary-red text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
+              onClick={() => {
+                setSelectedStudentToDelete(v.id);
+                setShow(!show);
+              }}
+              key={'delete'}
+            >
+              {t('delete')}
+            </button>
+          </div>
+        ],
         v?.accepted_student?.national_number,
         locale === 'ar'
           ? v?.accepted_student?.full_name_ar
