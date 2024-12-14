@@ -14,11 +14,12 @@ const RootLayout = async ({ children, params }) => {
     <>
       <Header locale={locale} />
       <>{children}</>
-      <div className="h-[145px] w-full absolute bottom-0 overflow-hidden">
+      <div className="h-[137px] w-full static overflow-hidden">
         <Waves
           data-aos="fade-up"
           data-aos-delay="300"
           data-aos-duration="500"
+          data-aos-offset="0"
         />
       </div>
     </>

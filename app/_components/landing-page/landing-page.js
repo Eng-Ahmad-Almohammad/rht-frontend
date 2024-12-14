@@ -8,7 +8,7 @@ const LandingPage = ({ user }) => {
   const language = i18n.language;
 
   return (
-    <div className="bg-primary-bgPage text-center h-[90vh]">
+    <div className="bg-primary-bgPage text-center ">
       <div
         data-aos="fade-left"
         className="flex items-center justify-around bg-primary-bgPage py-6"
@@ -74,7 +74,7 @@ const LandingPage = ({ user }) => {
           data-aos="fade-right"
           data-aos-delay="300"
           data-aos-duration="1000"
-          className="text-6xl font-bold drop-shadow-lg"
+          className="text-6xl font-bold drop-shadow-lg h-[68px]"
         >
           {t('landingMsg')}
         </h2>
