@@ -160,9 +160,16 @@
   "fourthOption": "Fourth Option",
   "late": "Late",
   "addObjector": "Add Objector",
+  "editObjector": "Edit Objector",
   "selectUniversity": "Select University",
   "selectMajor": "Select Major",
   "failedToFetchUniversitiesData": "Failed To Fetch Universities Data",
   "failedToFetchMajorsData": "Failed To Fetch Majors Data",
-  "studentNotFound": "Student not found"
+  "studentNotFound": "Student not found",
+  "objectedHasBeenAddedSuccessfully": "Objected student has been added successfully.",
+  "objectedHasBeenUpdatedSuccessfully": "Objected student has been updated successfully.",
+  "delete": "Delete",
+  "deleteObjectedStudent": "Delete Objected Student",
+  "deleteObjectedStudentMessage": "Are you sure you want to delete the objected student",
+  "studentIsDeleted": "Student is deleted successfully"
 }

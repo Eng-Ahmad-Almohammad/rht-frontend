@@ -4,10 +4,10 @@ import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import FormErrorField from '@/app/_components/FormErrorField';
-import { createUserSchema } from '@/lib/zod';
+import { objectedStudentSchema } from '@/lib/zod';
 import { useTranslation } from 'react-i18next';
 import {
-  addNewUser,
+  addObjectedStudent,
   getAcceptedStudentByNationalId,
   getMajors,
   getUniversities
@@ -17,32 +17,31 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
 import Loading from '@/app/_components/Loading';
 import { signOut } from 'next-auth/react';
+import LoadingProcess from '@/app/_components/LoadingProcess';
 /* eslint-disable camelcase */
 
 const CreateNewObjectedStudent = () => {
   const { t, i18n } = useTranslation(['translation']);
   const locale = i18n.language;
-  const tranValidation = createUserSchema(t);
+  const tranValidation = objectedStudentSchema(t);
   const [universities, setUniversities] = useState([]);
-  const [major, setMajor] = useState([]);
   const [formErrors, setFormErrors] = useState([]);
-  const validations = 'translation:';
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [loadingBTN, setLoadingBTN] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
   const [studentData, setStudentData] = useState({});
-  const [firstUniversity, setFirstUniversity] = useState('');
   const [firstMajor, setFirstMajor] = useState([]);
+  const [secondMajor, setSecondMajor] = useState([]);
+  const [thirdMajor, setThirdMajor] = useState([]);
+  const [fourthMajor, setFourthMajor] = useState([]);
+  const [acceptedMajor, setAcceptedMajor] = useState([]);
 
-  const [secondUniversity, setSecondUniversity] = useState('');
-  const [secondMajor, setSecondMajor] = useState('');
-
-  const [thirdUniversity, setThirdUniversity] = useState('');
-  const [thirdMajor, setThirdMajor] = useState('');
-
-  const [fourthUniversity, setFourthUniversity] = useState('');
-  const [fourthMajor, setFourthMajor] = useState('');
+  const [selectedFirstMajor, setSelectedFirstMajor] = useState('');
+  const [selectedSecondMajor, setSelectedSecondMajor] = useState('');
+  const [selectedThirdMajor, setSelectedThirdMajor] = useState('');
+  const [selectedFourthMajor, setSelectedFourthMajor] = useState('');
+  const [selectedAcceptedMajor, setSelectedAcceptedMajor] = useState('');
   const disabledFieldsClasses =
     'cursor-not-allowed mb-3 block w-full bg-gray-100 text-gray-500 border border-gray-300 rounded-md py-2 px-3 shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400';
 
@@ -69,7 +68,6 @@ const CreateNewObjectedStudent = () => {
   // eslint-disable-next-line consistent-return
   const fetchMajorsData = async (university_id, uniqueKey) => {
     const response = await getMajors(university_id);
-    console.log(response);
     if (response === null) {
       toast.error(t('somethingWentWring'));
     } else {
@@ -83,8 +81,10 @@ const CreateNewObjectedStudent = () => {
           setSecondMajor(responseBody);
         } else if (uniqueKey === 'thirdUniversity') {
           setThirdMajor(responseBody);
-        } else {
+        } else if (uniqueKey === 'fourthUniversity') {
           setFourthMajor(responseBody);
+        } else {
+          setAcceptedMajor(responseBody);
         }
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
@@ -122,7 +122,6 @@ const CreateNewObjectedStudent = () => {
 
   useEffect(() => {
     FetchDataUniversities();
-    // FetchMajorsData();
   }, []);
 
   // eslint-disable-next-line space-before-function-paren
@@ -131,28 +130,20 @@ const CreateNewObjectedStudent = () => {
     e.preventDefault();
     setLoadingBTN(true);
     setBlockSubmit(true);
-    const username = e.target.username.value;
-    const full_name_ar = e.target.full_name_ar.value;
-    const full_name_en = e.target.full_name_en.value;
-    const military_rank = e.target.military_rank.value;
-    const email = e.target.email.value;
-    const password = e.target.password.value;
-    const confirmPassword = e.target.confirmPassword.value;
-    const isAdmin = e.target.isAdmin.value;
-    const isActive = e.target.isActive.value;
-    const phone_number = e.target.phone_number.value;
+    const national_number = e.target.nationalNumber.value;
+    const choice_one_id = selectedFirstMajor;
+    const choice_two_id = selectedSecondMajor;
+    const choice_three_id = selectedThirdMajor;
+    const choice_four_id = selectedFourthMajor;
+    const accepted_major_id = selectedAcceptedMajor;
 
     const validatedFields = tranValidation.safeParse({
-      military_rank: military_rank,
-      username: username,
-      full_name_ar: full_name_ar,
-      full_name_en: full_name_en,
-      email: email,
-      password: password,
-      confirmPassword: confirmPassword,
-      isAdmin: isAdmin,
-      isActive: isActive,
-      phone_number: phone_number
+      national_number,
+      choice_one_id,
+      choice_two_id,
+      choice_three_id,
+      choice_four_id,
+      accepted_major_id
     });
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
@@ -160,38 +151,37 @@ const CreateNewObjectedStudent = () => {
       setBlockSubmit(false);
     } else {
       setFormErrors([]);
-      const user = {
-        username: username,
-        password: password,
-        full_name_ar: full_name_ar,
-        full_name_en: full_name_en,
-        phone_number: phone_number,
-        military_rank_id: military_rank,
-        is_active: isActive,
-        is_admin: isAdmin,
-        email: email
-      };
-      const response = await addNewUser(user);
+
+      const response = await addObjectedStudent(
+        {
+          national_number,
+          choice_one_id,
+          choice_two_id,
+          choice_three_id,
+          choice_four_id,
+          accepted_major_id
+        },
+        locale
+      );
       if (response === null) {
-        toast.error(t(`${validations}failedToFetchUser!`));
+        toast.error(t('somethingWentWring'));
       } else {
         const { status, responseBody } = response;
         if (status === 401) {
-          // return signOut({ callbackUrl: '/login' });
-          return toast.error(`${validations}signOut!`);
+          return signOut({ callbackUrl: '/login' });
         }
         if (status === 201) {
-          toast.success(t(`${validations}userHasBeenAddedSuccessfully`));
+          toast.success(t('objectedHasBeenAddedSuccessfully'));
           setTimeout(() => {
-            router.push('/users');
-          }, 6000);
+            router.push('/objected-students');
+          }, 3000);
         } else if (status === 400) {
           setFormErrors(responseBody);
           setBlockSubmit(false);
         } else if (status === 403) {
-          toast.error(t(`${validations}youDoNotHavePermission`));
+          toast.error(t('youDoNotHavePermission'));
         } else {
-          toast.error(t(`${validations}contactAdmin`));
+          toast.error(t('contactAdmin'));
         }
       }
       setLoadingBTN(false);
@@ -247,7 +237,7 @@ const CreateNewObjectedStudent = () => {
                       name="nationalNumber"
                       onBlur={e => handleGetStudentInfo(e.target.value)}
                     />
-                    <FormErrorField error={formErrors?.nationalNumber} />
+                    <FormErrorField error={formErrors?.national_number} />
                   </div>
                   <div className="col-span-1 px-3 mb-4">
                     <label
@@ -357,46 +347,7 @@ const CreateNewObjectedStudent = () => {
                       value={studentData?.score}
                     />
                   </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="acceptedUniversity"
-                    >
-                      {t('acceptedUniversity')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      id="acceptedUniversity"
-                      type="text"
-                      name="acceptedUniversity"
-                      value={
-                        i18n.language === 'ar'
-                          ? studentData?.university?.name_ar
-                          : studentData?.university?.name_en
-                      }
-                    />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="acceptedSpecialization"
-                    >
-                      {t('acceptedSpecialization')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      id="acceptedSpecialization"
-                      type="text"
-                      name="acceptedSpecialization"
-                      value={
-                        i18n.language === 'ar'
-                          ? studentData?.major?.name_ar
-                          : studentData?.major?.name_en
-                      }
-                    />
-                  </div>
+
                   <div className="col-span-1 px-3 mb-4">
                     <label
                       className="block tracking-wide text-primary-darkGreen font-bold mb-2"
@@ -462,10 +413,62 @@ const CreateNewObjectedStudent = () => {
                   <div className="col-span-1 px-3 mb-4">
                     <label
                       className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                      htmlFor="acceptedUniversity"
+                    >
+                      {t('acceptedUniversity')}{' '}
+                      <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      id="acceptedUniversity"
+                      name="acceptedUniversity"
+                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                      defaultValue=""
+                      onChange={e => {
+                        fetchMajorsData(e.target.value, 'acceptedUniversity');
+                      }}
+                    >
+                      <option value="" disabled>
+                        -- {t('selectUniversity')} --
+                      </option>
+                      {universities.map((option, i) => (
+                        <option key={option.id} value={option.id}>
+                          {locale === 'en' ? option.name_en : option.name_ar}
+                        </option>
+                      ))}
+                    </select>
+                    <FormErrorField error={formErrors?.accepted_major_id} />
+                  </div>
+                  <div className="col-span-1 px-3 mb-4">
+                    <label
+                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                      htmlFor="acceptedSpecialization"
+                    >
+                      <span className="text-transparent">*</span>
+                    </label>
+                    <select
+                      id="acceptedSpecialization"
+                      name="acceptedSpecialization"
+                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                      defaultValue=""
+                      onChange={e => setSelectedAcceptedMajor(e.target.value)}
+                    >
+                      <option value="" disabled>
+                        -- {t('selectMajor')} --
+                      </option>
+                      {acceptedMajor &&
+                        acceptedMajor.map(option => (
+                          <option key={option.id} value={option.id}>
+                            {locale === 'en' ? option.name_en : option.name_ar}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                  <div className="col-span-1 px-3 mb-4">
+                    <label
+                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                       htmlFor="firstUniversity"
                     >
-                      {t('firstOption')}
-                      <span className="text-red-500">*</span>
+                      {t('firstOption')} <span className="text-red-500">*</span>
                     </label>
                     <select
                       id="firstUniversity"
@@ -473,7 +476,6 @@ const CreateNewObjectedStudent = () => {
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                       defaultValue=""
                       onChange={e => {
-                        setFirstUniversity(e.target.value);
                         fetchMajorsData(e.target.value, 'firstUniversity');
                       }}
                     >
@@ -486,7 +488,7 @@ const CreateNewObjectedStudent = () => {
                         </option>
                       ))}
                     </select>
-                    <FormErrorField error={formErrors?.firstUniversity} />
+                    <FormErrorField error={formErrors?.choice_one_id} />
                   </div>
 
                   <div className="col-span-1 px-3 mb-4">
@@ -500,8 +502,8 @@ const CreateNewObjectedStudent = () => {
                       id="firstMajor"
                       name="firstMajor"
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      value={firstMajor}
-                      onChange={e => setFirstMajor(e.target.value)}
+                      defaultValue=""
+                      onChange={e => setSelectedFirstMajor(e.target.value)}
                     >
                       <option value="" disabled>
                         -- {t('selectMajor')} --
@@ -513,13 +515,12 @@ const CreateNewObjectedStudent = () => {
                           </option>
                         ))}
                     </select>
-                    <FormErrorField error={formErrors?.firstMajor} />
                   </div>
 
                   <div className="col-span-1 px-3 mb-4">
                     <label
-                      className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="secondOption"
+                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                      htmlFor="secondUniversity"
                     >
                       {t('secondOption')}{' '}
                       <span className="text-red-500">*</span>
@@ -530,7 +531,6 @@ const CreateNewObjectedStudent = () => {
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                       defaultValue=""
                       onChange={e => {
-                        setSecondUniversity(e.target.value);
                         fetchMajorsData(e.target.value, 'secondUniversity');
                       }}
                     >
@@ -543,12 +543,12 @@ const CreateNewObjectedStudent = () => {
                         </option>
                       ))}
                     </select>
-                    <FormErrorField error={formErrors?.secondUniversity} />
+                    <FormErrorField error={formErrors?.choice_two_id} />
                   </div>
                   <div className="col-span-1 px-3 mb-4">
                     <label
-                      className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="secondOption"
+                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                      htmlFor="secondMajor"
                     >
                       <span className="text-transparent">*</span>
                     </label>
@@ -557,28 +557,26 @@ const CreateNewObjectedStudent = () => {
                       name="secondMajor"
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                       defaultValue=""
-                      onChange={e => setSecondMajor(e.target.value)}
+                      onChange={e => setSelectedSecondMajor(e.target.value)}
                     >
                       <option value="" disabled>
                         -- {t('selectMajor')} --
                       </option>
                       {secondMajor &&
                         secondMajor.map(option => (
-                          <option key={option.id} value={option.university}>
+                          <option key={option.id} value={option.id}>
                             {locale === 'en' ? option.name_en : option.name_ar}
                           </option>
                         ))}
                     </select>
-                    <FormErrorField error={formErrors?.secondMajor} />
                   </div>
 
                   <div className="col-span-1 px-3 mb-4">
                     <label
-                      className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="thirdOption"
+                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                      htmlFor="thirdUniversity"
                     >
-                      {t('thirdOption')}
-                      <span className="text-red-500">*</span>
+                      {t('thirdOption')} <span className="text-red-500">*</span>
                     </label>
                     <select
                       id="thirdUniversity"
@@ -586,7 +584,6 @@ const CreateNewObjectedStudent = () => {
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                       defaultValue=""
                       onChange={e => {
-                        setThirdUniversity(e.target.value);
                         fetchMajorsData(e.target.value, 'thirdUniversity');
                       }}
                     >
@@ -599,11 +596,11 @@ const CreateNewObjectedStudent = () => {
                         </option>
                       ))}
                     </select>
-                    <FormErrorField error={formErrors?.thirdUniversity} />
+                    <FormErrorField error={formErrors?.choice_three_id} />
                   </div>
                   <div className="col-span-1 px-3 mb-4">
                     <label
-                      className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                       htmlFor="thirdOption"
                     >
                       <span className="text-transparent">*</span>
@@ -613,7 +610,7 @@ const CreateNewObjectedStudent = () => {
                       name="thirdMajor"
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                       defaultValue=""
-                      onChange={e => setThirdMajor(e.target.value)}
+                      onChange={e => setSelectedThirdMajor(e.target.value)}
                     >
                       <option value="" disabled>
                         -- {t('selectMajor')} --
@@ -625,13 +622,12 @@ const CreateNewObjectedStudent = () => {
                           </option>
                         ))}
                     </select>
-                    <FormErrorField error={formErrors?.thirdMajor} />
                   </div>
 
                   <div className="col-span-1 px-3 mb-4">
                     <label
                       className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="fourthOption"
+                      htmlFor="fourthUniversity"
                     >
                       {t('fourthOption')}{' '}
                       <span className="text-red-500">*</span>
@@ -642,7 +638,6 @@ const CreateNewObjectedStudent = () => {
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                       defaultValue=""
                       onChange={e => {
-                        setFourthUniversity(e.target.value);
                         fetchMajorsData(e.target.value, 'fourthUniversity');
                       }}
                     >
@@ -655,21 +650,21 @@ const CreateNewObjectedStudent = () => {
                         </option>
                       ))}
                     </select>
-                    <FormErrorField error={formErrors?.fourthUniversity} />
+                    <FormErrorField error={formErrors?.choice_four_id} />
                   </div>
                   <div className="col-span-1 px-3 mb-4">
                     <label
                       className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="fourthOption"
+                      htmlFor="fourthMajor"
                     >
                       <span className="text-transparent">*</span>
                     </label>
                     <select
-                      id="thirdMajor"
-                      name="thirdMajor"
+                      id="fourthMajor"
+                      name="fourthMajor"
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                       defaultValue=""
-                      onChange={e => setFourthMajor(e.target.value)}
+                      onChange={e => setSelectedFourthMajor(e.target.value)}
                     >
                       <option value="" disabled>
                         -- {t('selectMajor')} --
@@ -681,17 +676,14 @@ const CreateNewObjectedStudent = () => {
                           </option>
                         ))}
                     </select>
-                    <FormErrorField error={formErrors?.thirdMajor} />
                   </div>
                 </div>
               </form>
 
               <div className="w-full flex flex-row justify-between">
                 <Link
-                  href="#"
-                  className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500 mx-5"
-                  onClick={() => router.push('/users')}
-                  disabled={loadingBTN || blockSubmit}
+                  href="/objected-students"
+                  className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500 mx-5 "
                 >
                   {t('cancel')}
                 </Link>
@@ -699,9 +691,13 @@ const CreateNewObjectedStudent = () => {
                   form="AddObjectorForm"
                   type="submit"
                   disabled={loadingBTN || blockSubmit}
-                  className="text-center bg-primary-darkGreen min-w-[55px] text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
+                  className={`flex items-center justify-center text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen ${loadingBTN || blockSubmit ? 'cursor-not-allowed' : ''}`}
                 >
-                  {loadingBTN ? <Loading w={'12px'} h={'12px'} /> : t('create')}
+                  {loadingBTN ? (
+                    <LoadingProcess width={25} height={25} />
+                  ) : (
+                    t('create')
+                  )}
                 </button>
               </div>
             </>

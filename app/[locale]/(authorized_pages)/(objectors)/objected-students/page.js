@@ -5,26 +5,51 @@ import Link from 'next/link';
 import Table from '@/app/_components/Table';
 import { toast, ToastContainer } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { GetUsersData } from '@/lib/actions';
+import { getManuallyAddedObjectedStudent } from '@/lib/actions';
 import 'react-toastify/dist/ReactToastify.css';
 import Loading from '@/app/_components/Loading';
 import { signOut } from 'next-auth/react';
+import Pagination from '@/app/_components/Pagination';
+import ConfirmDeleteObjectedModal from '@/app/_components/objected-students/ConfirmDeleteObjected';
 
 const Page = () => {
   const [users, setUsers] = useState([]);
-  const validations = 'translation';
   const { t } = useTranslation(['translation']);
   // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(true);
   const { i18n } = useTranslation();
   const locale = i18n.language;
-
+  const [totalCount, setTotalCount] = useState(0);
+  const [pageSize, setPageSize] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [show, setShow] = useState(false);
+  const [selectedStudentToDelete, setSelectedStudentToDelete] = useState('');
+  const [isDeleted, setIsDeleted] = useState(false);
   const parseData = data => {
     const parsedData = [];
     data.map(v => {
       parsedData.push([
-        '',
-        v.national_number,
+        // eslint-disable-next-line react/jsx-key
+        <div className="flex flex-col justify-end items-center gap-3">
+          <Link
+            className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
+            href={`/objected-student/${v.id}/`}
+            key={'edit'}
+          >
+            {t('edit')}
+          </Link>
+          <button
+            className="bg-primary-red text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
+            onClick={() => {
+              setSelectedStudentToDelete(v.id);
+              setShow(!show);
+            }}
+            key={'delete'}
+          >
+            {t('delete')}
+          </button>
+        </div>,
+        v?.accepted_student?.national_number,
         locale === 'ar'
           ? v?.accepted_student?.full_name_ar
           : v?.accepted_student?.full_name_en,
@@ -50,14 +75,16 @@ const Page = () => {
         locale === 'ar' ? v?.choice_three?.name_ar : v?.choice_three?.name_en,
         locale === 'ar' ? v?.choice_four?.name_ar : v?.choice_four?.name_en
       ]);
-      setUsers(parsedData);
     });
     return parsedData;
   };
 
+  // eslint-disable-next-line require-await
   const fetchUserData = async () => {
-    // const response = await GetUsersData();
-    const response = { status: 200, responseBody: x };
+    const response = await getManuallyAddedObjectedStudent(
+      (currentPage - 1) * pageSize,
+      pageSize
+    );
     let parsedData = [];
     if (response === null) {
       toast.error(t('somethingWentWring'));
@@ -70,10 +97,13 @@ const Page = () => {
         setLoading(false);
         const { results } = responseBody;
         parsedData = parseData(results);
+        setTotalCount(responseBody.count);
+        setPageSize(parsedData.length);
+        setUsers(parsedData);
       } else if (status === 403) {
-        toast.error(t(`${validations}:youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
       } else {
-        toast.error(t(`${validations}:contactAdmin`));
+        toast.error(t('contactAdmin'));
       }
     }
     return { parsedData };
@@ -81,7 +111,7 @@ const Page = () => {
 
   useEffect(() => {
     fetchUserData();
-  }, []);
+  }, [currentPage, isDeleted]);
 
   return (
     <>
@@ -100,10 +130,6 @@ const Page = () => {
             </div>
             <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
               <div className="flex flex-row gap-3">
-                <input
-                  className="w-full p-2 border-collapse border border-gray-300 rounded-t-md"
-                  placeholder={t('search')}
-                />
                 <Link
                   href="/new-objected-student"
                   className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
@@ -130,17 +156,12 @@ const Page = () => {
                   t('fourthOption')
                 ]}
               />
-              <div className="flex justify-end mt-4">
-                <nav className="flex items-center space-x-1">
-                  <button className="px-3 py-1 bg-gray-200 rounded-md">
-                    1
-                  </button>
-                  <button className="px-3 py-1 bg-gray-100">2</button>
-                  <button className="px-3 py-1 bg-gray-100">3</button>
-                  <button className="px-3 py-1 bg-gray-100">4</button>
-                  <button className="px-3 py-1 bg-gray-100">5</button>
-                </nav>
-              </div>
+              <Pagination
+                totalCount={totalCount}
+                pageSize={pageSize}
+                currentPage={currentPage}
+                onPageChange={setCurrentPage}
+              />
             </div>
           </div>
           <ToastContainer
@@ -154,6 +175,16 @@ const Page = () => {
             draggable
             pauseOnHover
             theme="light"
+          />
+          <ConfirmDeleteObjectedModal
+            isOpen={show}
+            onClose={() => setShow(false)}
+            objectedId={selectedStudentToDelete}
+            isDeleted={isDeleted}
+            setIsDeleted={() => {
+              setIsDeleted(!isDeleted);
+              setCurrentPage(0);
+            }}
           />
         </>
       )}

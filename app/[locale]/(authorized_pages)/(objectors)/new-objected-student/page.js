@@ -1,5 +1,5 @@
 'use server';
-import CreateNewObjectedStudent from '@/app/_components/CreateNewObjectedStudent';
+import CreateNewObjectedStudent from '@/app/_components/objected-students/CreateNewObjectedStudent';
 
 const page = () => {
   return <CreateNewObjectedStudent />;

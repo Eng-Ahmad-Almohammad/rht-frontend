@@ -1,10 +1,10 @@
 'use server';
 
-import EditUser from '@/app/_components/user/EditUser';
+import UpdateObjectedStudent from '@/app/_components/objected-students/EditObjectedStudent';
 
 const Page = async ({ params }) => {
   const { id } = await params;
-  return <EditUser id={id} />;
+  return <UpdateObjectedStudent id={id} />;
 };
 
 export default Page;
