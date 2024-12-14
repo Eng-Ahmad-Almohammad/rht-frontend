@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import {
   addNewPriorities,
   GetGovernorates,
-  GetUniversities
+  getUniversities
 } from '@/lib/actions';
 import { toast } from 'react-toastify';
 import Loading from './Loading';
@@ -62,7 +62,7 @@ const AddPrioritiesModal = ({
 
   async function FetchDataUniversities() {
     setLoading(true);
-    const response = await GetUniversities();
+    const response = await getUniversities();
     if (response === null) {
       toast.error(t('somethingWentWring'));
     } else {
