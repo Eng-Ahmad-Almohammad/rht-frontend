@@ -155,5 +155,21 @@
   "confirmationDelete": "هل أنت متأكد أنك تريد حذف الأولوية؟",
   "atLeastOnePriorityNumberMustBeSelected": "يجب تحديد رقم أولوية واحد على الأقل",
   "priorityNumbersMustNotContainDuplicates": "يجب ألا تحتوي أرقام الأولوية على أرقام مكررة",
-  "priorityMustBeAtLeast1": "يجب أن يكون رقم الأولوية 1 على الأقل"
+  "priorityMustBeAtLeast1": "يجب أن يكون رقم الأولوية 1 على الأقل",
+  "objectors": "المعترضين",
+  "fourthOption": "الخيار الرابع",
+  "late": "متأخر",
+  "addObjector": "إضافة معترض",
+  "editObjector": "تعديل معترض",
+  "selectUniversity": "إختر الجامعة",
+  "selectMajor": "إختر التخصص",
+  "failedToFetchUniversitiesData": "فشل في جلب بيانات الجامعات",
+  "failedToFetchMajorsData": "فشل في جلب بيانات التخصصات الرئيسية",
+  "studentNotFound": "لم يتم إيجاد الطالب",
+  "objectedHasBeenAddedSuccessfully": "تم إضافة المعترض بنجاح.",
+  "delete": "حذف",
+  "deleteObjectedStudent": "حذف طالب معترض",
+  "deleteObjectedStudentMessage": "هل أنت متأكن من عملية حذف الطالب المعترض",
+  "objectedHasBeenUpdatedSuccessfully": "تم تعديل المعترض بنجاح.",
+  "studentIsDeleted": "لقد تم حذف الطالب بنجاح"
 }
