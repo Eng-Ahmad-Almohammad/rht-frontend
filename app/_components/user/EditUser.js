@@ -17,6 +17,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import Button from '@/app/_components/button';
+import { signOut } from 'next-auth/react';
 /* eslint-disable camelcase */
 
 const EditUser = ({ id }) => {
@@ -32,7 +33,6 @@ const EditUser = ({ id }) => {
   const [data, setData] = useState({});
   const [isAdmin, setIsAdmin] = useState(null);
   const animatedComponents = makeAnimated();
-  const validations = 'translation:';
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
@@ -42,18 +42,18 @@ const EditUser = ({ id }) => {
     const response = await GetRanks();
 
     if (response === null) {
-      toast.error(t(`${validations}failedToFetchRanksData`));
+      toast.error(t('failedToFetchRanksData'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
-        return toast.error(t(`${validations}failedToFetchRanksData`));
+        return toast.error(t('failedToFetchRanksData'));
       }
       if (status === 200) {
         setRanks(responseBody);
       } else if (status === 403) {
-        toast.error(t(`${validations}youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
       } else {
-        toast.error(t(`${validations}contactAdmin`));
+        toast.error(t('contactAdmin'));
       }
     }
     setLoading(false);
@@ -63,18 +63,18 @@ const EditUser = ({ id }) => {
     setLoading(true);
     const response = await GetPermissions();
     if (response === null) {
-      toast.error(t(`${validations}failedToFetchPermissionsData`));
+      toast.error(t('failedToFetchPermissionsData'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
-        return toast.error(t(`${validations}failedToFetchPermissionsData`));
+        return toast.error(t('failedToFetchPermissionsData'));
       }
       if (status === 200) {
         setPermissions(responseBody);
       } else if (status === 403) {
-        toast.error(t(`${validations}youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
       } else {
-        toast.error(t(`${validations}contactAdmin`));
+        toast.error(t('contactAdmin'));
       }
     }
     setLoading(false);
@@ -83,20 +83,20 @@ const EditUser = ({ id }) => {
     setLoading(true);
     const response = await GetCurrentUserData(id);
     if (response === null) {
-      toast.error(t(`${validations}failedToFetchPermissionsData`));
+      toast.error(t('failedToFetchPermissionsData'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
-        return toast.error(t(`${validations}failedToFetchPermissionsData`));
+        return toast.error(t('failedToFetchPermissionsData'));
       }
       if (status === 200) {
         setData(responseBody);
         setIsAdmin(responseBody.is_admin);
         setActive(responseBody.is_active);
       } else if (status === 403) {
-        toast.error(t(`${validations}youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
       } else {
-        toast.error(t(`${validations}contactAdmin`));
+        toast.error(t('contactAdmin'));
       }
     }
     setLoading(false);
@@ -153,17 +153,17 @@ const EditUser = ({ id }) => {
       };
       const response = await updateUser(id, user);
       if (response === null) {
-        toast.error(t(`${validations}failedToUpdateUser`));
         setLoading(false);
+        toast.error(t('failedToUpdateUser'));
       } else {
         const { status, responseBody } = response;
         if (status === 401) {
           // return signOut({ callbackUrl: '/login' });
           setLoading(false);
-          return toast.error(`${validations}signOut!`);
+          return signOut()
         }
         if (status === 200) {
-          toast.success(t(`${validations}userHasBeenUpdatedSuccessfully`));
+          toast.success(t('userHasBeenUpdatedSuccessfully'));
           setTimeout(() => {
             router.push('/users');
             setLoading(false);
@@ -173,10 +173,10 @@ const EditUser = ({ id }) => {
           setBlockSubmit(false);
           setLoading(false);
         } else if (status === 403) {
-          toast.error(t(`${validations}youDoNotHavePermission`));
+          toast.error(t('youDoNotHavePermission'));
           setLoading(false);
         } else {
-          toast.error(t(`${validations}contactAdmin`));
+          toast.error(t('contactAdmin'));
           setLoading(false);
         }
       }

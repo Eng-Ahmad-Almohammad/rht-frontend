@@ -24,7 +24,6 @@ const ConfirmDeleteModal = ({
 
   const [loadingBTN, setLoadingBTN] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
-  const validations = 'translation:';
 
   const handleDeletePriority = async () => {
     setLoadingBTN(true);
@@ -40,13 +39,13 @@ const ConfirmDeleteModal = ({
       }
       if (status === 204) {
         setRefreshDelete(!refreshDelete);
-        toast.success(t(`${validations}priorityHasBeenDeletedSuccessfully`));
+        toast.success(t('priorityHasBeenDeletedSuccessfully'));
         setConfirmDeleteModal(false);
       } else if (status === 403) {
-        toast.error(t(`${validations}youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
         setConfirmDeleteModal(false);
       } else {
-        toast.error(t(`${validations}contactAdmin`));
+        toast.error(t('contactAdmin'));
         setConfirmDeleteModal(false);
       }
     }

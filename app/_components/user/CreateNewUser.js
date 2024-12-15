@@ -26,7 +26,6 @@ const CreateNewUser = () => {
   const [active, setActive] = useState(true);
   const [isAdmin, setIsAdmin] = useState(true);
   const animatedComponents = makeAnimated();
-  const validations = 'translation:';
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
@@ -37,7 +36,7 @@ const CreateNewUser = () => {
     const response = await GetRanks();
 
     if (response === null) {
-      toast.error(t(`${validations}failedToFetchRanksData`));
+      toast.error(t('failedToFetchRanksData'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
@@ -46,9 +45,9 @@ const CreateNewUser = () => {
       if (status === 200) {
         setRanks(responseBody);
       } else if (status === 403) {
-        toast.error(t(`${validations}youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
       } else {
-        toast.error(t(`${validations}contactAdmin`));
+        toast.error(t('contactAdmin'));
       }
     }
     setLoading(false);
@@ -58,18 +57,18 @@ const CreateNewUser = () => {
     setLoading(true);
     const response = await GetPermissions();
     if (response === null) {
-      toast.error(t(`${validations}failedToFetchPermissionsData`));
+      toast.error(t('failedToFetchPermissionsData'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
-        return toast.error(t(`${validations}failedToFetchPermissionsData`));
+        return toast.error(t('failedToFetchPermissionsData'));
       }
       if (status === 200) {
         setPermissions(responseBody);
       } else if (status === 403) {
-        toast.error(t(`${validations}youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
       } else {
-        toast.error(t(`${validations}contactAdmin`));
+        toast.error(t('contactAdmin'));
       }
     }
     setLoading(false);
@@ -131,17 +130,17 @@ const CreateNewUser = () => {
       };
       const response = await addNewUser(user, i18n.language);
       if (response === null) {
-        toast.error(t(`${validations}failedToFetchUser!`));
         setLoading(false);
+        toast.error(t('failedToFetchUser'));
       } else {
         const { status, responseBody } = response;
         if (status === 401) {
           // return signOut({ callbackUrl: '/login' });
           setLoading(false);
-          return toast.error(`${validations}signOut!`);
+          return signOut();
         }
         if (status === 201) {
-          toast.success(t(`${validations}userHasBeenAddedSuccessfully`));
+          toast.success(t('userHasBeenAddedSuccessfully'));
           setTimeout(() => {
             router.push('/users');
             setLoading(false);
@@ -151,10 +150,10 @@ const CreateNewUser = () => {
           setBlockSubmit(false);
           setLoading(false);
         } else if (status === 403) {
-          toast.error(t(`${validations}youDoNotHavePermission`));
+          toast.error(t('youDoNotHavePermission'));
           setLoading(false);
         } else {
-          toast.error(t(`${validations}contactAdmin`));
+          toast.error(t('contactAdmin'));
           setLoading(false);
         }
       }
@@ -416,7 +415,9 @@ const CreateNewUser = () => {
                     components={animatedComponents}
                     isMulti
                     options={options}
-                    placeholder={locale === 'en' ? 'Search' : 'بحث'}
+                    placeholder={
+                      locale === 'en' ? 'Choose Roles' : 'إختر الصلاحيات'
+                    }
                     onChange={handleChange}
                   />
                   {!isAdmin && formErrors?.permission && (
