@@ -2,14 +2,14 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Table from '@/app/_components/tables/Table';
-import AddPrioritiesModal from '@/app/_components/AddPrioritiesModal';
+import AddPrioritiesModal from '@/app/_components/priorities/AddPrioritiesModal';
 import { useTranslation } from 'react-i18next';
 import { GetPriorities } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
 import Loading from '@/app/_components/Loading';
-import EditPrioritiesModal from '@/app/_components/EditPrioritiesModal';
-import ConfirmDeleteModal from '@/app/_components/ConfirmationDeleteModal';
+import EditPrioritiesModal from '@/app/_components/priorities/EditPrioritiesModal';
+import ConfirmDeleteModal from '@/app/_components/priorities/ConfirmationDeleteModal';
 import Pagination from '@/app/_components/Pagination';
 
 const Page = () => {
@@ -29,6 +29,7 @@ const Page = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
+  const [usedGovernorates, setUsedGovernorates] = useState([]);
   const [rows, setRows] = useState(1);
 
   const refineData = data => {
@@ -84,6 +85,7 @@ const Page = () => {
   };
 
   const parsePrioritiesData = data => {
+    setUsedGovernorates(data.map(v => v.governorate_id));
     const refinedData = refineData(data);
     const parsedData = Object.values(refinedData).map((group, i) => ({
       governorate: group.governorate.name,
@@ -158,35 +160,39 @@ const Page = () => {
   }, [update, currentPage, refreshDelete]);
 
   return (
-    <div className="grid grid-cols-12 p-5 gap-4">
-      <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
-        <span>
-          <Image src="/home.png" width={25} height={25} alt="logo" />
-        </span>
-        <span className="px-2">{t('prioritiesPageTitle')}</span>
-      </div>
+    <>
       {loading ? (
-        <Loading />
+        <div className="h-[92vh] flex justify-center items-center">
+          <Loading w={'160px'} h={'160px'} />
+        </div>
       ) : (
-        <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-          <div className="flex flex-row gap-3">
-            <button
-              onClick={() => setOpenAddModal(true)}
-              className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
-            >
-              {t('create')}
-            </button>
+        <div className="grid grid-cols-12 p-5 gap-4">
+          <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
+            <span>
+              <Image src="/home.png" width={25} height={25} alt="logo" />
+            </span>
+            <span className="px-2">{t('prioritiesPageTitle')}</span>
           </div>
-          <Table
-            rows={rows}
-            columns={[t('governorate'), t('university'), t('priority'), '']}
-          />
-          <Pagination
-            totalCount={totalCount}
-            pageSize={pageSize}
-            currentPage={currentPage}
-            onPageChange={setCurrentPage}
-          />
+          <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
+            <div className="flex flex-row gap-3">
+              <button
+                onClick={() => setOpenAddModal(true)}
+                className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
+              >
+                {t('create')}
+              </button>
+            </div>
+            <Table
+              rows={rows}
+              columns={[t('governorate'), t('university'), t('priority'), '']}
+            />
+            <Pagination
+              totalCount={totalCount}
+              pageSize={pageSize}
+              currentPage={currentPage}
+              onPageChange={setCurrentPage}
+            />
+          </div>
         </div>
       )}
 
@@ -196,6 +202,7 @@ const Page = () => {
           openAddModal={openAddModal}
           update={update}
           setUpdate={setUpdate}
+          usedGovernorates={usedGovernorates}
         />
       )}
 
@@ -230,7 +237,7 @@ const Page = () => {
         pauseOnHover
         theme="light"
       />
-    </div>
+    </>
   );
 };
 

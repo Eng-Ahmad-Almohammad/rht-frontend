@@ -93,6 +93,7 @@ const EditUser = ({ id }) => {
       if (status === 200) {
         setData(responseBody);
         setIsAdmin(responseBody.is_admin);
+        setActive(responseBody.is_active);
       } else if (status === 403) {
         toast.error(t(`${validations}youDoNotHavePermission`));
       } else {
@@ -165,7 +166,7 @@ const EditUser = ({ id }) => {
           toast.success(t(`${validations}userHasBeenUpdatedSuccessfully`));
           setTimeout(() => {
             router.push('/users');
-          }, 6000);
+          }, 3000);
         } else if (status === 400) {
           setFormErrors(responseBody);
           setBlockSubmit(false);

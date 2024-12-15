@@ -145,7 +145,7 @@ const CreateNewUser = () => {
           toast.success(t(`${validations}userHasBeenAddedSuccessfully`));
           setTimeout(() => {
             router.push('/users');
-          }, 6000);
+          }, 3000);
         } else if (status === 400) {
           setFormErrors(responseBody);
           setBlockSubmit(false);

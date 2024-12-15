@@ -1,8 +1,11 @@
+'use client';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 
-const DropDownReports = ({ t }) => {
+const DropDownReports = () => {
+  const { t } = useTranslation('translation');
   const pageName = [
     {
       name: t('inquiryReport'),

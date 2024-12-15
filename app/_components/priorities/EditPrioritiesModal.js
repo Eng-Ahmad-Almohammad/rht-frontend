@@ -15,9 +15,9 @@ import {
   updatePriorities
 } from '@/lib/actions';
 import { toast } from 'react-toastify';
-import Loading from './Loading';
+import Loading from '@/app/_components/Loading';
 import { editPrioritiesSchema } from '@/lib/zod';
-import FormErrorField from './FormErrorField';
+import FormErrorField from '@/app/_components/FormErrorField';
 import { signOut } from 'next-auth/react';
 
 const EditPrioritiesModal = ({
@@ -119,23 +119,19 @@ const EditPrioritiesModal = ({
     setUnselectedUniversities(newUnselected);
   };
 
-  const handlePriorityChange = (id, priority) => {
-    setSelectedUniversities(prevUniversities =>
-      prevUniversities.map(university =>
-        university.id === id
-          ? { ...university, order: Number(priority) || 0 }
-          : university
-      )
-    );
+  const handlePriorityChange = (index, priority) => {
+    const selected = [...selectedUniversities];
+    selected[index].priority = Number(priority);
+    setSelectedUniversities(selected);
   };
 
-  async function CreatePriorities(e) {
+  async function handleEditPriorities(e) {
     e.preventDefault();
     setFormErrors([]);
     setLoadingBTN(true);
     setBlockSubmit(true);
 
-    const governorate_id = e.target.governorate_id.value;
+    const governorate_id = editPriorities?.governorate_id;
 
     const priorityNumber = selectedUniversities.map(v => v.order);
     const validatedFields = tranValidation.safeParse({
@@ -163,7 +159,6 @@ const EditPrioritiesModal = ({
         editPriorities.governorate_id,
         priority
       );
-
       if (response === null) {
         toast.error(t('failedToFetchGovernorate'));
       } else {
@@ -220,7 +215,7 @@ const EditPrioritiesModal = ({
               ) : (
                 <form
                   id="EditPriorityForm"
-                  onSubmit={e => CreatePriorities(e)}
+                  onSubmit={e => handleEditPriorities(e)}
                   className="mt-2"
                 >
                   <div className="mb-4">
@@ -232,10 +227,11 @@ const EditPrioritiesModal = ({
                       <span className="text-red-500"> * </span>
                     </label>
                     <select
+                      disabled
                       name="governorate_id"
                       defaultValue={editPriorities?.governorate_id}
                       id="governorate_id"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                      className="block w-full mb-3 h-[45px] px-3 py-2 rounded-md shadow-sm cursor-not-allowed bg-gray-100 text-gray-500 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400"
                     >
                       <option value="" disabled>
                         -- {t('selectGovernorate')} --
@@ -255,7 +251,7 @@ const EditPrioritiesModal = ({
                 ''
               ) : (
                 <ul className="space-y-2 h-96 overflow-auto ">
-                  {selectedUniversities.map(un => {
+                  {selectedUniversities.map((un, i) => {
                     return (
                       <>
                         <li
@@ -281,9 +277,16 @@ const EditPrioritiesModal = ({
                             placeholder={
                               locale === 'ar' ? 'رقم الأولوية' : 'Priority'
                             }
-                            value={un.order || ''}
+                            defaultValue={un.order || ''}
+                            onInput={e => {
+                              // Ensure only integers are entered
+                              e.target.value = e.target.value.replace(
+                                /\D/g,
+                                ''
+                              );
+                            }}
                             onChange={e =>
-                              handlePriorityChange(un.id, e.target.value)
+                              handlePriorityChange(i, e.target.value)
                             }
                           />
                         </li>
@@ -308,8 +311,10 @@ const EditPrioritiesModal = ({
                           : university.name_en}
                       </label>
                       <input
-                        className={`mb-3 appearance-none block w-[30%] bg-secondary-gray 
-                         text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500`}
+                        className="mb-3 appearance-none block w-[30%] 
+                           rounded py-3 px-4 leading-tight  focus:bg-white focus:border-gray-500
+                         cursor-not-allowed bg-gray-100 text-gray-500 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400
+                         "
                         type="number"
                         min="1"
                         id="priorityNumber"
