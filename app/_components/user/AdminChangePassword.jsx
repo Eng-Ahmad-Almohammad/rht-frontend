@@ -60,7 +60,7 @@ const AdminChangePassword = ({ id }) => {
           setLoading(false);
           setTimeout(() => {
             router.push('/users');
-          }, 6000);
+          }, 3000);
         } else if (status === 400) {
           setFormErrors(responseBody);
         } else if (status === 403) {

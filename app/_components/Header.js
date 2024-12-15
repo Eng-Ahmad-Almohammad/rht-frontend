@@ -53,7 +53,7 @@ const Header = ({ locale }) => {
           >
             {t('users')}
           </Link>
-          <DropDownSettings t={t} />
+          <DropDownSettings />
           <Link
             href="/accepted-students"
             className="text-base hover:text-secondary-darkGold"
@@ -78,7 +78,7 @@ const Header = ({ locale }) => {
           <Link href="#" className="text-base hover:text-secondary-darkGold">
             {t('theRecord')}
           </Link>
-          <DropDownReports t={t} />
+          <DropDownReports />
         </div>
 
         <Avatar t={t} locale={locale} />

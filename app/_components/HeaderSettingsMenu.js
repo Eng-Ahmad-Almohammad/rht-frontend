@@ -1,8 +1,11 @@
+'use client';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 
-const DropDownSettings = ({ t }) => {
+const DropDownSettings = () => {
+  const { t } = useTranslation('translation');
   const pageName = [
     {
       name: t('notifications'),
@@ -45,12 +48,10 @@ const DropDownSettings = ({ t }) => {
                     className="font-semibold  text-gray-900 hover:text-secondary-darkGold"
                   >
                     {item.name}
-                    {/* The below index to remove the border from last element */}
-                    {index !== pageName.length - 1 && (
+                    {index !== pageName.length && (
                       <span className="absolute inset-0 text-center border-b border-b-[#00000030]" />
                     )}
                   </Link>
-                  <p className="mt-1 text-gray-600">{item.description}</p>
                 </div>
               </div>
             ))}

@@ -15,16 +15,17 @@ import {
   getUniversities
 } from '@/lib/actions';
 import { toast } from 'react-toastify';
-import Loading from './Loading';
+import Loading from '@/app/_components/Loading';
 import { createPrioritiesSchema } from '@/lib/zod';
-import FormErrorField from './FormErrorField';
+import FormErrorField from '@/app/_components/FormErrorField';
 import { signOut } from 'next-auth/react';
 
 const AddPrioritiesModal = ({
   setUpdate,
   update,
   setOpenAddModal,
-  openAddModal
+  openAddModal,
+  usedGovernorates
 }) => {
   const { t, i18n } = useTranslation(['translation']);
   const [loading, setLoading] = useState(false);
@@ -50,7 +51,10 @@ const AddPrioritiesModal = ({
         return signOut({ callbackUrl: '/login' });
       }
       if (status === 200) {
-        setGovernorates(responseBody);
+        const availableGovernorates = responseBody.filter(
+          governorate => !usedGovernorates.some(used => used === governorate.id)
+        );
+        setGovernorates(availableGovernorates);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
       } else {
@@ -105,14 +109,10 @@ const AddPrioritiesModal = ({
     setUnselectedUniversities(newUnselected);
   };
 
-  const handlePriorityChange = (id, priority) => {
-    setSelectedUniversities(prevUniversities =>
-      prevUniversities.map(university =>
-        university.id === id
-          ? { ...university, priority: Number(priority) || 0 }
-          : university
-      )
-    );
+  const handlePriorityChange = (index, priority) => {
+    const selected = [...selectedUniversities];
+    selected[index].priority = Number(priority);
+    setSelectedUniversities(selected);
   };
 
   async function CreatePriorities(e) {
@@ -193,7 +193,7 @@ const AddPrioritiesModal = ({
                 as="h3"
                 className="text-base font-semibold text-gray-900"
               >
-                {t('add_priorities')}
+                {t('addPriorities')}
               </DialogTitle>
 
               {loading ? (
@@ -238,7 +238,7 @@ const AddPrioritiesModal = ({
                 ''
               ) : (
                 <ul className="space-y-2 h-96 overflow-auto px-1">
-                  {selectedUniversities.map(un => {
+                  {selectedUniversities.map((un, i) => {
                     return (
                       <>
                         <li
@@ -264,9 +264,17 @@ const AddPrioritiesModal = ({
                             placeholder={
                               locale === 'ar' ? 'رقم الأولوية' : 'Priority'
                             }
+                            defaultValue={un.priority}
                             onChange={e =>
-                              handlePriorityChange(un.id, e.target.value)
+                              handlePriorityChange(i, e.target.value)
                             }
+                            onInput={e => {
+                              // Ensure only integers are entered
+                              e.target.value = e.target.value.replace(
+                                /\D/g,
+                                ''
+                              );
+                            }}
                           />
                         </li>
                       </>
@@ -290,9 +298,10 @@ const AddPrioritiesModal = ({
                             {locale === 'ar' ? un.name_ar : un.name_en}
                           </label>
                           <input
-                            className={`mb-3 appearance-none block w-[30%] ${
-                              un.checked ? 'bg-white' : 'bg-secondary-gray'
-                            } text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500`}
+                            className="mb-3 appearance-none block w-[30%] 
+                           rounded py-3 px-4 leading-tight  focus:bg-white focus:border-gray-500
+                         cursor-not-allowed bg-gray-100 text-gray-500 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400
+                         "
                             type="number"
                             min="1"
                             id="priorityNumber"

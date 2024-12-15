@@ -12,14 +12,11 @@ import { signOut } from 'next-auth/react';
 import { useTranslation } from 'react-i18next';
 import Loading from '@/app/_components/Loading';
 import Pagination from '@/app/_components/Pagination';
-import LoadingProcess from '@/app/_components/LoadingProcess';
 
 const AcceptedStudents = () => {
   const { t, i18n } = useTranslation(['translation']);
   const [loading, setLoading] = useState(true);
   const [syncData, setSyncData] = useState(false);
-  const [configLoading, setConfigLoading] = useState(false);
-  const [getConfig, setGetConfig] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
   const [pageSize, setPageSize] = useState(100);
   const [currentPage, setCurrentPage] = useState(1);
@@ -88,7 +85,6 @@ const AcceptedStudents = () => {
   }, [currentPage, syncData]);
 
   const handleRecoveryStudents = async () => {
-    setLoading(true);
     const response = await recoveryStudents();
     if (response === null) {
       toast.error(t('somethingWentWring'));
@@ -112,10 +108,11 @@ const AcceptedStudents = () => {
   };
 
   const handleGetConfigurations = async () => {
-    setConfigLoading(true);
+    setLoading(true);
     const response = await getConfigurations();
     if (response === null) {
       toast.error(t('somethingWentWring'));
+      setLoading(false);
     } else {
       const { status } = response;
       if (status === 401) {
@@ -124,14 +121,14 @@ const AcceptedStudents = () => {
       }
       if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
+        setLoading(false);
       } else if (status === 200) {
-        setGetConfig(false);
-        toast.success(t('getConfigSuccess'));
+        handleRecoveryStudents();
       } else {
         toast.error(t('contactAdmin'));
+        setLoading(false);
       }
     }
-    setConfigLoading(false);
   };
 
   return (
@@ -151,20 +148,8 @@ const AcceptedStudents = () => {
           <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
             <div className="flex flex-row gap-3 mb-4">
               <button
-                disabled={configLoading}
                 onClick={handleGetConfigurations}
-                className={`text-center flex justify-center items-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen ${configLoading ? 'cursor-not-allowed' : ''}`}
-              >
-                {configLoading ? (
-                  <LoadingProcess width={100} height={25} />
-                ) : (
-                  t('getConfigurations')
-                )}
-              </button>
-              <button
-                disabled={getConfig}
-                onClick={handleRecoveryStudents}
-                className={`text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen ${getConfig ? 'cursor-not-allowed' : ''}`}
+                className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen "
               >
                 {t('recovery')}
               </button>

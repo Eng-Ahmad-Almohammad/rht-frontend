@@ -34,6 +34,7 @@
   "forgetPassword": "نسيت كلمة المرور؟",
   "mainTitle": "مديرية التربية والتعليم والثقافة العسكرية",
   "thisFieldIsRequired": "هذا الحقل مطلوب.",
+  "minThreeChar": "يجب إضافة ثلاثة أحرف على الأقل",
   "onlyDigits": "يجب أن يحتوي على أرقام فقط.",
   "forgetPasswordTitle": "نسيت كلمة المرور",
   "failedToSendOTP": "تعذر إرسال رمز التحقق",
