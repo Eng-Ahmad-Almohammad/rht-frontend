@@ -7,10 +7,10 @@ import { toast, ToastContainer } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { getManuallyAddedObjectedStudent } from '@/lib/actions';
 import 'react-toastify/dist/ReactToastify.css';
-import Loading from '@/app/_components/Loading';
 import { signOut } from 'next-auth/react';
 import Pagination from '@/app/_components/Pagination';
 import ConfirmDeleteObjectedModal from '@/app/_components/objected-students/ConfirmDeleteObjected';
+import LoadingOverlay from '@/app/_components/loading-overlay';
 
 const Page = () => {
   const [users, setUsers] = useState([]);
@@ -20,7 +20,7 @@ const Page = () => {
   const { i18n } = useTranslation();
   const locale = i18n.language;
   const [totalCount, setTotalCount] = useState(0);
-  const [pageSize, setPageSize] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
   const [show, setShow] = useState(false);
   const [selectedStudentToDelete, setSelectedStudentToDelete] = useState('');
@@ -73,10 +73,18 @@ const Page = () => {
         locale === 'ar'
           ? v?.accepted_student?.major?.name_ar
           : v?.accepted_student?.major?.name_en,
-        locale === 'ar' ? v?.choice_one?.name_ar : v?.choice_one?.name_en,
-        locale === 'ar' ? v?.choice_two?.name_ar : v?.choice_two?.name_en,
-        locale === 'ar' ? v?.choice_three?.name_ar : v?.choice_three?.name_en,
-        locale === 'ar' ? v?.choice_four?.name_ar : v?.choice_four?.name_en
+        locale === 'ar'
+          ? `${v?.choice_one?.university?.name_ar} / ${v?.choice_one?.name_ar}`
+          : `${v?.choice_one?.university?.name_er} / ${v?.choice_one?.name_en}`,
+        locale === 'ar'
+          ? `${v?.choice_two?.university?.name_ar} / ${v?.choice_two?.name_ar}`
+          : `${v?.choice_two?.university?.name_er} / ${v?.choice_two?.name_en}`,
+        locale === 'ar'
+          ? `${v?.choice_three?.university?.name_ar} / ${v?.choice_three?.name_ar}`
+          : `${v?.choice_three?.university?.name_er} / ${v?.choice_three?.name_en}`,
+        locale === 'ar'
+          ? `${v?.choice_four?.university?.name_ar} / ${v?.choice_four?.name_ar}`
+          : `${v?.choice_four?.university?.name_er} / ${v?.choice_four?.name_en}`
       ]);
     });
     return parsedData;
@@ -118,79 +126,74 @@ const Page = () => {
 
   return (
     <>
-      {loading ? (
-        <div className="h-[92vh] flex justify-center items-center">
-          <Loading w={'160px'} h={'160px'} />
-        </div>
-      ) : (
-        <>
-          <div className="grid grid-cols-12 p-5 gap-4">
-            <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
-              <span>
-                <Image src="/home.png" width={25} height={25} alt="logo" />
-              </span>
-              <span className="px-2">{t('objectors')}</span>
-            </div>
-            <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-              <div className="flex flex-row gap-3">
-                <Link
-                  href="/new-objected-student"
-                  className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
-                >
-                  {t('create')}
-                </Link>
-              </div>
-              <Table
-                rows={users}
-                columns={[
-                  '',
-                  t('nationalNumber'),
-                  t('studentName'),
-                  t('originGovernorate'),
-                  t('phoneNumber'),
-                  t('residenceGovernorate'),
-                  t('secondaryBranch'),
-                  t('studentGPA'),
-                  t('acceptedUniversity'),
-                  t('acceptedSpecialization'),
-                  t('firstOption'),
-                  t('secondOption'),
-                  t('thirdOption'),
-                  t('fourthOption')
-                ]}
-              />
-              <Pagination
-                totalCount={totalCount}
-                pageSize={pageSize}
-                currentPage={currentPage}
-                onPageChange={setCurrentPage}
-              />
-            </div>
+      {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
+      <>
+        <div className="grid grid-cols-12 p-5 gap-4">
+          <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
+            <span>
+              <Image src="/home.png" width={25} height={25} alt="logo" />
+            </span>
+            <span className="px-2">{t('objectors')}</span>
           </div>
-          <ToastContainer
-            position="top-center"
-            autoClose={5000}
-            hideProgressBar={false}
-            newestOnTop={false}
-            closeOnClick
-            rtl={locale === 'ar'}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme="light"
-          />
-          <ConfirmDeleteObjectedModal
-            isOpen={show}
-            onClose={() => setShow(false)}
-            objectedId={selectedStudentToDelete}
-            isDeleted={isDeleted}
-            setIsDeleted={() => {
-              setIsDeleted(!isDeleted);
-              setCurrentPage(0);
-            }}
-          />
-        </>
-      )}
+          <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
+            <div className="flex flex-row gap-3">
+              <Link
+                href="/new-objected-student"
+                className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
+              >
+                {t('create')}
+              </Link>
+            </div>
+            <Table
+              rows={users}
+              columns={[
+                '',
+                t('nationalNumber'),
+                t('studentName'),
+                t('originGovernorate'),
+                t('phoneNumber'),
+                t('residenceGovernorate'),
+                t('secondaryBranch'),
+                t('studentGPA'),
+                t('acceptedUniversity'),
+                t('acceptedSpecialization'),
+                t('firstOption'),
+                t('secondOption'),
+                t('thirdOption'),
+                t('fourthOption')
+              ]}
+            />
+            <Pagination
+              totalCount={totalCount}
+              pageSize={pageSize}
+              currentPage={currentPage}
+              onPageChange={setCurrentPage}
+            />
+          </div>
+        </div>
+        <ToastContainer
+          position="top-center"
+          autoClose={5000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          rtl={locale === 'ar'}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="light"
+        />
+        <ConfirmDeleteObjectedModal
+          isOpen={show}
+          onClose={() => setShow(false)}
+          objectedId={selectedStudentToDelete}
+          isDeleted={isDeleted}
+          setIsDeleted={() => {
+            setIsDeleted(!isDeleted);
+            setCurrentPage(0);
+          }}
+        />
+      </>
     </>
   );
 };

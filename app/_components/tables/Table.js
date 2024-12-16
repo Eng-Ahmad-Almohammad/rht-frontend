@@ -31,7 +31,7 @@ const ListTable = ({ columns, rows }) => {
           return (
             <ul
               key={`row-${rowIndex}`}
-              className={`flex border-b border-gray-300 hover:bg-secondary-hoverGray h-[42px] ${rowClass}`}
+              className={`flex border-b border-gray-300 hover:bg-secondary-hoverGray min-h-[42px] ${rowClass}`}
             >
               {Object.keys(row).map((key, cellIndex) => {
                 const cell = row[key];

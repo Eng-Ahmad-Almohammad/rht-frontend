@@ -15,9 +15,8 @@ import {
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
-import Loading from '@/app/_components/Loading';
 import { signOut } from 'next-auth/react';
-import LoadingProcess from '@/app/_components/LoadingProcess';
+import LoadingOverlay from '@/app/_components/loading-overlay';
 /* eslint-disable camelcase */
 
 const UpdateObjectedStudent = ({ id }) => {
@@ -28,9 +27,10 @@ const UpdateObjectedStudent = ({ id }) => {
   const [formErrors, setFormErrors] = useState([]);
   const router = useRouter();
   const [loading, setLoading] = useState(true);
-  const [loadingBTN, setLoadingBTN] = useState(false);
+  const [firstLoading, setFirstLoading] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
-  const [studentData, setStudentData] = useState({});
+  const [studentData, setStudentData] = useState();
+  const [isDisabled, setIsDisabled] = useState(true);
 
   const [firstMajor, setFirstMajor] = useState([]);
   const [secondMajor, setSecondMajor] = useState([]);
@@ -75,8 +75,14 @@ const UpdateObjectedStudent = ({ id }) => {
     setLoading(false);
   };
   // eslint-disable-next-line consistent-return
-  const fetchMajorsData = async (university_id, uniqueKey) => {
-    const response = await getMajors(university_id);
+  const fetchMajorsData = async (university_id, uniqueKey, studentData) => {
+    const response = await getMajors(
+      university_id,
+      studentData?.score,
+      studentData?.high_school_certificate.id,
+      studentData?.gender.id,
+      studentData?.religion.id
+    );
     if (response === null) {
       toast.error(t('somethingWentWring'));
     } else {
@@ -103,34 +109,56 @@ const UpdateObjectedStudent = ({ id }) => {
         toast.error(t('contactAdmin'));
       }
     }
+    setIsDisabled(true);
+    setLoading(false);
   };
 
-  const parsData = data => {
+  const parsData = async data => {
     setStudentData(data.accepted_student);
-    setSelectedAcceptedMajor(data.accepted_student.major.id);
     setSelectedAcceptedUniversity(data.accepted_student.university.id);
+    setSelectedAcceptedMajor(data.accepted_student.major.id);
     if (data.choice_one) {
-      setSelectedFirstMajor(data?.choice_one?.id);
       setSelectedFirstUniversity(data?.choice_one?.university?.id);
-      fetchMajorsData(data?.choice_one?.university?.id, 'firstUniversity');
+      setSelectedFirstMajor(data?.choice_one?.id);
+      fetchMajorsData(
+        data?.choice_one?.university?.id,
+        'firstUniversity',
+        data.accepted_student
+      );
     }
     if (data.choice_two) {
-      setSelectedSecondMajor(data?.choice_two?.id);
       setSelectedSecondUniversity(data?.choice_two?.university?.id);
-      fetchMajorsData(data?.choice_two?.university?.id, 'secondUniversity');
+      setSelectedSecondMajor(data?.choice_two?.id);
+      fetchMajorsData(
+        data?.choice_two?.university?.id,
+        'secondUniversity',
+        data.accepted_student
+      );
     }
     if (data.choice_three) {
-      setSelectedThirdMajor(data?.choice_three?.id);
       setSelectedThirdUniversity(data?.choice_three?.university?.id);
-      fetchMajorsData(data?.choice_three?.university?.id, 'thirdUniversity');
+      setSelectedThirdMajor(data?.choice_three?.id);
+      fetchMajorsData(
+        data?.choice_three?.university?.id,
+        'thirdUniversity',
+        data.accepted_student
+      );
     }
     if (data.choice_four) {
-      setSelectedFourthMajor(data?.choice_four?.id);
       setSelectedFourthUniversity(data?.choice_four?.university?.id);
-      fetchMajorsData(data?.choice_four?.university?.id, 'fourthUniversity');
+      setSelectedFourthMajor(data?.choice_four?.id);
+      fetchMajorsData(
+        data?.choice_four?.university?.id,
+        'fourthUniversity',
+        data.accepted_student
+      );
     }
 
-    fetchMajorsData(data.accepted_student.university.id, 'acceptedUniversity');
+    await fetchMajorsData(
+      data.accepted_student.university.id,
+      'acceptedUniversity',
+      data.accepted_student
+    );
   };
   // eslint-disable-next-line consistent-return
   const handleGetStudentInfo = async () => {
@@ -143,7 +171,7 @@ const UpdateObjectedStudent = ({ id }) => {
         return signOut({ callbackUrl: '/login' });
       }
       if (status === 200) {
-        parsData(responseBody);
+        await parsData(responseBody);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
       } else if (status === 404) {
@@ -152,9 +180,11 @@ const UpdateObjectedStudent = ({ id }) => {
         toast.error(t('contactAdmin'));
       }
     }
+    setFirstLoading(false);
   };
 
   useEffect(() => {
+    setFirstLoading(true);
     FetchDataUniversities();
     handleGetStudentInfo();
   }, []);
@@ -163,7 +193,7 @@ const UpdateObjectedStudent = ({ id }) => {
   async function updateStudent(e) {
     setFormErrors([]);
     e.preventDefault();
-    setLoadingBTN(true);
+    setLoading(true);
     setBlockSubmit(true);
     const national_number = e.target.nationalNumber.value;
     const choice_one_id = selectedFirstMajor;
@@ -182,7 +212,7 @@ const UpdateObjectedStudent = ({ id }) => {
     });
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
-      setLoadingBTN(false);
+      setLoading(false);
       setBlockSubmit(false);
     } else {
       setFormErrors([]);
@@ -210,17 +240,20 @@ const UpdateObjectedStudent = ({ id }) => {
           toast.success(t('objectedHasBeenAddedSuccessfully'));
           setTimeout(() => {
             router.push('/objected-students');
+            setLoading(false);
           }, 3000);
         } else if (status === 400) {
           setFormErrors(responseBody);
           setBlockSubmit(false);
+          setLoading(false);
         } else if (status === 403) {
           toast.error(t('youDoNotHavePermission'));
+          setLoading(false);
         } else {
           toast.error(t('contactAdmin'));
+          setLoading(false);
         }
       }
-      setLoadingBTN(false);
     }
   }
 
@@ -238,514 +271,537 @@ const UpdateObjectedStudent = ({ id }) => {
         pauseOnHover
         theme="light"
       />
-      {loading ? (
-        <div className="h-[92vh] flex justify-center items-center">
-          <Loading w={'160px'} h={'160px'} />
+      {(loading || firstLoading) && <LoadingOverlay w={'160px'} h={'160px'} />}
+      <div className="grid grid-cols-12 p-5 gap-4">
+        <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
+          <span>
+            <Image src="/home.png" width={25} height={25} alt="logo" />
+          </span>
+          <span className="px-2">{t('editObjector')}</span>
         </div>
-      ) : (
-        <div className="grid grid-cols-12 p-5 gap-4">
-          <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
-            <span>
-              <Image src="/home.png" width={25} height={25} alt="logo" />
-            </span>
-            <span className="px-2">{t('editObjector')}</span>
-          </div>
-          <div className="bg-white col-start-1 col-span-12 rounded-md p-5">
-            <>
-              <form
-                id="updateObjectorForm"
-                onSubmit={e => updateStudent(e)}
-                className="grid gap-4 mb-6"
-              >
-                <div className="grid grid-cols-2 gap-4 mb-6">
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2 "
-                      htmlFor="nationalNumber"
-                    >
-                      {t('nationalNumber')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      value={studentData?.national_number}
-                      id="nationalNumber"
-                      type="text"
-                      name="nationalNumber"
-                      onBlur={e => handleGetStudentInfo(e.target.value)}
-                    />
-                    <FormErrorField error={formErrors?.national_number} />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="studentNameAr"
-                    >
-                      {t('userNameAr')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      id="studentNameAr"
-                      type="text"
-                      name="studentNameAr"
-                      value={studentData?.full_name_ar}
-                    />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="studentNameEn"
-                    >
-                      {t('userNameEn')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      id="studentNameEn"
-                      type="text"
-                      name="studentNameEn"
-                      value={studentData?.full_name_en}
-                    />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="certificateType"
-                    >
-                      {t('certificateType')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      id="certificateType"
-                      type="text"
-                      name="certificateType"
-                      value={
-                        i18n.language === 'ar'
-                          ? studentData?.certificate_type?.name_ar
-                          : studentData?.certificate_type?.name_en
-                      }
-                    />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="originGovernorate"
-                    >
-                      {t('originGovernorate')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      id="originGovernorate"
-                      type="text"
-                      name="originGovernorate"
-                      value={
-                        i18n.language === 'ar'
-                          ? studentData?.original_gov?.name_ar
-                          : studentData?.original_gov?.name_en
-                      }
-                    />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="residenceGovernorate"
-                    >
-                      {t('residenceGovernorate')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      id="residenceGovernorate"
-                      type="text"
-                      name="residenceGovernorate"
-                      value={
-                        i18n.language === 'ar'
-                          ? studentData?.residant_gov?.name_ar
-                          : studentData?.residant_gov?.name_en
-                      }
-                    />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="studentGPA"
-                    >
-                      {t('studentGPA')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      id="studentGPA"
-                      type="text"
-                      name="studentGPA"
-                      value={studentData?.score}
-                    />
-                  </div>
-
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="gender"
-                    >
-                      {t('gender')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      id="gender"
-                      type="text"
-                      name="gender"
-                      value={
-                        i18n.language === 'ar'
-                          ? studentData?.gender?.name_ar
-                          : studentData?.gender?.name_en
-                      }
-                    />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="religion"
-                    >
-                      {t('religion')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      id="religion"
-                      type="text"
-                      name="religion"
-                      value={
-                        i18n.language === 'ar'
-                          ? studentData?.religion?.name_ar
-                          : studentData?.religion?.name_en
-                      }
-                    />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="secondaryBranch"
-                    >
-                      {t('secondaryBranch')}
-                    </label>
-                    <input
-                      disabled={true}
-                      className={disabledFieldsClasses}
-                      id="secondaryBranch"
-                      type="text"
-                      name="secondaryBranch"
-                      value={
-                        i18n.language === 'ar'
-                          ? studentData?.high_school_certificate?.name_ar
-                          : studentData?.high_school_certificate?.name_en
-                      }
-                    />
-                  </div>
+        <div className="bg-white col-start-1 col-span-12 rounded-md p-5">
+          <>
+            <form
+              id="updateObjectorForm"
+              onSubmit={e => updateStudent(e)}
+              className="grid gap-4 mb-6"
+            >
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2 "
+                    htmlFor="nationalNumber"
+                  >
+                    {t('nationalNumber')}
+                  </label>
+                  <input
+                    disabled={true}
+                    className={disabledFieldsClasses}
+                    value={studentData?.national_number || ''}
+                    id="nationalNumber"
+                    type="text"
+                    name="nationalNumber"
+                    onBlur={e => handleGetStudentInfo(e.target.value)}
+                  />
+                  <FormErrorField error={formErrors?.national_number} />
                 </div>
-                <div className="grid grid-cols-2 gap-4 mb-6">
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="acceptedUniversity"
-                    >
-                      {t('acceptedUniversity')}{' '}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="acceptedUniversity"
-                      name="acceptedUniversity"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      value={selectedAcceptedUniversity}
-                      onChange={e => {
-                        setSelectedAcceptedUniversity(e.target.value);
-                        fetchMajorsData(e.target.value, 'acceptedUniversity');
-                      }}
-                    >
-                      <option value="" disabled>
-                        -- {t('selectUniversity')} --
-                      </option>
-                      {universities.map((option, i) => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
-                    </select>
-                    <FormErrorField error={formErrors?.accepted_major_id} />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="acceptedSpecialization"
-                    >
-                      <span className="text-transparent">*</span>
-                    </label>
-                    <select
-                      id="acceptedSpecialization"
-                      name="acceptedSpecialization"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      value={selectedAcceptedMajor ? selectedAcceptedMajor : ''}
-                      onChange={e => setSelectedAcceptedMajor(e.target.value)}
-                    >
-                      <option value="" disabled>
-                        -- {t('selectMajor')} --
-                      </option>
-                      {acceptedMajor &&
-                        acceptedMajor.map(option => (
-                          <option key={option.id} value={option.id}>
-                            {locale === 'en' ? option.name_en : option.name_ar}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="firstUniversity"
-                    >
-                      {t('firstOption')} <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="firstUniversity"
-                      name="firstUniversity"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      value={selectedFirstUniversity}
-                      onChange={e => {
-                        setSelectedFirstUniversity(e.target.value);
-                        fetchMajorsData(e.target.value, 'firstUniversity');
-                      }}
-                    >
-                      <option value="" disabled>
-                        -- {t('selectUniversity')} --
-                      </option>
-                      {universities.map((option, i) => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
-                    </select>
-                    <FormErrorField error={formErrors?.choice_one_id} />
-                  </div>
-
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="firstMajor"
-                    >
-                      <span className="text-transparent">*</span>
-                    </label>
-                    <select
-                      id="firstMajor"
-                      name="firstMajor"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      value={selectedFirstMajor}
-                      onChange={e => setSelectedFirstMajor(e.target.value)}
-                    >
-                      <option value="" disabled>
-                        -- {t('selectMajor')} --
-                      </option>
-                      {firstMajor &&
-                        firstMajor.map(option => (
-                          <option key={option.id} value={option.id}>
-                            {locale === 'en' ? option.name_en : option.name_ar}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="secondUniversity"
-                    >
-                      {t('secondOption')}{' '}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="secondUniversity"
-                      name="secondUniversity"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      value={selectedSecondUniversity}
-                      onChange={e => {
-                        setSelectedSecondUniversity(e.target.value);
-                        fetchMajorsData(e.target.value, 'secondUniversity');
-                      }}
-                    >
-                      <option value="" disabled>
-                        -- {t('selectUniversity')} --
-                      </option>
-                      {universities.map(option => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
-                    </select>
-                    <FormErrorField error={formErrors?.choice_two_id} />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="secondMajor"
-                    >
-                      <span className="text-transparent">*</span>
-                    </label>
-                    <select
-                      id="secondMajor"
-                      name="secondMajor"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      value={selectedSecondMajor}
-                      onChange={e => setSelectedSecondMajor(e.target.value)}
-                    >
-                      <option value="" disabled>
-                        -- {t('selectMajor')} --
-                      </option>
-                      {secondMajor &&
-                        secondMajor.map(option => (
-                          <option key={option.id} value={option.id}>
-                            {locale === 'en' ? option.name_en : option.name_ar}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="thirdUniversity"
-                    >
-                      {t('thirdOption')} <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="thirdUniversity"
-                      name="thirdUniversity"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      value={selectedThirdUniversity}
-                      onChange={e => {
-                        setSelectedThirdUniversity(e.target.value);
-                        fetchMajorsData(e.target.value, 'thirdUniversity');
-                      }}
-                    >
-                      <option value="" disabled>
-                        -- {t('selectUniversity')} --
-                      </option>
-                      {universities.map(option => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
-                    </select>
-                    <FormErrorField error={formErrors?.choice_three_id} />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="thirdMajor"
-                    >
-                      <span className="text-transparent">*</span>
-                    </label>
-                    <select
-                      id="thirdMajor"
-                      name="thirdMajor"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      value={selectedThirdMajor}
-                      onChange={e => setSelectedThirdMajor(e.target.value)}
-                    >
-                      <option value="" disabled>
-                        -- {t('selectMajor')} --
-                      </option>
-                      {thirdMajor &&
-                        thirdMajor.map(option => (
-                          <option key={option.id} value={option.id}>
-                            {locale === 'en' ? option.name_en : option.name_ar}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="fourthUniversity"
-                    >
-                      {t('fourthOption')}{' '}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="fourthUniversity"
-                      name="fourthUniversity"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      value={selectedFourthUniversity}
-                      onChange={e => {
-                        setSelectedFourthUniversity(e.target.value);
-                        fetchMajorsData(e.target.value, 'fourthUniversity');
-                      }}
-                    >
-                      <option value="" disabled>
-                        -- {t('selectUniversity')} --
-                      </option>
-                      {universities.map(option => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
-                    </select>
-                    <FormErrorField error={formErrors?.choice_four_id} />
-                  </div>
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="fourthMajor"
-                    >
-                      <span className="text-transparent">*</span>
-                    </label>
-                    <select
-                      id="fourthMajor"
-                      name="fourthMajor"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      value={selectedFourthMajor}
-                      onChange={e => setSelectedFourthMajor(e.target.value)}
-                    >
-                      <option value="" disabled>
-                        -- {t('selectMajor')} --
-                      </option>
-                      {fourthMajor &&
-                        fourthMajor.map(option => (
-                          <option key={option.id} value={option.id}>
-                            {locale === 'en' ? option.name_en : option.name_ar}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="studentNameAr"
+                  >
+                    {t('userNameAr')}
+                  </label>
+                  <input
+                    disabled={true}
+                    className={disabledFieldsClasses}
+                    id="studentNameAr"
+                    type="text"
+                    name="studentNameAr"
+                    value={studentData?.full_name_ar || ''}
+                  />
                 </div>
-              </form>
-
-              <div className="w-full flex flex-row justify-between">
-                <Link
-                  href="/objected-students"
-                  className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500 mx-5 "
-                >
-                  {t('cancel')}
-                </Link>
-                <button
-                  form="updateObjectorForm"
-                  type="submit"
-                  disabled={loadingBTN || blockSubmit}
-                  className={`flex items-center justify-center text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen ${loadingBTN || blockSubmit ? 'cursor-not-allowed' : ''}`}
-                >
-                  {loadingBTN ? (
-                    <LoadingProcess width={25} height={25} />
-                  ) : (
-                    t('edit')
-                  )}
-                </button>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="studentNameEn"
+                  >
+                    {t('userNameEn')}
+                  </label>
+                  <input
+                    disabled={true}
+                    className={disabledFieldsClasses}
+                    id="studentNameEn"
+                    type="text"
+                    name="studentNameEn"
+                    value={studentData?.full_name_en || ''}
+                  />
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="certificateType"
+                  >
+                    {t('certificateType')}
+                  </label>
+                  <input
+                    disabled={true}
+                    className={disabledFieldsClasses}
+                    id="certificateType"
+                    type="text"
+                    name="certificateType"
+                    value={
+                      i18n.language === 'ar'
+                        ? studentData?.certificate_type?.name_ar || ''
+                        : studentData?.certificate_type?.name_en || ''
+                    }
+                  />
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="originGovernorate"
+                  >
+                    {t('originGovernorate')}
+                  </label>
+                  <input
+                    disabled={true}
+                    className={disabledFieldsClasses}
+                    id="originGovernorate"
+                    type="text"
+                    name="originGovernorate"
+                    value={
+                      i18n.language === 'ar'
+                        ? studentData?.original_gov?.name_ar || ''
+                        : studentData?.original_gov?.name_en || ''
+                    }
+                  />
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="residenceGovernorate"
+                  >
+                    {t('residenceGovernorate')}
+                  </label>
+                  <input
+                    disabled={true}
+                    className={disabledFieldsClasses}
+                    id="residenceGovernorate"
+                    type="text"
+                    name="residenceGovernorate"
+                    value={
+                      i18n.language === 'ar'
+                        ? studentData?.residant_gov?.name_ar || ''
+                        : studentData?.residant_gov?.name_en || ''
+                    }
+                  />
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="studentGPA"
+                  >
+                    {t('studentGPA')}
+                  </label>
+                  <input
+                    disabled={true}
+                    className={disabledFieldsClasses}
+                    id="studentGPA"
+                    type="text"
+                    name="studentGPA"
+                    value={studentData?.score || ''}
+                  />
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="gender"
+                  >
+                    {t('gender')}
+                  </label>
+                  <input
+                    disabled={true}
+                    className={disabledFieldsClasses}
+                    id="gender"
+                    type="text"
+                    name="gender"
+                    value={
+                      i18n.language === 'ar'
+                        ? studentData?.gender?.name_ar || ''
+                        : studentData?.gender?.name_en || ''
+                    }
+                  />
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="religion"
+                  >
+                    {t('religion')}
+                  </label>
+                  <input
+                    disabled={true}
+                    className={disabledFieldsClasses}
+                    id="religion"
+                    type="text"
+                    name="religion"
+                    value={
+                      i18n.language === 'ar'
+                        ? studentData?.religion?.name_ar || ''
+                        : studentData?.religion?.name_en || ''
+                    }
+                  />
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="secondaryBranch"
+                  >
+                    {t('secondaryBranch')}
+                  </label>
+                  <input
+                    disabled={true}
+                    className={disabledFieldsClasses}
+                    id="secondaryBranch"
+                    type="text"
+                    name="secondaryBranch"
+                    value={
+                      i18n.language === 'ar'
+                        ? studentData?.high_school_certificate?.name_ar || ''
+                        : studentData?.high_school_certificate?.name_en || ''
+                    }
+                  />
+                </div>
               </div>
-            </>
-          </div>
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="acceptedUniversity"
+                  >
+                    {t('acceptedUniversity')}{' '}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="acceptedUniversity"
+                    name="acceptedUniversity"
+                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    value={selectedAcceptedUniversity || ''}
+                    onChange={e => {
+                      setIsDisabled(false);
+                      setLoading(true);
+                      setSelectedAcceptedUniversity(e.target.value);
+                      setSelectedAcceptedMajor('');
+                      fetchMajorsData(
+                        e.target.value,
+                        'acceptedUniversity',
+                        studentData
+                      );
+                    }}
+                  >
+                    <option value="" disabled>
+                      -- {t('selectUniversity')} --
+                    </option>
+                    {universities.map((option, i) => (
+                      <option key={option.id} value={option.id}>
+                        {locale === 'en' ? option.name_en : option.name_ar}
+                      </option>
+                    ))}
+                  </select>
+                  <FormErrorField error={formErrors?.accepted_major_id} />
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="acceptedSpecialization"
+                  >
+                    <span className="text-transparent">*</span>
+                  </label>
+                  <select
+                    id="acceptedSpecialization"
+                    name="acceptedSpecialization"
+                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    value={selectedAcceptedMajor || ''}
+                    onChange={e => setSelectedAcceptedMajor(e.target.value)}
+                  >
+                    <option value="" disabled={isDisabled}>
+                      -- {t('selectMajor')} --
+                    </option>
+                    {acceptedMajor &&
+                      acceptedMajor.map(option => (
+                        <option key={option.id} value={option.id}>
+                          {locale === 'en' ? option.name_en : option.name_ar}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="firstUniversity"
+                  >
+                    {t('firstOption')} <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="firstUniversity"
+                    name="firstUniversity"
+                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    value={selectedFirstUniversity || ''}
+                    onChange={e => {
+                      setIsDisabled(false);
+                      setLoading(true);
+                      setSelectedFirstUniversity(e.target.value);
+                      setSelectedFirstMajor('');
+                      fetchMajorsData(
+                        e.target.value,
+                        'firstUniversity',
+                        studentData
+                      );
+                    }}
+                  >
+                    <option value="" disabled>
+                      -- {t('selectUniversity')} --
+                    </option>
+                    {universities.map((option, i) => (
+                      <option key={option.id} value={option.id}>
+                        {locale === 'en' ? option.name_en : option.name_ar}
+                      </option>
+                    ))}
+                  </select>
+                  <FormErrorField error={formErrors?.choice_one_id} />
+                </div>
+
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="firstMajor"
+                  >
+                    <span className="text-transparent">*</span>
+                  </label>
+                  <select
+                    id="firstMajor"
+                    name="firstMajor"
+                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    value={selectedFirstMajor || ''}
+                    onChange={e => setSelectedFirstMajor(e.target.value)}
+                  >
+                    <option value="" disabled={isDisabled}>
+                      -- {t('selectMajor')} --
+                    </option>
+                    {firstMajor &&
+                      firstMajor.map(option => (
+                        <option key={option.id} value={option.id}>
+                          {locale === 'en' ? option.name_en : option.name_ar}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="secondUniversity"
+                  >
+                    {t('secondOption')} <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="secondUniversity"
+                    name="secondUniversity"
+                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    value={selectedSecondUniversity || ''}
+                    onChange={e => {
+                      setIsDisabled(false);
+                      setLoading(true);
+                      setSelectedSecondUniversity(e.target.value);
+                      setSelectedSecondMajor('');
+                      fetchMajorsData(
+                        e.target.value,
+                        'secondUniversity',
+                        studentData
+                      );
+                    }}
+                  >
+                    <option value="" disabled>
+                      -- {t('selectUniversity')} --
+                    </option>
+                    {universities.map(option => (
+                      <option key={option.id} value={option.id}>
+                        {locale === 'en' ? option.name_en : option.name_ar}
+                      </option>
+                    ))}
+                  </select>
+                  <FormErrorField error={formErrors?.choice_two_id} />
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="secondMajor"
+                  >
+                    <span className="text-transparent">*</span>
+                  </label>
+                  <select
+                    id="secondMajor"
+                    name="secondMajor"
+                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    value={selectedSecondMajor || ''}
+                    onChange={e => setSelectedSecondMajor(e.target.value)}
+                  >
+                    <option value="" disabled={isDisabled}>
+                      -- {t('selectMajor')} --
+                    </option>
+                    {secondMajor &&
+                      secondMajor.map(option => (
+                        <option key={option.id} value={option.id}>
+                          {locale === 'en' ? option.name_en : option.name_ar}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="thirdUniversity"
+                  >
+                    {t('thirdOption')} <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="thirdUniversity"
+                    name="thirdUniversity"
+                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    value={selectedThirdUniversity || ''}
+                    onChange={e => {
+                      setIsDisabled(false);
+                      setLoading(true);
+                      setSelectedThirdUniversity(e.target.value);
+                      setSelectedThirdMajor('');
+                      fetchMajorsData(
+                        e.target.value,
+                        'thirdUniversity',
+                        studentData
+                      );
+                    }}
+                  >
+                    <option value="" disabled>
+                      -- {t('selectUniversity')} --
+                    </option>
+                    {universities.map(option => (
+                      <option key={option.id} value={option.id}>
+                        {locale === 'en' ? option.name_en : option.name_ar}
+                      </option>
+                    ))}
+                  </select>
+                  <FormErrorField error={formErrors?.choice_three_id} />
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="thirdMajor"
+                  >
+                    <span className="text-transparent">*</span>
+                  </label>
+                  <select
+                    id="thirdMajor"
+                    name="thirdMajor"
+                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    value={selectedThirdMajor || ''}
+                    onChange={e => setSelectedThirdMajor(e.target.value)}
+                  >
+                    <option value="" disabled={isDisabled}>
+                      -- {t('selectMajor')} --
+                    </option>
+                    {thirdMajor &&
+                      thirdMajor.map(option => (
+                        <option key={option.id} value={option.id}>
+                          {locale === 'en' ? option.name_en : option.name_ar}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="fourthUniversity"
+                  >
+                    {t('fourthOption')} <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="fourthUniversity"
+                    name="fourthUniversity"
+                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    value={selectedFourthUniversity || ''}
+                    onChange={e => {
+                      setIsDisabled(false);
+                      setLoading(true);
+                      setSelectedFourthUniversity(e.target.value);
+                      setSelectedFourthMajor('');
+                      fetchMajorsData(
+                        e.target.value,
+                        'fourthUniversity',
+                        studentData
+                      );
+                    }}
+                  >
+                    <option value="" disabled>
+                      -- {t('selectUniversity')} --
+                    </option>
+                    {universities.map(option => (
+                      <option key={option.id} value={option.id}>
+                        {locale === 'en' ? option.name_en : option.name_ar}
+                      </option>
+                    ))}
+                  </select>
+                  <FormErrorField error={formErrors?.choice_four_id} />
+                </div>
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="fourthMajor"
+                  >
+                    <span className="text-transparent">*</span>
+                  </label>
+                  <select
+                    id="fourthMajor"
+                    name="fourthMajor"
+                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    value={selectedFourthMajor || ''}
+                    onChange={e => setSelectedFourthMajor(e.target.value)}
+                  >
+                    <option value="" disabled={isDisabled}>
+                      -- {t('selectMajor')} --
+                    </option>
+                    {fourthMajor &&
+                      fourthMajor.map(option => (
+                        <option key={option.id} value={option.id}>
+                          {locale === 'en' ? option.name_en : option.name_ar}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+            </form>
+
+            <div className="w-full flex flex-row justify-between">
+              <Link
+                href="/objected-students"
+                className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500 mx-5 "
+              >
+                {t('cancel')}
+              </Link>
+              <button
+                form="updateObjectorForm"
+                type="submit"
+                disabled={loading || blockSubmit}
+                className={`flex items-center justify-center text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen ${loading || blockSubmit ? 'cursor-not-allowed' : ''}`}
+              >
+                {t('save')}
+              </button>
+            </div>
+          </>
         </div>
-      )}
+      </div>
     </>
   );
 };
