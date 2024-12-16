@@ -19,6 +19,7 @@ import Loading from '@/app/_components/Loading';
 import { editPrioritiesSchema } from '@/lib/zod';
 import FormErrorField from '@/app/_components/FormErrorField';
 import { signOut } from 'next-auth/react';
+import LoadingOverlay from '@/app/_components/loading-overlay';
 
 const EditPrioritiesModal = ({
   editPriorities,
@@ -37,6 +38,8 @@ const EditPrioritiesModal = ({
   const [unselectedUniversities, setUnselectedUniversities] = useState([]);
   const [selectedUniversities, setSelectedUniversities] = useState([]);
   const locale = i18n.language;
+
+  const [priorityNumberValidation, setPriorityNumberValidation] = useState([]);
 
   async function FetchDataGovernorates() {
     setLoading(true);
@@ -119,15 +122,24 @@ const EditPrioritiesModal = ({
     setUnselectedUniversities(newUnselected);
   };
 
-  const handlePriorityChange = (index, priority) => {
+  const handlePriorityChange = (index, order) => {
     const selected = [...selectedUniversities];
-    selected[index].priority = Number(priority);
+    selected[index].order = Number(order);
     setSelectedUniversities(selected);
   };
+
+  useEffect(() => {
+    if (formErrors?.priorityNumber) {
+      // A Set ensures that all elements are unique
+      const uniqueValues = [...new Set(formErrors.priorityNumber)];
+      setPriorityNumberValidation(uniqueValues);
+    }
+  }, [formErrors]);
 
   async function handleEditPriorities(e) {
     e.preventDefault();
     setFormErrors([]);
+    setPriorityNumberValidation([]);
     setLoadingBTN(true);
     setBlockSubmit(true);
 
@@ -272,7 +284,7 @@ const EditPrioritiesModal = ({
                             className="mb-3 appearance-none block w-[30%] text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                             type="number"
                             min="1"
-                            id="priorityNumber"
+                            id={`priorityNumber-${un.id}`}
                             name="priorityNumber"
                             placeholder={
                               locale === 'ar' ? 'رقم الأولوية' : 'Priority'
@@ -336,23 +348,24 @@ const EditPrioritiesModal = ({
 
             <div className="bg-gray-50 px-4 py-3 sm:flex sm:flex-col sm:px-6 justify-between">
               <div className="text-xl mb-3">
-                <FormErrorField error={formErrors?.priorityNumber} />
+                <FormErrorField error={priorityNumberValidation} />
               </div>
               <div className="flex flex-row justify-between w-full">
                 <button
                   type="button"
                   onClick={() => setOpenEditModal(false)}
+                  disabled={loadingBTN || blockSubmit}
                   className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500  "
                 >
                   {t('cancel')}
                 </button>
                 <button
                   form="EditPriorityForm"
-                  type="submit"
                   disabled={loadingBTN || blockSubmit}
+                  type="submit"
                   className="min-w-[100px] flex justify-center items-center text-center bg-primary-darkGreen w-full sm:w-auto text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
                 >
-                  {t('save')}
+                  {loadingBTN ? <LoadingOverlay /> : t('save')}
                 </button>
               </div>
             </div>
