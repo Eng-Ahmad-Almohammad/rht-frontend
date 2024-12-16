@@ -15,7 +15,6 @@ import {
   updatePriorities
 } from '@/lib/actions';
 import { toast } from 'react-toastify';
-import Loading from '@/app/_components/Loading';
 import { editPrioritiesSchema } from '@/lib/zod';
 import FormErrorField from '@/app/_components/FormErrorField';
 import { signOut } from 'next-auth/react';
@@ -222,7 +221,7 @@ const EditPrioritiesModal = ({
               </DialogTitle>
               {loading ? (
                 <div className="h-36 w-36">
-                  <Loading />
+                  <LoadingOverlay />
                 </div>
               ) : (
                 <form

@@ -15,7 +15,6 @@ import {
   getUniversities
 } from '@/lib/actions';
 import { toast } from 'react-toastify';
-import Loading from '@/app/_components/Loading';
 import { createPrioritiesSchema } from '@/lib/zod';
 import FormErrorField from '@/app/_components/FormErrorField';
 import { signOut } from 'next-auth/react';
@@ -209,7 +208,7 @@ const AddPrioritiesModal = ({
 
               {loading ? (
                 <div className="h-36 w-36">
-                  <Loading />
+                  <LoadingOverlay />
                 </div>
               ) : (
                 <form
