@@ -12,8 +12,10 @@ const ObjectedTransfers = ({ certificate_type }) => {
   const { t, i18n } = useTranslation(['translation']);
   const locale = i18n.language;
   const [currentPage, setCurrentPage] = useState(1);
-  const [data, setData] = useState();
+  const [dataCount, setDataCount] = useState();
   const [parsedData, setParsedData] = useState();
+  const [pageSize, setPageSize] = useState(100);
+  const [loading, setLoading] = useState(false);
 
   const parseData = async (data, locale) => {
     const parsedData = [];
@@ -66,12 +68,37 @@ const ObjectedTransfers = ({ certificate_type }) => {
   };
 
   const getObjectedStudents = async certificate_type => {
-    const data = await getObjectedStudentsType(certificate_type);
-    setData(data);
-    if (data) {
-      const parsedData = await parseData(data.responseBody.results, locale);
+    const responseData = await getObjectedStudentsType(
+      certificate_type,
+      (currentPage - 1) * pageSize,
+      pageSize
+    );
+    setDataCount(responseData.responseBody.count);
+    if (responseData) {
+      const parsedData = await parseData(
+        responseData.responseBody.results,
+        locale
+      );
       setParsedData(parsedData);
+      setPageSize(responseData.responseBody.results.length);
+      setLoading(false);
+    } else {
+      setLoading(false);
     }
+  };
+
+  const createBlob = async blob => {
+    return await new Promise(resolve => {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'objected students.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      resolve();
+    });
   };
 
   const handleExportExcel = async () => {
@@ -80,22 +107,18 @@ const ObjectedTransfers = ({ certificate_type }) => {
       signOut();
       return;
     } else if (response.status === 200) {
-      const url = window.URL.createObjectURL(response.blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'objected students.xlsx';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      await createBlob(response.blob);
+      setLoading(false);
     } else {
+      setLoading(false);
       toast.error(t('contactAdmin'));
     }
   };
 
   useEffect(() => {
+    setLoading(true);
     getObjectedStudents(certificate_type);
-  }, [certificate_type]);
+  }, [certificate_type, currentPage]);
 
   if (!parsedData) {
     return <LoadingOverlay />;
@@ -103,10 +126,18 @@ const ObjectedTransfers = ({ certificate_type }) => {
 
   return (
     <>
+      {loading && <LoadingOverlay width={50} height={25} />}
       {parsedData ? (
         <>
           <Button>{t('startTransfers')}</Button>
-          <Button onClick={handleExportExcel}>{t('exportToExcel')}</Button>
+          <Button
+            onClick={() => {
+              setLoading(true);
+              handleExportExcel();
+            }}
+          >
+            {t('exportToExcel')}
+          </Button>
           <Button>{t('exportToPDF')}</Button>
           <div className="text-sm">
             <Table
@@ -130,7 +161,7 @@ const ObjectedTransfers = ({ certificate_type }) => {
               ]}
             />
             <Pagination
-              totalCount={data.responseBody.count}
+              totalCount={dataCount}
               pageSize={parsedData.length}
               currentPage={currentPage}
               onPageChange={setCurrentPage}

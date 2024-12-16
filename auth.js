@@ -26,8 +26,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       const isLoggedIn = !!auth?.user;
       if (
         !isLoggedIn &&
-          (request.nextUrl.pathname.includes('/login') ||
-            request.nextUrl.pathname.includes('/forget-password') ||
+        (request.nextUrl.pathname.includes('/login') ||
+          request.nextUrl.pathname.includes('/forget-password') ||
           request.nextUrl.pathname.includes('/forget-password-otp'))
       ) {
         return true;

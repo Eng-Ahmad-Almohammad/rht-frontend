@@ -31,7 +31,7 @@ const ListTable = ({ columns, rows }) => {
           return (
             <ul
               key={`row-${rowIndex}`}
-              className={`flex border-b border-gray-300 hover:bg-secondary-hoverGray ${rowClass}`}
+              className={`flex border-b border-gray-300 hover:bg-secondary-hoverGray h-[42px] ${rowClass}`}
             >
               {Object.keys(row).map((key, cellIndex) => {
                 const cell = row[key];
@@ -46,7 +46,7 @@ const ListTable = ({ columns, rows }) => {
                       isActionColumn ? 'flex-1' : 'flex-1'
                     } text-center  border-r border-gray-300  table-cells break-words `}
                   >
-                    <ul className="h-full">
+                    <ul className="h-full px-[5px]">
                       {typeof cell === 'object' && cell !== null ? (
                         Object.keys(cell).map((key, cellIndex) => {
                           return (
