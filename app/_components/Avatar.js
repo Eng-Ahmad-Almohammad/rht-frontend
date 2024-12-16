@@ -40,7 +40,7 @@ const Avatar = ({ t }) => {
       as="div"
       className={`relative inline-block text-left ${locale === 'en' ? 'ml-auto' : 'mr-auto'}`}
     >
-      <MenuButton className="inline-flex  justify-center w-11 rounded-full bg-secondary-gray p-3 text-sm font-semibold text-primary-darkGreen ">
+      <MenuButton className="inline-flex  justify-center w-11 rounded-full bg-secondary-gray p-3 text-sm font-semibold text-white ">
         {locale === 'ar'
           ? response?.responseBody?.full_name_ar?.charAt(0)
           : response?.responseBody?.full_name_en?.charAt(0)}
