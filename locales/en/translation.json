@@ -14,7 +14,7 @@
   "acceptedStudents": "Accepted Students",
   "processingTransfers": "Processing Transfers",
   "addObjectors": "Add Objected Student",
-  "humanitarianCases": "Humanitarian Cases",
+  "handleBadChoice": "Humanitarian Cases",
   "theRecord": "The Record",
   "reports": "Reports",
   "inquiryReport": "Inquiry Report",
@@ -52,7 +52,7 @@
   "prioritize": "Prioritize",
   "chooseUniversity": "Choose University",
   "selectGovernorate": "Select Governorate",
-  "somethingWentWring": "Something went wrong !!",
+  "somethingWentWring": "Something went wrong !",
   "otpIsSent": "OTP is sent",
   "profile": "User Profile",
   "userNameAr": "Full Name (Arabic)",
@@ -171,5 +171,9 @@
   "delete": "Delete",
   "deleteObjectedStudent": "Delete Objected Student",
   "deleteObjectedStudentMessage": "Are you sure you want to delete the objected student",
-  "studentIsDeleted": "Student is deleted successfully"
+  "studentIsDeleted": "Student is deleted successfully",
+  "badChoiceList": "Bad Choice List",
+  "acceptableOption": "Acceptable Option",
+  "process": "process",
+  "handlingBadChoice": "Handling Bad Choice"
 }

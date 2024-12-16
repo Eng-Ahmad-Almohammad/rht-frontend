@@ -16,8 +16,7 @@ import { signOut } from 'next-auth/react';
 /* eslint-disable camelcase */
 
 const CreateNewUser = () => {
-  const { t } = useTranslation(['translation']);
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation(['translation']);
   const locale = i18n.language;
   const tranValidation = createUserSchema(t);
   const [ranks, setRanks] = useState([]);
@@ -132,7 +131,7 @@ const CreateNewUser = () => {
         permissions_ids: permissions,
         email: email
       };
-      const response = await addNewUser(user);
+      const response = await addNewUser(user, i18n.language);
       if (response === null) {
         toast.error(t(`${validations}failedToFetchUser!`));
       } else {
@@ -294,7 +293,7 @@ const CreateNewUser = () => {
                     className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="email"
                   >
-                    {t('email')}
+                    {t('email')} <span className="text-red-500">*</span>
                   </label>
                   <input
                     className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
