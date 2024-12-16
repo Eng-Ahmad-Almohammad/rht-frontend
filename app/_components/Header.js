@@ -72,8 +72,11 @@ const Header = ({ locale }) => {
           >
             {t('addObjectors')}
           </Link>
-          <Link href="#" className="text-base hover:text-secondary-darkGold">
-            {t('humanitarianCases')}
+          <Link
+            href="/bad-choices"
+            className="text-base hover:text-secondary-darkGold"
+          >
+            {t('handleBadChoice')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
             {t('theRecord')}
@@ -101,7 +104,7 @@ const Header = ({ locale }) => {
             {t('addObjectors')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
-            {t('humanitarianCases')}
+            {t('handleBadChoice')}
           </Link>
           <Link href="#" className="text-base hover:text-secondary-darkGold">
             {t('theRecord')}

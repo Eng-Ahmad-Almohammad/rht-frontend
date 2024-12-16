@@ -7,10 +7,10 @@ import { useTranslation } from 'react-i18next';
 import { GetPriorities } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
-import Loading from '@/app/_components/Loading';
 import EditPrioritiesModal from '@/app/_components/priorities/EditPrioritiesModal';
 import ConfirmDeleteModal from '@/app/_components/priorities/ConfirmationDeleteModal';
 import Pagination from '@/app/_components/Pagination';
+import LoadingOverlay from '@/app/_components/loading-overlay';
 
 const Page = () => {
   const { t } = useTranslation(['settings']);
@@ -163,7 +163,7 @@ const Page = () => {
     <>
       {loading ? (
         <div className="h-[92vh] flex justify-center items-center">
-          <Loading w={'160px'} h={'160px'} />
+          <LoadingOverlay w={'160px'} h={'160px'} />
         </div>
       ) : (
         <div className="grid grid-cols-12 p-5 gap-4">

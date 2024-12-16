@@ -15,10 +15,10 @@ import {
   getUniversities
 } from '@/lib/actions';
 import { toast } from 'react-toastify';
-import Loading from '@/app/_components/Loading';
 import { createPrioritiesSchema } from '@/lib/zod';
 import FormErrorField from '@/app/_components/FormErrorField';
 import { signOut } from 'next-auth/react';
+import LoadingOverlay from '@/app/_components/loading-overlay';
 
 const AddPrioritiesModal = ({
   setUpdate,
@@ -36,6 +36,7 @@ const AddPrioritiesModal = ({
   const [loadingBTN, setLoadingBTN] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
   const tranValidation = createPrioritiesSchema(t);
+  const [priorityNumberValidation, setPriorityNumberValidation] = useState([]);
 
   const locale = i18n.language;
 
@@ -115,9 +116,18 @@ const AddPrioritiesModal = ({
     setSelectedUniversities(selected);
   };
 
+  useEffect(() => {
+    if (formErrors?.priorityNumber) {
+      // A Set ensures that all elements are unique
+      const uniqueValues = [...new Set(formErrors.priorityNumber)];
+      setPriorityNumberValidation(uniqueValues);
+    }
+  }, [formErrors]);
+
   async function CreatePriorities(e) {
     e.preventDefault();
     setFormErrors([]);
+    setPriorityNumberValidation([]);
     setLoadingBTN(true);
     setBlockSubmit(true);
 
@@ -198,7 +208,7 @@ const AddPrioritiesModal = ({
 
               {loading ? (
                 <div className="h-36 w-36">
-                  <Loading />
+                  <LoadingOverlay />
                 </div>
               ) : (
                 <form
@@ -321,7 +331,8 @@ const AddPrioritiesModal = ({
 
             <div className="bg-gray-50 px-4 py-3 sm:flex sm:flex-col sm:px-6 justify-between">
               <div className="text-xl mb-3">
-                <FormErrorField error={formErrors?.priorityNumber} />
+                {/* <FormErrorField error={formErrors?.governorate_id} /> */}
+                <FormErrorField error={priorityNumberValidation} />
               </div>
               <div className="flex flex-row justify-between w-full">
                 <button
@@ -337,7 +348,7 @@ const AddPrioritiesModal = ({
                   disabled={loadingBTN || blockSubmit}
                   className="min-w-[100px] flex justify-center items-center text-center bg-primary-darkGreen w-full sm:w-auto text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
                 >
-                  {t('save')}
+                  {loadingBTN ? <LoadingOverlay /> : t('save')}
                 </button>
               </div>
             </div>

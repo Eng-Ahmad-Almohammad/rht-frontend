@@ -31,7 +31,7 @@ const Page = async ({ params }) => {
             objectFit="cover"
             priority
           />
-          <h1 className="absolute text-center top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white text-4xl min-w-[520px]">
+          <h1 className="absolute text-center top-[13%] left-[54%] transform -translate-x-1/2 -translate-y-1/2 text-white text-4xl min-w-[520px]">
             {t('mainTitle')}
           </h1>
         </div>
