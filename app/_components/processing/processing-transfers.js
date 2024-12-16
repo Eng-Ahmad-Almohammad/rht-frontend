@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '@/app/_components/button';
-import { syncProcessTransfers } from '@/lib/actions';
+import { exportExecl, syncProcessTransfers } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import { signOut } from 'next-auth/react';
@@ -42,6 +42,34 @@ const ProcessingTransfers = () => {
     ]);
   }, [syncData]);
 
+  const createBlob = async blob => {
+    return await new Promise(resolve => {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'objected students.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      resolve();
+    });
+  };
+
+  const handleExportExcel = async () => {
+    const response = await exportExecl();
+    if (response.status === 401) {
+      signOut();
+      return;
+    } else if (response.status === 200) {
+      await createBlob(response.blob);
+      setLoading(false);
+    } else {
+      setLoading(false);
+      toast.error(t('contactAdmin'));
+    }
+  };
+
   const handleSyncProcessTransfer = async () => {
     setLoading(true);
     const status = await syncProcessTransfers();
@@ -72,6 +100,14 @@ const ProcessingTransfers = () => {
       <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
         <Button onClick={handleSyncProcessTransfer}>
           {t('retrieveTheListOfObjectors')}
+        </Button>
+        <Button
+          onClick={() => {
+            setLoading(true);
+            handleExportExcel();
+          }}
+        >
+          {t('exportToExcel')}
         </Button>
 
         <Tab tabs={data} />
