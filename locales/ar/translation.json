@@ -177,5 +177,9 @@
   "process": "معالجة",
   "handlingBadChoice": "معالجة سوء إختيار",
   "newMajor": "الخيار الجديد",
-  "settingsHaveBeenSavedSuccessfully": "تم حفظ التغييرات بنجاح"
+  "settingsHaveBeenSavedSuccessfully": "تم حفظ التغييرات بنجاح",
+  "templateCode": "رمز النموذج",
+  "templateTopic": "موضوع النموذج",
+  "templateText": "نص النموذج",
+  "templateStatus": "حاله النموذج"
 }

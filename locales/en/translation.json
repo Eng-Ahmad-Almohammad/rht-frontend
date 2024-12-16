@@ -177,5 +177,9 @@
   "process": "process",
   "handlingBadChoice": "Handling Bad Choice",
   "newMajor": "New Major",
-  "settingsHaveBeenSavedSuccessfully": "Settings Have Been Saved Successfully"
+  "settingsHaveBeenSavedSuccessfully": "Settings Have Been Saved Successfully",
+  "templateCode": "Template Code",
+  "templateTopic": "Template Topic",
+  "templateText": "Template Text",
+  "templateStatus": "Template Status"
 }
