@@ -18,7 +18,7 @@ const DropDownSettings = () => {
     },
     {
       name: t('similarMajors'),
-      href: '#'
+      href: '/settings/similar-majors'
     },
     {
       name: t('priorities'),

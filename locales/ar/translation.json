@@ -167,7 +167,6 @@
   "failedToFetchMajorsData": "فشل في جلب بيانات التخصصات الرئيسية",
   "studentNotFound": "لم يتم إيجاد الطالب",
   "objectedHasBeenAddedSuccessfully": "تم إضافة المعترض بنجاح.",
-  "delete": "حذف",
   "deleteObjectedStudent": "حذف طالب معترض",
   "deleteObjectedStudentMessage": "هل أنت متأكن من عملية حذف الطالب المعترض",
   "objectedHasBeenUpdatedSuccessfully": "تم تعديل المعترض بنجاح.",
@@ -203,5 +202,6 @@
   "notValidTotalSeats": "يجب ان يكون مجموع المقاعد المدخلة يعادل مجموع المقاعد الناتجة",
   "searchByNationalNumber": "البحث بالرقم الوطني",
   "searchByUserName": "البحث باسم المستخدم",
-  "searchByStudentName": "البحث باسم الطالب"
+  "searchByStudentName": "البحث باسم الطالب",
+  "similarMajorsPageTitle": "التخصصات المتشابهة"
 }
