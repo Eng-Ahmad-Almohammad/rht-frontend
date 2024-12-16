@@ -1,12 +1,11 @@
-import { exportExecl, getObjectedStudentsType } from '@/lib/actions';
+import { getObjectedStudentsType } from '@/lib/actions';
 import { useEffect, useState } from 'react';
 import Table from '@/app/_components/tables/Table';
 import Pagination from '@/app/_components/Pagination';
 import Button from '@/app/_components/button';
 import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
-import { toast, ToastContainer } from 'react-toastify';
-import { signOut } from 'next-auth/react';
+import { ToastContainer } from 'react-toastify';
 
 const ObjectedTransfers = ({ certificate_type }) => {
   const { t, i18n } = useTranslation(['translation']);
@@ -87,34 +86,6 @@ const ObjectedTransfers = ({ certificate_type }) => {
     }
   };
 
-  const createBlob = async blob => {
-    return await new Promise(resolve => {
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'objected students.xlsx';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      resolve();
-    });
-  };
-
-  const handleExportExcel = async () => {
-    const response = await exportExecl();
-    if (response.status === 401) {
-      signOut();
-      return;
-    } else if (response.status === 200) {
-      await createBlob(response.blob);
-      setLoading(false);
-    } else {
-      setLoading(false);
-      toast.error(t('contactAdmin'));
-    }
-  };
-
   useEffect(() => {
     setLoading(true);
     getObjectedStudents(certificate_type);
@@ -130,14 +101,6 @@ const ObjectedTransfers = ({ certificate_type }) => {
       {parsedData ? (
         <>
           <Button>{t('startTransfers')}</Button>
-          <Button
-            onClick={() => {
-              setLoading(true);
-              handleExportExcel();
-            }}
-          >
-            {t('exportToExcel')}
-          </Button>
           <Button>{t('exportToPDF')}</Button>
           <div className="text-sm">
             <Table
@@ -171,7 +134,6 @@ const ObjectedTransfers = ({ certificate_type }) => {
       ) : (
         <>
           <Button disabled>{t('startTransfers')}</Button>
-          <Button disabled>{t('exportToExcel')}</Button>
           <Button disabled>{t('exportToPDF')}</Button>
           <div className="text-sm">
             <Table
