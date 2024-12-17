@@ -27,7 +27,7 @@ const Page = () => {
       action: [
         <Link
           className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
-          href="/bad-choice/123456789/"
+          href="/bad-choice/2001206098/"
           key={'edit'}
         >
           {t('edit')}
@@ -204,7 +204,6 @@ const Page = () => {
           theme="light"
         />
       </>
-      {/* )} */}
     </>
   );
 };

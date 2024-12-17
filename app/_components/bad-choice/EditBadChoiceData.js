@@ -501,6 +501,7 @@ const EditBadChoiceData = ({ id }) => {
                       <span className="text-transparent">*</span>
                     </label>
                     <select
+                      disabled={true}
                       id="firstMajor"
                       name="firstMajor"
                       className={disabledFieldsClasses}
@@ -528,6 +529,7 @@ const EditBadChoiceData = ({ id }) => {
                       <span className="text-red-500">*</span>
                     </label>
                     <select
+                      disabled={true}
                       id="secondUniversity"
                       name="secondUniversity"
                       className={disabledFieldsClasses}
@@ -551,6 +553,7 @@ const EditBadChoiceData = ({ id }) => {
                       <span className="text-transparent">*</span>
                     </label>
                     <select
+                      disabled={true}
                       id="secondMajor"
                       name="secondMajor"
                       className={disabledFieldsClasses}
@@ -576,6 +579,7 @@ const EditBadChoiceData = ({ id }) => {
                       {t('thirdOption')} <span className="text-red-500">*</span>
                     </label>
                     <select
+                      disabled={true}
                       id="thirdUniversity"
                       name="thirdUniversity"
                       className={disabledFieldsClasses}
@@ -599,6 +603,7 @@ const EditBadChoiceData = ({ id }) => {
                       <span className="text-transparent">*</span>
                     </label>
                     <select
+                      disabled={true}
                       id="thirdMajor"
                       name="thirdMajor"
                       className={disabledFieldsClasses}
@@ -625,6 +630,7 @@ const EditBadChoiceData = ({ id }) => {
                       <span className="text-red-500">*</span>
                     </label>
                     <select
+                      disabled={true}
                       id="fourthUniversity"
                       name="fourthUniversity"
                       className={disabledFieldsClasses}
@@ -648,6 +654,7 @@ const EditBadChoiceData = ({ id }) => {
                       <span className="text-transparent">*</span>
                     </label>
                     <select
+                      disabled={true}
                       id="fourthMajor"
                       name="fourthMajor"
                       className={disabledFieldsClasses}
@@ -675,6 +682,7 @@ const EditBadChoiceData = ({ id }) => {
                       <span className="text-red-500">*</span>
                     </label>
                     <select
+                      disabled={true}
                       id="acceptedUniversity"
                       name="acceptedUniversity"
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
@@ -703,6 +711,7 @@ const EditBadChoiceData = ({ id }) => {
                       <span className="text-transparent">*</span>
                     </label>
                     <select
+                      disabled={true}
                       id="acceptedSpecialization"
                       name="acceptedSpecialization"
                       className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
