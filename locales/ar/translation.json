@@ -181,5 +181,6 @@
   "templateCode": "رمز النموذج",
   "templateSubject": "موضوع النموذج",
   "templateText": "نص النموذج",
-  "templateStatus": "حاله النموذج"
+  "templateStatus": "حاله النموذج",
+  "addNotification": "إضافة رسائل وإشعارات"
 }

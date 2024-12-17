@@ -181,5 +181,6 @@
   "templateCode": "Template Code",
   "templateSubject": "Template Subject",
   "templateText": "Template Text",
-  "templateStatus": "Template Status"
+  "templateStatus": "Template Status",
+  "addNotification": "Add Notification"
 }

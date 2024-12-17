@@ -1,14 +1,8 @@
-/* eslint-disable no-unused-vars */
-'use client';
-import { useTranslation } from 'react-i18next';
+'use server';
+import Notification from '@/app/_components/notification/Notification';
 
 const Page = () => {
-  const { t } = useTranslation(['translation']);
-  const validations = 'translation';
-  const { i18n } = useTranslation();
-  const locale = i18n.language;
-
-  return <dev>sss</dev>;
+  return <Notification />;
 };
 
 export default Page;
