@@ -73,7 +73,7 @@ const Header = ({ locale }) => {
             {t('addObjectors')}
           </Link>
           <Link
-            href="/bad-choices"
+            href="/wrong-choices"
             className="text-base hover:text-secondary-darkGold"
           >
             {t('handleBadChoice')}

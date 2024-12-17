@@ -27,7 +27,7 @@ const Page = () => {
       action: [
         <Link
           className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
-          href="/bad-choice/2001206098/"
+          href="/wrong-choice/2001206098/"
           key={'edit'}
         >
           {t('edit')}
@@ -61,7 +61,7 @@ const Page = () => {
   //         <div className="flex flex-col justify-end items-center gap-3">
   //           <Link
   //             className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
-  //             href={`/bad-choice/${v.id}/`}
+  //             href={`/wrong-choice/${v.id}/`}
   //             key={'edit'}
   //           >
   //             {t('edit')}
@@ -180,7 +180,7 @@ const Page = () => {
                 t('secondOption'),
                 t('thirdOption'),
                 t('fourthOption'),
-                t('acceptableOption')
+                t('newMajor')
               ]}
             />
             <Pagination
