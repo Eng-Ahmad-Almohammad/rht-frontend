@@ -32,7 +32,7 @@ const Page = () => {
   const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
   const [usedGovernorates, setUsedGovernorates] = useState([]);
-  const [rows, setRows] = useState(1);
+  // const [rows, setRows] = useState(1);
 
   // const refineData = data => {
   //   const groupedData = data.reduce((acc, item) => {
@@ -160,7 +160,15 @@ const Page = () => {
   // useEffect(() => {
   //   fetchPrioritiesData();
   // }, [update, currentPage, refreshDelete]);
-
+  const rows = [
+    {
+      action: '',
+      code: 1,
+      notification: 'notification',
+      text: 'notification',
+      status: 'on'
+    }
+  ];
   return (
     <>
       {/* {loading ? (
@@ -187,11 +195,11 @@ const Page = () => {
           <Table
             rows={rows}
             columns={[
+              '',
               t('templateCode'),
-              t('templateTopic'),
+              t('templateSubject'),
               t('templateText'),
-              t('templateStatus'),
-              ''
+              t('templateStatus')
             ]}
           />
           <Pagination
