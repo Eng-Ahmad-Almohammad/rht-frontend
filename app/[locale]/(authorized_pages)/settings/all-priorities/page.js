@@ -116,7 +116,7 @@ const Page = () => {
           <button
             key={i}
             onClick={() => handleDeletePriorities(group.governorate.id)}
-            className="bg-primary-red  min-w-20 text-white text-center px-4 py-2 rounded hover:bg-red-500  "
+            className="bg-primary-red  min-w-20 text-white text-center px-4 py-2 rounded hover:bg-red-400"
           >
             {t('delete')}
           </button>

@@ -49,18 +49,26 @@ const ObjectedTransfers = ({ certificate_type }) => {
         locale === 'ar'
           ? v?.accepted_student?.major?.name_ar || ''
           : v?.accepted_student?.major?.name_en || '',
-        locale === 'ar'
-          ? v?.choice_one?.name_ar || ''
-          : v?.choice_one?.name_en || '',
-        locale === 'ar'
-          ? v?.choice_two?.name_ar || ''
-          : v?.choice_two?.name_en || '',
-        locale === 'ar'
-          ? v?.choice_three?.name_ar || ''
-          : v?.choice_three?.name_en || '',
-        locale === 'ar'
-          ? v?.choice_four?.name_ar || ''
-          : v?.choice_four?.name_en || ''
+        v.choice_one
+          ? locale === 'ar'
+            ? `${v?.choice_one?.university?.name_ar} / ${v?.choice_one?.name_ar}`
+            : `${v?.choice_one?.university?.name_en} / ${v?.choice_one?.name_en}`
+          : '',
+        v.choice_two
+          ? locale === 'ar'
+            ? `${v?.choice_two?.university?.name_ar} / ${v?.choice_two?.name_ar}`
+            : `${v?.choice_two?.university?.name_en} / ${v?.choice_two?.name_en}`
+          : '',
+        v.choice_three
+          ? locale === 'ar'
+            ? `${v?.choice_three?.university?.name_ar} / ${v?.choice_three?.name_ar}`
+            : `${v?.choice_three?.university?.name_en} / ${v?.choice_three?.name_en}`
+          : '',
+        v.choice_four
+          ? locale === 'ar'
+            ? `${v?.choice_four?.university?.name_ar} / ${v?.choice_four?.name_ar}`
+            : `${v?.choice_four?.university?.name_en} / ${v?.choice_four?.name_en}`
+          : ''
       ]);
     });
     return parsedData;
@@ -101,7 +109,6 @@ const ObjectedTransfers = ({ certificate_type }) => {
       {parsedData ? (
         <>
           <Button>{t('startTransfers')}</Button>
-          <Button>{t('exportToPDF')}</Button>
           <div className="text-sm">
             <Table
               rows={parsedData}
@@ -134,7 +141,6 @@ const ObjectedTransfers = ({ certificate_type }) => {
       ) : (
         <>
           <Button disabled>{t('startTransfers')}</Button>
-          <Button disabled>{t('exportToPDF')}</Button>
           <div className="text-sm">
             <Table
               rows={{}}

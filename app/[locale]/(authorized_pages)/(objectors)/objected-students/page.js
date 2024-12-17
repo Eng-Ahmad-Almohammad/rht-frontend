@@ -34,14 +34,14 @@ const Page = () => {
           // eslint-disable-next-line react/jsx-key
           <div className="flex flex-col justify-end items-center gap-3">
             <Link
-              className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
+              className="bg-primary-darkGreen text-white px-3 py-2 min-w-20 rounded hover:bg-primary-hoverDarkGreen"
               href={`/objected-student/${v.id}/`}
               key={'edit'}
             >
               {t('edit')}
             </Link>
             <button
-              className="bg-primary-red text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
+              className="bg-primary-red text-white px-3 py-2 min-w-20 rounded hover:bg-red-400"
               onClick={() => {
                 setSelectedStudentToDelete(v.id);
                 setShow(!show);
@@ -75,16 +75,16 @@ const Page = () => {
           : v?.accepted_student?.major?.name_en,
         locale === 'ar'
           ? `${v?.choice_one?.university?.name_ar} / ${v?.choice_one?.name_ar}`
-          : `${v?.choice_one?.university?.name_er} / ${v?.choice_one?.name_en}`,
+          : `${v?.choice_one?.university?.name_en} / ${v?.choice_one?.name_en}`,
         locale === 'ar'
           ? `${v?.choice_two?.university?.name_ar} / ${v?.choice_two?.name_ar}`
-          : `${v?.choice_two?.university?.name_er} / ${v?.choice_two?.name_en}`,
+          : `${v?.choice_two?.university?.name_en} / ${v?.choice_two?.name_en}`,
         locale === 'ar'
           ? `${v?.choice_three?.university?.name_ar} / ${v?.choice_three?.name_ar}`
-          : `${v?.choice_three?.university?.name_er} / ${v?.choice_three?.name_en}`,
+          : `${v?.choice_three?.university?.name_en} / ${v?.choice_three?.name_en}`,
         locale === 'ar'
           ? `${v?.choice_four?.university?.name_ar} / ${v?.choice_four?.name_ar}`
-          : `${v?.choice_four?.university?.name_er} / ${v?.choice_four?.name_en}`
+          : `${v?.choice_four?.university?.name_en} / ${v?.choice_four?.name_en}`
       ]);
     });
     return parsedData;

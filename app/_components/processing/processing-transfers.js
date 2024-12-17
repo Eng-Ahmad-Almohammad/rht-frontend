@@ -30,12 +30,12 @@ const ProcessingTransfers = () => {
         componant: <ObjectedTransfers key={3} certificate_type={3} />
       },
       {
-        name: t('teachingAssistants'),
+        name: t('repeated'),
         certificate_type: 2,
         componant: <ObjectedTransfers key={2} certificate_type={2} />
       },
       {
-        name: t('external'),
+        name: t('internal'),
         certificate_type: 4,
         componant: <ObjectedTransfers key={4} certificate_type={4} />
       }
