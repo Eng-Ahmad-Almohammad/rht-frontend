@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 'use client';
 import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
@@ -6,7 +5,12 @@ import Link from 'next/link';
 import FormErrorField from '@/app/_components/FormErrorField';
 import { editWrongChoice } from '@/lib/zod';
 import { useTranslation } from 'react-i18next';
-import { updateObjectedStudent, getUniversities } from '@/lib/actions';
+import {
+  getUniversities,
+  getWrongChoiceStudentById,
+  getUniversityByFilteredMajor,
+  updateStudentChoice
+} from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
@@ -23,12 +27,16 @@ const HandleWrongChoice = ({ id }) => {
   const [loading, setLoading] = useState(true);
   const [loadingBTN, setLoadingBTN] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
+  const [data, setData] = useState({});
+  const [filteredData, setFilteredData] = useState({});
+
   const router = useRouter();
   const disabledFieldsClasses =
     'cursor-not-allowed mb-3 block w-full bg-gray-100 text-gray-500 border border-gray-300 rounded-md py-2 px-3 shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400';
 
   // eslint-disable-next-line consistent-return
   const FetchDataUniversities = async () => {
+    setLoading(true);
     const response = await getUniversities();
     if (response === null) {
       toast.error(t('somethingWentWring'));
@@ -38,6 +46,7 @@ const HandleWrongChoice = ({ id }) => {
         return signOut({ callbackUrl: '/login' });
       }
       if (status === 200) {
+        setLoading(false);
         setUniversities(responseBody);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
@@ -49,98 +58,89 @@ const HandleWrongChoice = ({ id }) => {
   };
 
   // eslint-disable-next-line consistent-return
-  // const handleGetStudentInfo = async () => {
-  //   const response = await getObjectedStudentById(id);
-  //   if (response === null) {
-  //     toast.error(t('somethingWentWring'));
-  //   } else {
-  //     const { status, responseBody } = response;
-  //     if (status === 401) {
-  //       return signOut({ callbackUrl: '/login' });
-  //     }
-  //     if (status === 200) {
-  //       parsData(responseBody);
-  //     } else if (status === 403) {
-  //       toast.error(t('youDoNotHavePermission'));
-  //     } else if (status === 404) {
-  //       toast.warn(t('studentNotFound'));
-  //     } else {
-  //       toast.error(t('contactAdmin'));
-  //     }
-  //   }
-  // };
+  const FetchFilteredMajorData = async university_id => {
+    const response = await getUniversityByFilteredMajor(
+      university_id,
+      data?.accepted_student?.score,
+      data?.accepted_student?.high_school_certificate?.id,
+      data?.accepted_student?.gender?.id,
+      data?.accepted_student?.religion?.id
+    );
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+    } else {
+      const { status, responseBody } = response;
+      if (status === 401) {
+        return signOut({ callbackUrl: '/login' });
+      }
+      if (status === 200) {
+        setFilteredData(responseBody);
+      } else if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+      } else {
+        toast.error(t('contactAdmin'));
+      }
+    }
+    setLoading(false);
+  };
+
+  // eslint-disable-next-line consistent-return
+  const handleGetStudentInfo = async () => {
+    setLoading(true);
+
+    const response = await getWrongChoiceStudentById(id);
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+    } else {
+      const { status, responseBody } = response;
+      if (status === 401) {
+        return signOut({ callbackUrl: '/login' });
+      }
+      if (status === 200) {
+        setLoading(false);
+
+        setData(responseBody);
+      } else if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+      } else if (status === 404) {
+        toast.warn(t('studentNotFound'));
+      } else {
+        toast.error(t('contactAdmin'));
+      }
+    }
+    setLoading(false);
+  };
 
   useEffect(() => {
     FetchDataUniversities();
-    // handleGetStudentInfo();
+    handleGetStudentInfo();
   }, []);
 
-  // eslint-disable-next-line space-before-function-paren, consistent-return
   async function handleWrongChoiceData(e) {
-    setFormErrors([]);
     e.preventDefault();
+    setFormErrors([]);
     setLoadingBTN(true);
     setBlockSubmit(true);
-    const national_number = e.target.national_number.value;
-    const studentName = e.target.studentName.value;
-    const certificateType = e.target.certificateType.value;
-    const originGovernorate = e.target.originGovernorate.value;
-    const residenceGovernorate = e.target.residenceGovernorate.value;
-    const studentGPA = e.target.studentGPA.value;
-    const acceptedUniversity = e.target.acceptedUniversity.value;
-    const acceptedSpecialization = e.target.acceptedSpecialization.value;
-    const gender = e.target.gender.value;
-    const religion = e.target.religion.value;
-    const secondaryBranch = e.target.secondaryBranch.value;
-    const firstUniversity = e.target.firstUniversity.value;
-    const firstMajor = e.target.firstMajor.value;
-    const secondUniversity = e.target.secondUniversity.value;
-    const secondMajor = e.target.secondMajor.value;
-    const thirdUniversity = e.target.thirdUniversity.value;
-    const thirdMajor = e.target.thirdMajor.value;
-    const fourthUniversity = e.target.fourthUniversity.value;
-    const fourthMajor = e.target.fourthMajor.value;
-    const newMajor = e.target.newMajor.value;
+    setLoading(true);
     const newAcceptedMajor = e.target.newAcceptedMajor.value;
+    const newUniversity = e.target.newUniversity.value;
 
     const validatedFields = tranValidation.safeParse({
-      newMajor: newMajor,
+      newUniversity: newUniversity,
       newAcceptedMajor: newAcceptedMajor
     });
+
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
       setLoadingBTN(false);
       setBlockSubmit(false);
+      setLoading(false);
     } else {
       setFormErrors([]);
 
-      const response = await updateObjectedStudent(
-        id,
-        {
-          national_number,
-          studentName,
-          certificateType,
-          originGovernorate,
-          residenceGovernorate,
-          studentGPA,
-          acceptedUniversity,
-          acceptedSpecialization,
-          gender,
-          religion,
-          secondaryBranch,
-          firstUniversity,
-          firstMajor,
-          secondUniversity,
-          secondMajor,
-          thirdUniversity,
-          thirdMajor,
-          fourthUniversity,
-          fourthMajor,
-          newMajor,
-          newAcceptedMajor
-        },
-        locale
-      );
+      const wrongChoice = { new_major_id: newAcceptedMajor };
+
+      const response = await updateStudentChoice(id, wrongChoice);
 
       if (response === null) {
         toast.error(t('somethingWentWring'));
@@ -153,8 +153,8 @@ const HandleWrongChoice = ({ id }) => {
         if (status === 200) {
           toast.success(t('objectedHasBeenAddedSuccessfully'));
           setTimeout(() => {
-            router.push('/objected-students');
-          }, 3000);
+            router.push('/wrong-choices');
+          }, 2000);
         } else if (status === 400) {
           setFormErrors(responseBody);
           setBlockSubmit(false);
@@ -166,13 +166,13 @@ const HandleWrongChoice = ({ id }) => {
       }
       setLoadingBTN(false);
     }
+    return null;
   }
-
   return (
     <>
       <ToastContainer
         position="top-center"
-        autoClose={5000}
+        autoClose={2000}
         hideProgressBar={false}
         newestOnTop={false}
         closeOnClick
@@ -210,6 +210,7 @@ const HandleWrongChoice = ({ id }) => {
                       {t('nationalNumber')}
                     </label>
                     <input
+                      defaultValue={data?.accepted_student?.national_number}
                       disabled={true}
                       className={disabledFieldsClasses}
                       id="national_number"
@@ -227,6 +228,11 @@ const HandleWrongChoice = ({ id }) => {
                     </label>
                     <input
                       disabled={true}
+                      defaultValue={
+                        locale === 'en'
+                          ? data?.accepted_student?.full_name_en
+                          : data?.accepted_student?.full_name_ar
+                      }
                       className={disabledFieldsClasses}
                       id="studentName"
                       type="text"
@@ -242,6 +248,13 @@ const HandleWrongChoice = ({ id }) => {
                       {t('certificateType')}
                     </label>
                     <input
+                      defaultValue={
+                        locale === 'en'
+                          ? data?.accepted_student?.high_school_certificate
+                              ?.name_en
+                          : data?.accepted_student?.high_school_certificate
+                              ?.name_ar
+                      }
                       disabled={true}
                       className={disabledFieldsClasses}
                       id="certificateType"
@@ -257,6 +270,11 @@ const HandleWrongChoice = ({ id }) => {
                       {t('originGovernorate')}
                     </label>
                     <input
+                      defaultValue={
+                        locale === 'en'
+                          ? data?.accepted_student?.original_gov?.name_en
+                          : data?.accepted_student?.original_gov?.name_ar
+                      }
                       disabled={true}
                       className={disabledFieldsClasses}
                       id="originGovernorate"
@@ -272,6 +290,11 @@ const HandleWrongChoice = ({ id }) => {
                       {t('residenceGovernorate')}
                     </label>
                     <input
+                      defaultValue={
+                        locale === 'en'
+                          ? data?.accepted_student?.residant_gov?.name_en
+                          : data?.accepted_student?.residant_gov?.name_ar
+                      }
                       disabled={true}
                       className={disabledFieldsClasses}
                       id="residenceGovernorate"
@@ -287,6 +310,7 @@ const HandleWrongChoice = ({ id }) => {
                       {t('studentGPA')}
                     </label>
                     <input
+                      defaultValue={data?.accepted_student?.score}
                       disabled={true}
                       className={disabledFieldsClasses}
                       id="studentGPA"
@@ -302,6 +326,11 @@ const HandleWrongChoice = ({ id }) => {
                       {t('acceptedUniversity')}
                     </label>
                     <input
+                      defaultValue={
+                        locale === 'ar'
+                          ? data?.accepted_student?.university?.name_ar
+                          : data?.accepted_student?.university?.name_en
+                      }
                       disabled={true}
                       className={disabledFieldsClasses}
                       id="acceptedUniversity"
@@ -317,6 +346,11 @@ const HandleWrongChoice = ({ id }) => {
                       {t('acceptedSpecialization')}
                     </label>
                     <input
+                      defaultValue={
+                        locale === 'ar'
+                          ? data?.accepted_student?.major?.name_ar
+                          : data?.accepted_student?.major?.name_en
+                      }
                       disabled={true}
                       className={disabledFieldsClasses}
                       id="acceptedSpecialization"
@@ -332,6 +366,11 @@ const HandleWrongChoice = ({ id }) => {
                       {t('gender')}
                     </label>
                     <input
+                      defaultValue={
+                        locale === 'ar'
+                          ? data?.accepted_student?.gender?.name_ar
+                          : data?.accepted_student?.gender?.name_en
+                      }
                       disabled={true}
                       className={disabledFieldsClasses}
                       id="gender"
@@ -347,6 +386,11 @@ const HandleWrongChoice = ({ id }) => {
                       {t('religion')}
                     </label>
                     <input
+                      defaultValue={
+                        locale === 'ar'
+                          ? data?.accepted_student?.religion?.name_ar
+                          : data?.accepted_student?.religion?.name_en
+                      }
                       disabled={true}
                       className={disabledFieldsClasses}
                       id="religion"
@@ -362,6 +406,13 @@ const HandleWrongChoice = ({ id }) => {
                       {t('secondaryBranch')}
                     </label>
                     <input
+                      defaultValue={
+                        locale === 'ar'
+                          ? data?.accepted_student?.high_school_certificate
+                              ?.name_ar
+                          : data?.accepted_student?.high_school_certificate
+                              ?.name_en
+                      }
                       disabled={true}
                       className={disabledFieldsClasses}
                       id="secondaryBranch"
@@ -381,6 +432,7 @@ const HandleWrongChoice = ({ id }) => {
                       {t('firstOption')} <span className="text-red-500">*</span>
                     </label>
                     <select
+                      value={data?.choice_one?.university?.id || ''}
                       disabled={true}
                       id="firstUniversity"
                       name="firstUniversity"
@@ -389,11 +441,11 @@ const HandleWrongChoice = ({ id }) => {
                       <option value="" disabled>
                         -- {t('selectUniversity')} --
                       </option>
-                      {universities.map((option, i) => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
+                      <option value={data?.choice_one?.university?.id}>
+                        {locale === 'en'
+                          ? data?.choice_one?.university?.name_en
+                          : data?.choice_one?.university?.name_ar}
+                      </option>
                     </select>
                   </div>
 
@@ -405,6 +457,7 @@ const HandleWrongChoice = ({ id }) => {
                       <span className="text-transparent">*</span>
                     </label>
                     <select
+                      value={data?.choice_one?.id || ''}
                       disabled={true}
                       id="firstMajor"
                       name="firstMajor"
@@ -412,6 +465,11 @@ const HandleWrongChoice = ({ id }) => {
                     >
                       <option value="" disabled>
                         -- {t('selectMajor')} --
+                      </option>
+                      <option value={data?.choice_one?.id}>
+                        {locale === 'en'
+                          ? data?.choice_one?.name_en
+                          : data?.choice_one?.name_ar}
                       </option>
                     </select>
                   </div>
@@ -425,6 +483,7 @@ const HandleWrongChoice = ({ id }) => {
                       <span className="text-red-500">*</span>
                     </label>
                     <select
+                      value={data?.choice_two?.university?.id || ''}
                       disabled={true}
                       id="secondUniversity"
                       name="secondUniversity"
@@ -433,11 +492,11 @@ const HandleWrongChoice = ({ id }) => {
                       <option value="" disabled>
                         -- {t('selectUniversity')} --
                       </option>
-                      {universities.map(option => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
+                      <option value={data?.choice_two?.university?.id}>
+                        {locale === 'en'
+                          ? data?.choice_two?.university?.name_en
+                          : data?.choice_two?.university?.name_ar}
+                      </option>
                     </select>
                   </div>
 
@@ -449,6 +508,7 @@ const HandleWrongChoice = ({ id }) => {
                       <span className="text-transparent">*</span>
                     </label>
                     <select
+                      value={data?.choice_two?.id || ''}
                       disabled={true}
                       id="secondMajor"
                       name="secondMajor"
@@ -456,6 +516,11 @@ const HandleWrongChoice = ({ id }) => {
                     >
                       <option value="" disabled>
                         -- {t('selectMajor')} --
+                      </option>
+                      <option value={data?.choice_two?.id}>
+                        {locale === 'en'
+                          ? data?.choice_two?.name_en
+                          : data?.choice_two?.name_ar}
                       </option>
                     </select>
                   </div>
@@ -468,6 +533,7 @@ const HandleWrongChoice = ({ id }) => {
                       {t('thirdOption')} <span className="text-red-500">*</span>
                     </label>
                     <select
+                      value={data?.choice_three?.university?.id || ''}
                       disabled={true}
                       id="thirdUniversity"
                       name="thirdUniversity"
@@ -476,11 +542,11 @@ const HandleWrongChoice = ({ id }) => {
                       <option value="" disabled>
                         -- {t('selectUniversity')} --
                       </option>
-                      {universities.map(option => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
+                      <option value={data?.choice_three?.university?.id}>
+                        {locale === 'en'
+                          ? data?.choice_three?.university?.name_en
+                          : data?.choice_three?.university?.name_ar}
+                      </option>
                     </select>
                   </div>
 
@@ -492,6 +558,7 @@ const HandleWrongChoice = ({ id }) => {
                       <span className="text-transparent">*</span>
                     </label>
                     <select
+                      value={data?.choice_three?.id || ''}
                       disabled={true}
                       id="thirdMajor"
                       name="thirdMajor"
@@ -499,6 +566,11 @@ const HandleWrongChoice = ({ id }) => {
                     >
                       <option value="" disabled>
                         -- {t('selectMajor')} --
+                      </option>
+                      <option value={data?.choice_three?.id}>
+                        {locale === 'en'
+                          ? data?.choice_three?.name_en
+                          : data?.choice_three?.name_ar}
                       </option>
                     </select>
                   </div>
@@ -512,6 +584,7 @@ const HandleWrongChoice = ({ id }) => {
                       <span className="text-red-500">*</span>
                     </label>
                     <select
+                      value={data?.choice_four?.university?.id || ''}
                       disabled={true}
                       id="fourthUniversity"
                       name="fourthUniversity"
@@ -520,11 +593,11 @@ const HandleWrongChoice = ({ id }) => {
                       <option value="" disabled>
                         -- {t('selectUniversity')} --
                       </option>
-                      {universities.map(option => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
+                      <option value={data?.choice_four?.university?.id}>
+                        {locale === 'en'
+                          ? data?.choice_four?.university?.name_en
+                          : data?.choice_four?.university?.name_ar}
+                      </option>
                     </select>
                   </div>
 
@@ -537,12 +610,18 @@ const HandleWrongChoice = ({ id }) => {
                     </label>
                     <select
                       disabled={true}
+                      value={data?.choice_four?.id || ''}
                       id="fourthMajor"
                       name="fourthMajor"
                       className={disabledFieldsClasses}
                     >
                       <option value="" disabled>
                         -- {t('selectMajor')} --
+                      </option>
+                      <option value={data?.choice_four?.id}>
+                        {locale === 'en'
+                          ? data?.choice_four?.name_en
+                          : data?.choice_four?.name_ar}
                       </option>
                     </select>
                   </div>
@@ -551,22 +630,30 @@ const HandleWrongChoice = ({ id }) => {
                   <div className="col-span-1 px-3 mb-4">
                     <label
                       className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="newMajor"
+                      htmlFor="newUniversity"
                     >
                       {t('newMajor')}
                       <span className="text-red-500">*</span>
                     </label>
                     <select
-                      id="newMajor"
-                      name="newMajor"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                      id="newUniversity"
+                      onChange={e => {
+                        FetchFilteredMajorData(e.target.value);
+                      }}
                       defaultValue=""
+                      name="newUniversity"
+                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
                     >
                       <option value="" disabled>
                         -- {t('selectUniversity')} --
                       </option>
+                      {universities?.map(option => (
+                        <option key={option.id} value={option.id}>
+                          {locale === 'en' ? option.name_en : option.name_ar}
+                        </option>
+                      ))}
                     </select>
-                    <FormErrorField error={formErrors?.newMajor} />
+                    <FormErrorField error={formErrors?.newUniversity} />
                   </div>
                   <div className="col-span-1 px-3 mb-4">
                     <label
@@ -584,6 +671,14 @@ const HandleWrongChoice = ({ id }) => {
                       <option value="" disabled>
                         -- {t('selectMajor')} --
                       </option>
+                      {Array.isArray(filteredData) &&
+                        filteredData?.map(option => (
+                          <option key={option?.id} value={option?.id}>
+                            {locale === 'en'
+                              ? option?.name_en
+                              : option?.name_ar}
+                          </option>
+                        ))}
                     </select>
                     <FormErrorField error={formErrors?.newAcceptedMajor} />
                   </div>
@@ -592,7 +687,7 @@ const HandleWrongChoice = ({ id }) => {
 
               <div className="w-full flex flex-row justify-between">
                 <Link
-                  href="/objected-students"
+                  href="/wrong-choices"
                   className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500 mx-5 "
                 >
                   {t('cancel')}
@@ -603,11 +698,7 @@ const HandleWrongChoice = ({ id }) => {
                   disabled={loadingBTN || blockSubmit}
                   className={`flex items-center justify-center text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen ${loadingBTN || blockSubmit ? 'cursor-not-allowed' : ''}`}
                 >
-                  {loadingBTN ? (
-                    <LoadingOverlay width={25} height={25} />
-                  ) : (
-                    t('edit')
-                  )}
+                  {t('save')}
                 </button>
               </div>
             </>
