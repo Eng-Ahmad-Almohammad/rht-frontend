@@ -176,5 +176,6 @@
   "acceptableOption": "Acceptable Option",
   "process": "process",
   "handlingBadChoice": "Handling Bad Choice",
-  "newMajor": "New Major"
+  "newMajor": "New Major",
+  "settingsHaveBeenSavedSuccessfully": "Settings Have Been Saved Successfully"
 }

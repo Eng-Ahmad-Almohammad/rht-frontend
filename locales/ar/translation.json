@@ -176,5 +176,6 @@
   "acceptableOption": "الخيار المقبول به",
   "process": "معالجة",
   "handlingBadChoice": "معالجة سوء إختيار",
-  "newMajor": "الخيار الجديد"
+  "newMajor": "الخيار الجديد",
+  "settingsHaveBeenSavedSuccessfully": "تم حفظ التغييرات بنجاح"
 }

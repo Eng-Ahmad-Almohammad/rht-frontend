@@ -151,7 +151,7 @@ const HandleWrongChoice = ({ id }) => {
           return signOut({ callbackUrl: '/login' });
         }
         if (status === 200) {
-          toast.success(t('objectedHasBeenAddedSuccessfully'));
+          toast.success(t('settingsHaveBeenSavedSuccessfully'));
           setTimeout(() => {
             router.push('/wrong-choices');
           }, 2000);
