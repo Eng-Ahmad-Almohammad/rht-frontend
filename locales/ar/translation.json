@@ -182,5 +182,7 @@
   "templateSubject": "موضوع النموذج",
   "templateText": "نص النموذج",
   "templateStatus": "حاله النموذج",
-  "addNotification": "إضافة رسائل وإشعارات"
+  "addNotification": "إضافة رسائل وإشعارات",
+  "effective": "فعال",
+  "ineffective": "غير فعال"
 }

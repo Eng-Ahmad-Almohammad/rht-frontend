@@ -3,45 +3,63 @@
 import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Select from 'react-select';
-import makeAnimated from 'react-select/animated';
 import FormErrorField from '@/app/_components/FormErrorField';
-import { createUserSchema } from '@/lib/zod';
+import { notificationSchema } from '@/lib/zod';
 import { useTranslation } from 'react-i18next';
-import { addNewUser, GetPermissions, GetRanks } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
 import Loading from '@/app/_components/Loading';
 import { signOut } from 'next-auth/react';
+import LoadingOverlay from '@/app/_components/loading-overlay';
 /* eslint-disable camelcase */
 
 const Notification = () => {
   const { t, i18n } = useTranslation(['translation']);
   const locale = i18n.language;
-  const tranValidation = createUserSchema(t);
-  const [ranks, setRanks] = useState([]);
-  const [permissions, setPermissions] = useState([]);
-  const [selectedPermissions, setSelectedPermissions] = useState([]);
+  const tranValidation = notificationSchema(t);
   const [formErrors, setFormErrors] = useState([]);
-  const [active, setActive] = useState(true);
   const [isActive, setIsActive] = useState(true);
-  const animatedComponents = makeAnimated();
-  const validations = 'translation:';
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [loadingBTN, setLoadingBTN] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
 
-  const tokens = ['{{StudentName}}', '{{Major}}', '{{University}}'];
+  const [template, setTemplate] = useState('');
   const textareaRef = useRef(null);
+
+  const tokens = ['{{StudentName}}', '{{Major}}', '{{University}}'];
+
+  // Function to insert a token at the current cursor position
+  const handleTokenClick = token => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+
+    const end = textarea.selectionEnd;
+
+    const newValue =
+      template.substring(0, start) + token + template.substring(end);
+    setTemplate(newValue);
+
+    // Move cursor to the end of the inserted token
+    setTimeout(() => {
+      textarea.selectionStart = textarea.selectionEnd = start + token.length;
+      textarea.focus();
+    }, 0);
+  };
+
+  // Function to handle text area changes
+  const handleTemplateChange = e => {
+    setTemplate(e.target.value);
+  };
+
   // eslint-disable-next-line space-before-function-paren
   function handleNotification(e) {
     setFormErrors([]);
     e.preventDefault();
-    // console.log(textareaRef);
-    setLoadingBTN(true);
-    setBlockSubmit(true);
+    // setLoadingBTN(true);
+    // setBlockSubmit(true);
     const templateCode = e.target.templateCode.value;
     const templateSubject = e.target.templateSubject.value;
     const templateText = e.target.templateText.value;
@@ -60,24 +78,24 @@ const Notification = () => {
       setBlockSubmit(false);
     } else {
       setFormErrors([]);
-      const template = {
+      const templateBody = {
         templateCode: templateCode,
         templateSubject: templateSubject,
         templateText: templateText,
         templateStatus: templateStatus
       };
 
-      // const response = await addNewtemplate(template, i18n.language);
+      // const response = await addNewtemplate(templateBody, i18n.language);
       // if (response === null) {
-      //   toast.error(t(`${validations}failedToFetchTemplate!`));
+      //   toast.error(t('failedToFetchTemplate');
       // } else {
       //   const { status, responseBody } = response;
       //   if (status === 401) {
-      //     // return signOut({ callbackUrl: '/login' });
-      //     return toast.error(`${validations}signOut!`);
+      //      return signOut({ callbackUrl: '/login' });
+      //     return toast.error('signOut');
       //   }
       //   if (status === 201) {
-      //     toast.success(t(`${validations}templateHasBeenAddedSuccessfully`));
+      //     toast.success(t('templateHasBeenAddedSuccessfully'));
       //     setTimeout(() => {
       //       router.push('/users');
       //     }, 3000);
@@ -85,9 +103,9 @@ const Notification = () => {
       //     setFormErrors(responseBody);
       //     setBlockSubmit(false);
       //   } else if (status === 403) {
-      //     toast.error(t(`${validations}youDoNotHavePermission`));
+      //     toast.error(t('youDoNotHavePermission'));
       //   } else {
-      //     toast.error(t(`${validations}contactAdmin`));
+      //     toast.error(t('contactAdmin'));
       //   }
       // }
       // setLoadingBTN(false);
@@ -118,7 +136,7 @@ const Notification = () => {
         <div className="bg-white col-start-1 col-span-12 rounded-md p-5">
           {loading === true ? (
             <div className="w-[60px] h-[60px]">
-              <Loading w={'12px'} h={'12px'} />
+              <LoadingOverlay />
             </div>
           ) : (
             <>
@@ -160,6 +178,7 @@ const Notification = () => {
                   />
                   <FormErrorField error={formErrors?.templateSubject} />
                 </div>
+
                 <div className="col-span-3 px-3 mb-4">
                   <label
                     className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
@@ -180,7 +199,7 @@ const Notification = () => {
                       />
 
                       <span className="ml-2 text-gray-700 px-2">
-                        {t('yes')}
+                        {t('effective')}
                       </span>
                     </label>
                     <label className="inline-flex items-center">
@@ -191,10 +210,12 @@ const Notification = () => {
                         onChange={() => setIsActive(!isActive)}
                         className="form-radio text-primary-darkGreen"
                       />
-                      <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
+                      <span className="ml-2 text-gray-700 px-2">
+                        {t('ineffective')}
+                      </span>
                     </label>
                   </div>
-                  <FormErrorField error={formErrors?.isActive} />
+                  <FormErrorField error={formErrors?.templateStatus} />
                 </div>
 
                 <div className="col-span-4 px-3 mb-4">
@@ -202,6 +223,7 @@ const Notification = () => {
                     {tokens.map(token => (
                       <button
                         key={token}
+                        onClick={() => handleTokenClick(token)}
                         style={{
                           margin: '5px',
                           padding: '5px 10px',
@@ -224,11 +246,19 @@ const Notification = () => {
                   </label>
                   <textarea
                     ref={textareaRef}
-                    className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="templateText"
-                    type="text"
-                    name="templateText"
+                    value={template}
+                    onChange={handleTemplateChange}
+                    rows="5"
+                    cols="50"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      borderRadius: '5px',
+                      border: '1px solid #ccc',
+                      fontSize: '16px'
+                    }}
                   />
+
                   <FormErrorField error={formErrors?.templateText} />
                 </div>
               </form>
@@ -247,7 +277,11 @@ const Notification = () => {
                   disabled={loadingBTN || blockSubmit}
                   className="text-center bg-primary-darkGreen min-w-[55px] text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
                 >
-                  {loadingBTN ? <Loading w={'12px'} h={'12px'} /> : t('create')}
+                  {loadingBTN ? (
+                    <LoadingOverlay w={'12px'} h={'12px'} />
+                  ) : (
+                    t('create')
+                  )}
                 </button>
               </div>
             </>
