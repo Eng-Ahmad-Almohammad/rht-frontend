@@ -1,7 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import Table from '@/app/_components/tables/Table';
 import { toast, ToastContainer } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +10,7 @@ import { signOut } from 'next-auth/react';
 import Pagination from '@/app/_components/Pagination';
 import ConfirmDeleteObjectedModal from '@/app/_components/objected-students/ConfirmDeleteObjected';
 import LoadingOverlay from '@/app/_components/loading-overlay';
+import Button from '@/app/_components/button';
 
 const Page = () => {
   const [users, setUsers] = useState([]);
@@ -33,23 +33,27 @@ const Page = () => {
         [
           // eslint-disable-next-line react/jsx-key
           <div className="flex flex-col justify-end items-center gap-3">
-            <Link
-              className="bg-primary-darkGreen text-white px-3 py-2 min-w-20 rounded hover:bg-primary-hoverDarkGreen"
-              href={`/objected-student/${v.id}/`}
+            <Button
+              btnType="link"
+              icon="/edit.png"
+              iconPosition="left"
+              variation="default"
+              size="icon"
+              url={`/objected-student/${v.id}/`}
               key={'edit'}
-            >
-              {t('edit')}
-            </Link>
-            <button
-              className="bg-primary-red text-white px-3 py-2 min-w-20 rounded hover:bg-red-400"
+            />
+            <Button
+              btnType="button"
               onClick={() => {
                 setSelectedStudentToDelete(v.id);
                 setShow(!show);
               }}
+              icon="/trash.png"
+              iconPosition="left"
+              variation="dangerous"
+              size="icon"
               key={'delete'}
-            >
-              {t('delete')}
-            </button>
+            />
           </div>
         ],
         v?.accepted_student?.national_number,
@@ -137,12 +141,9 @@ const Page = () => {
           </div>
           <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
             <div className="flex flex-row gap-3">
-              <Link
-                href="/new-objected-student"
-                className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
-              >
+              <Button btnType="link" url="/new-objected-student">
                 {t('create')}
-              </Link>
+              </Button>
             </div>
             <Table
               rows={users}

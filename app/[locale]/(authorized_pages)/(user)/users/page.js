@@ -1,7 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import Table from '@/app/_components/tables/Table';
 import { toast, ToastContainer } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -9,12 +8,14 @@ import { GetUsersData } from '@/lib/actions';
 import 'react-toastify/dist/ReactToastify.css';
 import Pagination from '@/app/_components/Pagination';
 import { signOut } from 'next-auth/react';
+import Button from '@/app/_components/button';
+import LoadingOverlay from '@/app/_components/loading-overlay';
 
 const Page = () => {
   const validations = 'translation';
   const { t } = useTranslation(['translation']);
   // eslint-disable-next-line no-unused-vars
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { i18n } = useTranslation();
   const locale = i18n.language;
   const [totalCount, setTotalCount] = useState(0);
@@ -48,13 +49,15 @@ const Page = () => {
             ? 'لا'
             : 'No',
         action: [
-          <Link
+          <Button
+            btnType="link"
+            icon="/edit.png"
+            size="icon"
+            iconPosition="left"
             key={i}
             className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
-            href={`/user/${v.id}/`}
-          >
-            {t('edit')}
-          </Link>
+            url={`/user/${v.id}/`}
+          />
         ]
       });
       setRows(parsedData);
@@ -63,14 +66,15 @@ const Page = () => {
   };
 
   const fetchUserData = async () => {
-    setLoading(true);
     const response = await GetUsersData((currentPage - 1) * pageSize, pageSize);
     let parsedData = [];
     if (response === null) {
       toast.error(t(`${validations}:failedToFetchUser`));
+      setLoading(false);
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
+        setLoading(false);
         return signOut({ callbackUrl: '/login' });
       }
       if (status === 200) {
@@ -78,10 +82,13 @@ const Page = () => {
         parsedData = parseUserData(results);
         setPageSize(5);
         setTotalCount(responseBody.count);
+        setLoading(false);
       } else if (status === 403) {
         toast.error(t(`${validations}:youDoNotHavePermission`));
+        setLoading(false);
       } else {
         toast.error(t(`${validations}:contactAdmin`));
+        setLoading(false);
       }
     }
     return { parsedData };
@@ -94,6 +101,7 @@ const Page = () => {
   return (
     <>
       <div className="grid grid-cols-12 p-5 gap-4">
+        {loading && <LoadingOverlay />}
         <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
           <span>
             <Image src="/home.png" width={25} height={25} alt="logo" />
@@ -102,16 +110,9 @@ const Page = () => {
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
           <div className="flex flex-row gap-3">
-            {/* <input
-              className="w-full p-2 border-collapse border border-gray-300 rounded-t-md"
-              placeholder={t('search')}
-            /> */}
-            <Link
-              href="/new-user"
-              className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
-            >
+            <Button btnType="link" url="/new-user">
               {t('create')}
-            </Link>
+            </Button>
           </div>
           <Table
             rows={rows}

@@ -11,6 +11,7 @@ import EditPrioritiesModal from '@/app/_components/priorities/EditPrioritiesModa
 import ConfirmDeleteModal from '@/app/_components/priorities/ConfirmationDeleteModal';
 import Pagination from '@/app/_components/Pagination';
 import LoadingOverlay from '@/app/_components/loading-overlay';
+import Button from '@/app/_components/button';
 
 const Page = () => {
   const { t } = useTranslation(['settings']);
@@ -99,8 +100,12 @@ const Page = () => {
       }, {}),
       action: [
         <div className="flex flex-col gap-1 items-center" key={i}>
-          <button
-            key={i}
+          <Button
+            btnType="button"
+            icon="/edit.png"
+            iconPosition="left"
+            variation="default"
+            size="icon"
             onClick={() =>
               handleEditPriorities(
                 group.governorate.id,
@@ -109,17 +114,15 @@ const Page = () => {
                 group.universities.map(order => order.order)
               )
             }
-            className="bg-primary-darkGreen  min-w-20 text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
-          >
-            {t('edit')}
-          </button>
-          <button
-            key={i}
+          />
+          <Button
+            btnType="button"
+            icon="/trash.png"
+            iconPosition="left"
+            variation="dangerous"
+            size="icon"
             onClick={() => handleDeletePriorities(group.governorate.id)}
-            className="bg-primary-red  min-w-20 text-white text-center px-4 py-2 rounded hover:bg-red-400"
-          >
-            {t('delete')}
-          </button>
+          />
         </div>
       ]
     }));
@@ -161,40 +164,38 @@ const Page = () => {
 
   return (
     <>
-      {loading ? (
-        <div className="h-[92vh] flex justify-center items-center">
-          <LoadingOverlay w={'160px'} h={'160px'} />
+      {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
+      <div className="grid grid-cols-12 p-5 gap-4">
+        <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
+          <span>
+            <Image src="/home.png" width={25} height={25} alt="logo" />
+          </span>
+          <span className="px-2">{t('prioritiesPageTitle')}</span>
         </div>
-      ) : (
-        <div className="grid grid-cols-12 p-5 gap-4">
-          <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
-            <span>
-              <Image src="/home.png" width={25} height={25} alt="logo" />
-            </span>
-            <span className="px-2">{t('prioritiesPageTitle')}</span>
+        <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
+          <div className="flex flex-row gap-3">
+            <Button
+              btnType="button"
+              variation="default"
+              size="default"
+              onClick={() => setOpenAddModal(true)}
+              className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
+            >
+              {t('create')}
+            </Button>
           </div>
-          <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-            <div className="flex flex-row gap-3">
-              <button
-                onClick={() => setOpenAddModal(true)}
-                className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
-              >
-                {t('create')}
-              </button>
-            </div>
-            <Table
-              rows={rows}
-              columns={[t('governorate'), t('university'), t('priority'), '']}
-            />
-            <Pagination
-              totalCount={totalCount}
-              pageSize={pageSize}
-              currentPage={currentPage}
-              onPageChange={setCurrentPage}
-            />
-          </div>
+          <Table
+            rows={rows}
+            columns={[t('governorate'), t('university'), t('priority'), '']}
+          />
+          <Pagination
+            totalCount={totalCount}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+          />
         </div>
-      )}
+      </div>
 
       {openAddModal && (
         <AddPrioritiesModal

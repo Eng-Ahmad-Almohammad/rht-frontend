@@ -17,6 +17,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import LoadingOverlay from '@/app/_components/loading-overlay';
+import Button from '@/app/_components/button';
 /* eslint-disable camelcase */
 
 const CreateNewObjectedStudent = () => {
@@ -27,7 +28,6 @@ const CreateNewObjectedStudent = () => {
   const [formErrors, setFormErrors] = useState([]);
   const router = useRouter();
   const [loading, setLoading] = useState(true);
-  const [loadingBTN, setLoadingBTN] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
   const [studentData, setStudentData] = useState({});
   const [firstMajor, setFirstMajor] = useState();
@@ -150,7 +150,7 @@ const CreateNewObjectedStudent = () => {
   async function CreateObjectorUser(e) {
     setFormErrors([]);
     e.preventDefault();
-    setLoadingBTN(true);
+    setLoading(true);
     setBlockSubmit(true);
     const national_number = e.target.nationalNumber.value;
     const choice_one_id = selectedFirstMajor;
@@ -169,7 +169,7 @@ const CreateNewObjectedStudent = () => {
     });
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
-      setLoadingBTN(false);
+      setLoading(false);
       setBlockSubmit(false);
     } else {
       setFormErrors([]);
@@ -196,18 +196,18 @@ const CreateNewObjectedStudent = () => {
           toast.success(t('objectedHasBeenAddedSuccessfully'));
           setTimeout(() => {
             router.push('/objected-students');
-            setLoadingBTN(false);
+            setLoading(false);
           }, 3000);
         } else if (status === 400) {
           setFormErrors(responseBody);
           setBlockSubmit(false);
-          setLoadingBTN(false);
+          setLoading(false);
         } else if (status === 403) {
           toast.error(t('youDoNotHavePermission'));
-          setLoadingBTN(false);
+          setLoading(false);
         } else {
           toast.error(t('contactAdmin'));
-          setLoadingBTN(false);
+          setLoading(false);
         }
       }
     }
@@ -739,24 +739,22 @@ const CreateNewObjectedStudent = () => {
             </form>
 
             <div className="w-full flex flex-row justify-between">
-              <Link
-                href="/objected-students"
-                className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500 mx-5 "
+              <Button
+                btnType="link"
+                variation="dangerous"
+                url="/objected-students"
               >
                 {t('cancel')}
-              </Link>
-              <button
+              </Button>
+              <Button
+                btnType="button"
                 form="AddObjectorForm"
                 type="submit"
-                disabled={loadingBTN || blockSubmit}
-                className={`flex items-center justify-center text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen ${loadingBTN || blockSubmit ? 'cursor-not-allowed' : ''}`}
+                disabled={loading || blockSubmit}
+                className={`flex items-center justify-center text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen ${loading || blockSubmit ? 'cursor-not-allowed' : ''}`}
               >
-                {loadingBTN ? (
-                  <LoadingOverlay width={25} height={25} />
-                ) : (
-                  t('create')
-                )}
-              </button>
+                {t('create')}
+              </Button>
             </div>
           </>
         </div>

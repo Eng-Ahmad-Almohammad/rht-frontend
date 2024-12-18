@@ -1,6 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import Button from './button';
 
 const Pagination = ({ totalCount, pageSize, currentPage, onPageChange }) => {
   const totalPages = Math.ceil(totalCount / pageSize);
@@ -33,45 +34,54 @@ const Pagination = ({ totalCount, pageSize, currentPage, onPageChange }) => {
       {/* Previous Button */}
       {currentChunk.length > 0 ? (
         <>
-          <button
+          <Button
+            btnType="button"
+            variation="default"
+            size="sm"
             onClick={handlePreviousChunk}
             disabled={chunkStart === 1}
-            className={`px-3 py-1 rounded mx-3 ${
+            className={`${
               chunkStart === 1
-                ? 'bg-gray-300 text-gray-500'
-                : 'bg-primary-darkGreen text-white hover:bg-primary-green'
+                ? '!bg-gray-300 !text-gray-500'
+                : 'hover:!bg-primary-green'
             }`}
           >
             {t('previous')}
-          </button>
+          </Button>
 
           {/* Page Numbers */}
           {currentChunk.map(page => (
-            <button
+            <Button
+              btnType="button"
+              variation="default"
+              size="icon"
               key={page}
               onClick={() => onPageChange(page)}
-              className={`px-3 py-1 rounded mx-1 ${
+              className={`${
                 page === currentPage
-                  ? 'bg-primary-darkGreen text-white font-bold'
-                  : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                  ? '!font-bold'
+                  : '!bg-gray-200 !text-gray-800 hover:!bg-gray-300'
               }`}
             >
               {page}
-            </button>
+            </Button>
           ))}
 
           {/* Next Button */}
-          <button
+          <Button
+            btnType="button"
+            variation="default"
+            size="sm"
             onClick={handleNextChunk}
             disabled={chunkEnd === totalPages}
-            className={`px-3 py-1 rounded mx-3 ${
+            className={`${
               chunkEnd === totalPages
-                ? 'bg-gray-300 text-gray-500'
-                : 'bg-primary-darkGreen text-white hover:bg-primary-green'
+                ? '!bg-gray-300 !text-gray-500'
+                : 'hover:!bg-primary-green'
             }`}
           >
             {t('next')}
-          </button>
+          </Button>
         </>
       ) : (
         <></>

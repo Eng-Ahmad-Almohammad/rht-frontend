@@ -17,6 +17,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import LoadingOverlay from '@/app/_components/loading-overlay';
+import Button from '@/app/_components/button';
 /* eslint-disable camelcase */
 
 const UpdateObjectedStudent = ({ id }) => {
@@ -784,20 +785,22 @@ const UpdateObjectedStudent = ({ id }) => {
             </form>
 
             <div className="w-full flex flex-row justify-between">
-              <Link
-                href="/objected-students"
-                className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500 mx-5 "
+              <Button
+                btnType="link"
+                url="/objected-students"
+                variation="dangerous"
               >
                 {t('cancel')}
-              </Link>
-              <button
+              </Button>
+              <Button
+                btnType="button"
                 form="updateObjectorForm"
                 type="submit"
                 disabled={loading || blockSubmit}
                 className={`flex items-center justify-center text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen ${loading || blockSubmit ? 'cursor-not-allowed' : ''}`}
               >
                 {t('save')}
-              </button>
+              </Button>
             </div>
           </>
         </div>

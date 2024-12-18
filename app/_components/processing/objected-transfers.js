@@ -5,7 +5,8 @@ import Pagination from '@/app/_components/Pagination';
 import Button from '@/app/_components/button';
 import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
-import { ToastContainer } from 'react-toastify';
+import { toast, ToastContainer } from 'react-toastify';
+import { signOut } from 'next-auth/react';
 
 const ObjectedTransfers = ({ certificate_type }) => {
   const { t, i18n } = useTranslation(['translation']);
@@ -80,8 +81,11 @@ const ObjectedTransfers = ({ certificate_type }) => {
       (currentPage - 1) * pageSize,
       pageSize
     );
-    setDataCount(responseData.responseBody.count);
-    if (responseData) {
+    if (responseData.status === 401) {
+      signOut();
+      return;
+    } else if (responseData.status === 200) {
+      setDataCount(responseData.responseBody.count);
       const parsedData = await parseData(
         responseData.responseBody.results,
         locale
@@ -91,6 +95,7 @@ const ObjectedTransfers = ({ certificate_type }) => {
       setLoading(false);
     } else {
       setLoading(false);
+      toast.error(t('contactAdmin'));
     }
   };
 

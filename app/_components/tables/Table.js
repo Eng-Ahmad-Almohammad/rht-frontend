@@ -16,7 +16,7 @@ const ListTable = ({ columns, rows }) => {
               key={`column-${index}`}
               className={`${
                 isActionColumn ? 'flex-1' : 'flex-1'
-              } text-center font-bold p-2 border-r border-gray-300`}
+              } text-center font-bold p-2 border-r border-gray-300 content-center table-cells break-words text-[13px]`}
             >
               {value}
             </li>
@@ -46,7 +46,7 @@ const ListTable = ({ columns, rows }) => {
                       isActionColumn ? 'flex-1' : 'flex-1'
                     } text-center  border-r border-gray-300  table-cells break-words `}
                   >
-                    <ul className="h-full px-[5px]">
+                    <ul className="h-full px-[5px] content-center">
                       {typeof cell === 'object' && cell !== null ? (
                         Object.keys(cell).map((key, cellIndex) => {
                           return (
@@ -54,7 +54,7 @@ const ListTable = ({ columns, rows }) => {
                               key={`cell-${rowIndex}-${cellIndex}`}
                               className={`${
                                 isActionColumn ? 'flex-1' : 'flex-1'
-                              } text-center p-2 border-t border-gray-300  table-cells break-words`}
+                              } text-center p-2 border-gray-300  table-cells break-words`}
                             >
                               {cell[key]}
                             </li>
