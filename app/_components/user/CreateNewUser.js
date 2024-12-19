@@ -1,7 +1,6 @@
 'use client';
 import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
 import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
 import FormErrorField from '@/app/_components/FormErrorField';
@@ -11,8 +10,9 @@ import { addNewUser, GetPermissions, GetRanks } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
-import Loading from '@/app/_components/Loading';
 import { signOut } from 'next-auth/react';
+import LoadingOverlay from '@/app/_components/loading-overlay';
+import Button from '@/app/_components/button';
 /* eslint-disable camelcase */
 
 const CreateNewUser = () => {
@@ -29,7 +29,6 @@ const CreateNewUser = () => {
   const validations = 'translation:';
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [loadingBTN, setLoadingBTN] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
 
   // eslint-disable-next-line space-before-function-paren
@@ -57,7 +56,6 @@ const CreateNewUser = () => {
   // eslint-disable-next-line space-before-function-paren
   async function GetPermissionsData() {
     setLoading(true);
-
     const response = await GetPermissions();
     if (response === null) {
       toast.error(t(`${validations}failedToFetchPermissionsData`));
@@ -86,7 +84,7 @@ const CreateNewUser = () => {
   async function CreateUser(e) {
     setFormErrors([]);
     e.preventDefault();
-    setLoadingBTN(true);
+    setLoading(true);
     setBlockSubmit(true);
     const username = e.target.username.value;
     const full_name_ar = e.target.full_name_ar.value;
@@ -115,7 +113,7 @@ const CreateNewUser = () => {
     });
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
-      setLoadingBTN(false);
+      setLoading(false);
       setBlockSubmit(false);
     } else {
       setFormErrors([]);
@@ -134,27 +132,32 @@ const CreateNewUser = () => {
       const response = await addNewUser(user, i18n.language);
       if (response === null) {
         toast.error(t(`${validations}failedToFetchUser!`));
+        setLoading(false);
       } else {
         const { status, responseBody } = response;
         if (status === 401) {
           // return signOut({ callbackUrl: '/login' });
+          setLoading(false);
           return toast.error(`${validations}signOut!`);
         }
         if (status === 201) {
           toast.success(t(`${validations}userHasBeenAddedSuccessfully`));
           setTimeout(() => {
             router.push('/users');
+            setLoading(false);
           }, 3000);
         } else if (status === 400) {
           setFormErrors(responseBody);
           setBlockSubmit(false);
+          setLoading(false);
         } else if (status === 403) {
           toast.error(t(`${validations}youDoNotHavePermission`));
+          setLoading(false);
         } else {
           toast.error(t(`${validations}contactAdmin`));
+          setLoading(false);
         }
       }
-      setLoadingBTN(false);
     }
   }
 
@@ -192,262 +195,255 @@ const CreateNewUser = () => {
           <span className="px-2">{t('createUserPageTittle')}</span>
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-5">
-          {loading === true ? (
-            <div className="w-[60px] h-[60px]">
-              <Loading w={'12px'} h={'12px'} />
-            </div>
-          ) : (
-            <>
-              <form
-                id="AddUserForm"
-                onSubmit={e => CreateUser(e)}
-                className="grid grid-cols-2 gap-4 mb-6"
-              >
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="username"
-                  >
-                    {t('username')}
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="username"
-                    type="text"
-                    name="username"
-                  />
-                  <FormErrorField error={formErrors?.username} />
-                </div>
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="full_name_ar"
-                  >
-                    {t('userNameAr')} <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="full_name_ar"
-                    type="text"
-                    name="full_name_ar"
-                  />
-                  <FormErrorField error={formErrors?.full_name_ar} />
-                </div>
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="full_name_en"
-                  >
-                    {t('userNameEn')} <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="full_name_en"
-                    type="text"
-                    name="full_name_en"
-                  />
-                  <FormErrorField error={formErrors?.full_name_en} />
-                </div>
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="military_rank"
-                  >
-                    {t('militaryRank')} <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    id="military_rank"
-                    name="military_rank"
-                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                    defaultValue=""
-                  >
-                    <option value="" disabled>
-                      -- {t('selectRank')} --
-                    </option>
-                    {ranks.map(option => (
-                      <option key={option.id} value={option.id}>
-                        {locale === 'en' ? option.name_en : option.name_ar}
-                      </option>
-                    ))}
-                  </select>
-                  <FormErrorField error={formErrors?.military_rank} />
-                </div>
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="phone_number"
-                  >
-                    {t('phoneNumber')} <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="phone_number"
-                    type="text"
-                    name="phone_number"
-                  />
-                  <FormErrorField error={formErrors?.phone_number} />
-                </div>
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="email"
-                  >
-                    {t('email')} <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="email"
-                    type="text"
-                    name="email"
-                  />
-                  <FormErrorField error={formErrors?.email} />
-                </div>
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="password"
-                  >
-                    {t('password')} <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="password"
-                    type="password"
-                    name="password"
-                  />
-                  <FormErrorField error={formErrors?.password} />
-                </div>
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="confirmPassword"
-                  >
-                    {t('confirmPassword')}{' '}
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="confirmPassword"
-                    type="Password"
-                    name="confirmPassword"
-                  />
-                  <FormErrorField error={formErrors?.confirmPassword} />
-                </div>
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="isAdmin"
-                  >
-                    {t('isAdmin')} <span className="text-red-500">*</span>
-                  </label>
-                  <div className="flex items-center space-x-4">
-                    <label className="inline-flex items-center">
-                      <input
-                        type="radio"
-                        name="isAdmin"
-                        value={isAdmin}
-                        onChange={() => setIsAdmin(!isAdmin)}
-                        defaultChecked={true}
-                        className="form-radio text-primary-darkGreen"
-                      />
-
-                      <span className="ml-2 text-gray-700 px-2">
-                        {t('yes')}
-                      </span>
-                    </label>
-                    <label className="inline-flex items-center">
-                      <input
-                        type="radio"
-                        name="isAdmin"
-                        value={isAdmin}
-                        onChange={() => setIsAdmin(!isAdmin)}
-                        className="form-radio text-primary-darkGreen"
-                      />
-                      <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
-                    </label>
-                  </div>
-                  <FormErrorField error={formErrors?.isAdmin} />
-                </div>
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="isActive"
-                  >
-                    {t('isActive')} <span className="text-red-500">*</span>
-                  </label>
-                  <div className="flex items-center space-x-4">
-                    <label className="inline-flex items-center">
-                      <input
-                        type="radio"
-                        name="isActive"
-                        value={active}
-                        onChange={() => setActive(!active)}
-                        defaultChecked={true}
-                        className="form-radio text-primary-darkGreen"
-                      />
-                      <span className="ml-2 text-gray-700 px-2">
-                        {t('active')}
-                      </span>
-                    </label>
-                    <label className="inline-flex items-center px-2">
-                      <input
-                        type="radio"
-                        name="isActive"
-                        value={active}
-                        onChange={() => setActive(!active)}
-                        className="form-radio text-primary-darkGreen"
-                      />
-                      <span className="ml-2 text-gray-700 px-2">
-                        {t('notActive')}
-                      </span>
-                    </label>
-                  </div>
-                  <FormErrorField error={formErrors?.isActive} />
-                </div>
-
-                {!isAdmin && (
-                  <div className="col-span-1 px-3 mb-4">
-                    <label
-                      className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                      htmlFor="permission"
-                    >
-                      {t('permission')} <span className="text-red-500">*</span>
-                    </label>
-                    <Select
-                      name="permission"
-                      closeMenuOnSelect={false}
-                      components={animatedComponents}
-                      isMulti
-                      options={options}
-                      placeholder={locale === 'en' ? 'Search' : 'بحث'}
-                      onChange={handleChange}
-                    />
-                    {!isAdmin && formErrors?.permission && (
-                      <FormErrorField error={formErrors?.permission} />
-                    )}
-                  </div>
-                )}
-              </form>
-              <div className="w-full flex flex-row justify-between">
-                <Link
-                  href="/users"
-                  className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500 mx-5"
-                  disabled={loadingBTN || blockSubmit}
+          {loading && <LoadingOverlay />}
+          <>
+            <form
+              id="AddUserForm"
+              onSubmit={e => CreateUser(e)}
+              className="grid grid-cols-2 gap-4 mb-6"
+            >
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="username"
                 >
-                  {t('cancel')}
-                </Link>
-                <button
-                  form="AddUserForm"
-                  type="submit"
-                  disabled={loadingBTN || blockSubmit}
-                  className="text-center bg-primary-darkGreen min-w-[55px] text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
-                >
-                  {loadingBTN ? <Loading w={'12px'} h={'12px'} /> : t('create')}
-                </button>
+                  {t('username')}
+                  <span className="text-red-500">*</span>
+                </label>
+                <input
+                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="username"
+                  type="text"
+                  name="username"
+                />
+                <FormErrorField error={formErrors?.username} />
               </div>
-            </>
-          )}
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="full_name_ar"
+                >
+                  {t('userNameAr')} <span className="text-red-500">*</span>
+                </label>
+                <input
+                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="full_name_ar"
+                  type="text"
+                  name="full_name_ar"
+                />
+                <FormErrorField error={formErrors?.full_name_ar} />
+              </div>
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="full_name_en"
+                >
+                  {t('userNameEn')} <span className="text-red-500">*</span>
+                </label>
+                <input
+                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="full_name_en"
+                  type="text"
+                  name="full_name_en"
+                />
+                <FormErrorField error={formErrors?.full_name_en} />
+              </div>
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="military_rank"
+                >
+                  {t('militaryRank')} <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="military_rank"
+                  name="military_rank"
+                  className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                  defaultValue=""
+                >
+                  <option value="" disabled>
+                    -- {t('selectRank')} --
+                  </option>
+                  {ranks.map(option => (
+                    <option key={option.id} value={option.id}>
+                      {locale === 'en' ? option.name_en : option.name_ar}
+                    </option>
+                  ))}
+                </select>
+                <FormErrorField error={formErrors?.military_rank} />
+              </div>
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="phone_number"
+                >
+                  {t('phoneNumber')} <span className="text-red-500">*</span>
+                </label>
+                <input
+                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="phone_number"
+                  type="text"
+                  name="phone_number"
+                />
+                <FormErrorField error={formErrors?.phone_number} />
+              </div>
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="email"
+                >
+                  {t('email')} <span className="text-red-500">*</span>
+                </label>
+                <input
+                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="email"
+                  type="text"
+                  name="email"
+                />
+                <FormErrorField error={formErrors?.email} />
+              </div>
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="password"
+                >
+                  {t('password')} <span className="text-red-500">*</span>
+                </label>
+                <input
+                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="password"
+                  type="password"
+                  name="password"
+                />
+                <FormErrorField error={formErrors?.password} />
+              </div>
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="confirmPassword"
+                >
+                  {t('confirmPassword')} <span className="text-red-500">*</span>
+                </label>
+                <input
+                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="confirmPassword"
+                  type="Password"
+                  name="confirmPassword"
+                />
+                <FormErrorField error={formErrors?.confirmPassword} />
+              </div>
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="isAdmin"
+                >
+                  {t('isAdmin')} <span className="text-red-500">*</span>
+                </label>
+                <div className="flex items-center space-x-4">
+                  <label className="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="isAdmin"
+                      value={isAdmin}
+                      onChange={() => setIsAdmin(!isAdmin)}
+                      defaultChecked={true}
+                      className="form-radio text-primary-darkGreen"
+                    />
+
+                    <span className="ml-2 text-gray-700 px-2">{t('yes')}</span>
+                  </label>
+                  <label className="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="isAdmin"
+                      value={isAdmin}
+                      onChange={() => setIsAdmin(!isAdmin)}
+                      className="form-radio text-primary-darkGreen"
+                    />
+                    <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
+                  </label>
+                </div>
+                <FormErrorField error={formErrors?.isAdmin} />
+              </div>
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="isActive"
+                >
+                  {t('isActive')} <span className="text-red-500">*</span>
+                </label>
+                <div className="flex items-center space-x-4">
+                  <label className="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="isActive"
+                      value={active}
+                      onChange={() => setActive(!active)}
+                      defaultChecked={true}
+                      className="form-radio text-primary-darkGreen"
+                    />
+                    <span className="ml-2 text-gray-700 px-2">
+                      {t('active')}
+                    </span>
+                  </label>
+                  <label className="inline-flex items-center px-2">
+                    <input
+                      type="radio"
+                      name="isActive"
+                      value={active}
+                      onChange={() => setActive(!active)}
+                      className="form-radio text-primary-darkGreen"
+                    />
+                    <span className="ml-2 text-gray-700 px-2">
+                      {t('notActive')}
+                    </span>
+                  </label>
+                </div>
+                <FormErrorField error={formErrors?.isActive} />
+              </div>
+
+              {!isAdmin && (
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="permission"
+                  >
+                    {t('permission')} <span className="text-red-500">*</span>
+                  </label>
+                  <Select
+                    name="permission"
+                    closeMenuOnSelect={false}
+                    components={animatedComponents}
+                    isMulti
+                    options={options}
+                    placeholder={locale === 'en' ? 'Search' : 'بحث'}
+                    onChange={handleChange}
+                  />
+                  {!isAdmin && formErrors?.permission && (
+                    <FormErrorField error={formErrors?.permission} />
+                  )}
+                </div>
+              )}
+            </form>
+            <div className="w-full flex flex-row justify-between">
+              <Button
+                btnType="link"
+                url="/users"
+                variation="dangerous"
+                disabled={loading || blockSubmit}
+              >
+                {t('cancel')}
+              </Button>
+              <Button
+                btnType="button"
+                form="AddUserForm"
+                type="submit"
+                disabled={loading || blockSubmit}
+              >
+                {t('create')}
+              </Button>
+            </div>
+          </>
         </div>
       </div>
     </>

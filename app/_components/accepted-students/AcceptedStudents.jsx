@@ -10,8 +10,9 @@ import {
 import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
 import { useTranslation } from 'react-i18next';
-import Loading from '@/app/_components/Loading';
 import Pagination from '@/app/_components/Pagination';
+import LoadingOverlay from '@/app/_components/loading-overlay';
+import Button from '@/app/_components/button';
 
 const AcceptedStudents = () => {
   const { t, i18n } = useTranslation(['translation']);
@@ -133,54 +134,45 @@ const AcceptedStudents = () => {
 
   return (
     <>
-      {loading ? (
-        <div className="h-[92vh] flex justify-center items-center">
-          <Loading w={'160px'} h={'160px'} />
+      {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
+      <div className="grid grid-cols-12 p-5 gap-4">
+        <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
+          <span>
+            <Image src="/home.png" width={25} height={25} alt="logo" />
+          </span>
+          <span className="px-2">{t('acceptedStudents')}</span>
         </div>
-      ) : (
-        <div className="grid grid-cols-12 p-5 gap-4">
-          <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
-            <span>
-              <Image src="/home.png" width={25} height={25} alt="logo" />
-            </span>
-            <span className="px-2">{t('acceptedStudents')}</span>
-          </div>
-          <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-            <div className="flex flex-row gap-3 mb-4">
-              <button
-                onClick={handleGetConfigurations}
-                className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen "
-              >
-                {t('recovery')}
-              </button>
-            </div>
-            <Table
-              rows={rows}
-              columns={[
-                t('nationalNumber'),
-                t('studentName'),
-                t('certificateType'),
-                t('originGovernorate'),
-                t('residenceGovernorate'),
-                t('studentGPA'),
-                t('acceptedUniversity'),
-                t('acceptedSpecialization'),
-                t('gender'),
-                t('religion'),
-                t('beneficiaryEntity'),
-                t('secondaryBranch'),
-                t('phoneNumber')
-              ]}
-            />
-            <Pagination
-              totalCount={totalCount}
-              pageSize={pageSize}
-              currentPage={currentPage}
-              onPageChange={setCurrentPage}
-            />
-          </div>
+        <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
+          <Button btnType="button" onClick={handleGetConfigurations}>
+            {t('recovery')}
+          </Button>
+          <Table
+            rows={rows}
+            columns={[
+              t('nationalNumber'),
+              t('studentName'),
+              t('certificateType'),
+              t('originGovernorate'),
+              t('residenceGovernorate'),
+              t('studentGPA'),
+              t('acceptedUniversity'),
+              t('acceptedSpecialization'),
+              t('gender'),
+              t('religion'),
+              t('beneficiaryEntity'),
+              t('secondaryBranch'),
+              t('phoneNumber')
+            ]}
+          />
+          <Pagination
+            totalCount={totalCount}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+          />
         </div>
-      )}
+      </div>
+
       <ToastContainer
         position="top-center"
         autoClose={5000}

@@ -19,6 +19,7 @@ import { createPrioritiesSchema } from '@/lib/zod';
 import FormErrorField from '@/app/_components/FormErrorField';
 import { signOut } from 'next-auth/react';
 import LoadingOverlay from '@/app/_components/loading-overlay';
+import Button from '@/app/_components/button';
 
 const AddPrioritiesModal = ({
   setUpdate,
@@ -33,7 +34,6 @@ const AddPrioritiesModal = ({
   const [unselectedUniversities, setUnselectedUniversities] = useState([]);
   const [selectedUniversities, setSelectedUniversities] = useState([]);
   const [formErrors, setFormErrors] = useState([]);
-  const [loadingBTN, setLoadingBTN] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
   const tranValidation = createPrioritiesSchema(t);
   const [priorityNumberValidation, setPriorityNumberValidation] = useState([]);
@@ -128,7 +128,7 @@ const AddPrioritiesModal = ({
     e.preventDefault();
     setFormErrors([]);
     setPriorityNumberValidation([]);
-    setLoadingBTN(true);
+    setLoading(true);
     setBlockSubmit(true);
 
     const governorate_id = e.target.governorate_id.value;
@@ -140,7 +140,7 @@ const AddPrioritiesModal = ({
 
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
-      setLoadingBTN(false);
+      setLoading(false);
       setBlockSubmit(false);
       return;
     }
@@ -177,7 +177,7 @@ const AddPrioritiesModal = ({
     } catch (error) {
       toast.error(t('unexpectedError'));
     } finally {
-      setLoadingBTN(false);
+      setLoading(false);
     }
   }
   const handleClose = () => {
@@ -191,6 +191,7 @@ const AddPrioritiesModal = ({
       onClose={() => handleClose()}
       className="relative z-10"
     >
+      {loading && <LoadingOverlay />}
       <DialogBackdrop
         transition
         className="fixed inset-0 bg-gray-500/75 transition-opacity"
@@ -205,44 +206,37 @@ const AddPrioritiesModal = ({
               >
                 {t('addPriorities')}
               </DialogTitle>
-
-              {loading ? (
-                <div className="h-36 w-36">
-                  <LoadingOverlay />
-                </div>
-              ) : (
-                <form
-                  id="AddPrioritiesForm"
-                  onSubmit={e => CreatePriorities(e)}
-                  className="mt-2"
-                >
-                  <div className="mb-4">
-                    <label
-                      htmlFor="governorate_id"
-                      className="block text-primary-darkGreen font-bold mb-2"
-                    >
-                      {t('governorate')}
-                      <span className="text-red-500"> * </span>
-                    </label>
-                    <select
-                      id="governorate_id"
-                      name="governorate_id"
-                      className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                      defaultValue=""
-                    >
-                      <option value="" disabled>
-                        -- {t('selectGovernorate')} --
+              <form
+                id="AddPrioritiesForm"
+                onSubmit={e => CreatePriorities(e)}
+                className="mt-2"
+              >
+                <div className="mb-4">
+                  <label
+                    htmlFor="governorate_id"
+                    className="block text-primary-darkGreen font-bold mb-2"
+                  >
+                    {t('governorate')}
+                    <span className="text-red-500"> * </span>
+                  </label>
+                  <select
+                    id="governorate_id"
+                    name="governorate_id"
+                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      -- {t('selectGovernorate')} --
+                    </option>
+                    {governorates.map(option => (
+                      <option key={option.id} value={option.id}>
+                        {locale === 'en' ? option.name_en : option.name_ar}
                       </option>
-                      {governorates.map(option => (
-                        <option key={option.id} value={option.id}>
-                          {locale === 'en' ? option.name_en : option.name_ar}
-                        </option>
-                      ))}
-                    </select>
-                    <FormErrorField error={formErrors?.governorate_id} />
-                  </div>
-                </form>
-              )}
+                    ))}
+                  </select>
+                  <FormErrorField error={formErrors?.governorate_id} />
+                </div>
+              </form>
 
               {loading === true ? (
                 ''
@@ -250,11 +244,8 @@ const AddPrioritiesModal = ({
                 <ul className="space-y-2 h-96 overflow-auto px-1">
                   {selectedUniversities.map((un, i) => {
                     return (
-                      <>
-                        <li
-                          key={un.id}
-                          className="flex items-center justify-between w-full"
-                        >
+                      <div key={un.id}>
+                        <li className="flex items-center justify-between w-full">
                           <input
                             type="checkbox"
                             className="mr-2 w-5"
@@ -287,16 +278,13 @@ const AddPrioritiesModal = ({
                             }}
                           />
                         </li>
-                      </>
+                      </div>
                     );
                   })}
                   {unselectedUniversities.map(un => {
                     return (
-                      <>
-                        <li
-                          key={un.id}
-                          className="flex items-center justify-between w-full"
-                        >
+                      <div key={un.id}>
+                        <li className="flex items-center justify-between w-full">
                           <input
                             type="checkbox"
                             className="mr-2 w-5"
@@ -322,7 +310,7 @@ const AddPrioritiesModal = ({
                             disabled={!un.checked}
                           />
                         </li>
-                      </>
+                      </div>
                     );
                   })}
                 </ul>
@@ -335,21 +323,23 @@ const AddPrioritiesModal = ({
                 <FormErrorField error={priorityNumberValidation} />
               </div>
               <div className="flex flex-row justify-between w-full">
-                <button
+                <Button
+                  btnType="button"
+                  variation="dangerous"
                   type="button"
                   onClick={() => setOpenAddModal(false)}
-                  className="bg-primary-red p-3 text-white text-center rounded-md min-w-24 hover:bg-red-500  "
                 >
                   {t('cancel')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  btnType="button"
                   form="AddPrioritiesForm"
                   type="submit"
-                  disabled={loadingBTN || blockSubmit}
+                  disabled={loading || blockSubmit}
                   className="min-w-[100px] flex justify-center items-center text-center bg-primary-darkGreen w-full sm:w-auto text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
                 >
-                  {loadingBTN ? <LoadingOverlay /> : t('save')}
-                </button>
+                  {t('save')}
+                </Button>
               </div>
             </div>
           </DialogPanel>
