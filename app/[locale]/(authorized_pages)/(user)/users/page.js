@@ -12,7 +12,6 @@ import Button from '@/app/_components/button';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 
 const Page = () => {
-  const validations = 'translation';
   const { t } = useTranslation(['translation']);
   // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(true);
@@ -69,8 +68,8 @@ const Page = () => {
     const response = await GetUsersData((currentPage - 1) * pageSize, pageSize);
     let parsedData = [];
     if (response === null) {
-      toast.error(t(`${validations}:failedToFetchUser`));
       setLoading(false);
+      toast.error(t('failedToFetchUser'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
@@ -84,10 +83,10 @@ const Page = () => {
         setTotalCount(responseBody.count);
         setLoading(false);
       } else if (status === 403) {
-        toast.error(t(`${validations}:youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
         setLoading(false);
       } else {
-        toast.error(t(`${validations}:contactAdmin`));
+        toast.error(t('contactAdmin'));
         setLoading(false);
       }
     }

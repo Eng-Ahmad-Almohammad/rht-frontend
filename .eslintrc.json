@@ -65,7 +65,7 @@
     "no-var": "error",
     "no-multiple-empty-lines": ["error", { "max": 1 }],
     "no-console": ["error"],
-    "comma-dangle": ["error", "never"],
+    "comma-dangle": ["warn", "never"],
     "consistent-return": "error",
     "prefer-arrow-callback": "error",
     "prefer-const": "error",

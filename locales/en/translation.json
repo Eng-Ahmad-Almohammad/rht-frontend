@@ -175,5 +175,7 @@
   "badChoiceList": "Bad Choice List",
   "acceptableOption": "Acceptable Option",
   "process": "process",
-  "handlingBadChoice": "Handling Bad Choice"
+  "handlingBadChoice": "Handling Bad Choice",
+  "newMajor": "New Major",
+  "settingsHaveBeenSavedSuccessfully": "Settings Have Been Saved Successfully"
 }

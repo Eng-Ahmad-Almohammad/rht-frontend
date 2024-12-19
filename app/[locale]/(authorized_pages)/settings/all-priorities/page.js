@@ -14,14 +14,13 @@ import LoadingOverlay from '@/app/_components/loading-overlay';
 import Button from '@/app/_components/button';
 
 const Page = () => {
-  const { t } = useTranslation(['settings']);
+  const { t } = useTranslation(['translation']);
   const [openAddModal, setOpenAddModal] = useState(false);
   const [openEditModal, setOpenEditModal] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [update, setUpdate] = useState(false);
   const [editPriorities, setEditPriorities] = useState({});
-  const validations = 'translation';
   const { i18n } = useTranslation();
   const locale = i18n.language;
   const [confirmDeleteModal, setConfirmDeleteModal] = useState(false);
@@ -138,7 +137,7 @@ const Page = () => {
     );
     let parsedData = [];
     if (response === null) {
-      toast.error(t(`${validations}:failedToFetchPriorities`));
+      toast.error(t('failedToFetchPriorities'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
@@ -149,9 +148,9 @@ const Page = () => {
         setPageSize(5);
         setTotalCount(responseBody.count);
       } else if (status === 403) {
-        toast.error(t(`${validations}:youDoNotHavePermission`));
+        toast.error(t('youDoNotHavePermission'));
       } else {
-        toast.error(t(`${validations}:contactAdmin`));
+        toast.error(t('contactAdmin'));
       }
     }
     setLoading(false);

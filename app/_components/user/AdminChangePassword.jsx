@@ -19,7 +19,6 @@ const AdminChangePassword = ({ id }) => {
 
   const locale = i18n.language;
 
-  const validations = 'translation';
   const router = useRouter();
 
   const [formErrors, setFormErrors] = useState([]);
@@ -48,7 +47,7 @@ const AdminChangePassword = ({ id }) => {
       };
       const response = await changePassword(id, change_password);
       if (response === null) {
-        toast.error(t(`${validations}:failedToUpdatePassword`));
+        toast.error(t('failedToUpdatePassword'));
         setLoading(false);
       } else {
         const { status, responseBody } = response;
@@ -56,7 +55,7 @@ const AdminChangePassword = ({ id }) => {
           return signOut();
         }
         if (status === 200) {
-          toast.success(t(`${validations}:passwordHasBeenUpdatedSuccessfully`));
+          toast.success(t('passwordHasBeenUpdatedSuccessfully'));
           setLoading(false);
           setTimeout(() => {
             router.push('/users');
@@ -64,10 +63,10 @@ const AdminChangePassword = ({ id }) => {
         } else if (status === 400) {
           setFormErrors(responseBody);
         } else if (status === 403) {
-          toast.error(t(`${validations}:youDoNotHavePermission`));
+          toast.error(t('youDoNotHavePermission'));
           setLoading(false);
         } else {
-          toast.error(t(`${validations}:contactAdmin`));
+          toast.error(t('contactAdmin'));
           setLoading(false);
         }
       }
