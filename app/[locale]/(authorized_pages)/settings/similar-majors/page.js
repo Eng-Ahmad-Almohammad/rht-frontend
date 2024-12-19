@@ -8,6 +8,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
 import Loading from '@/app/_components/Loading';
 import Pagination from '@/app/_components/Pagination';
+import Link from 'next/link';
 
 const Page = () => {
   const { t, i18n } = useTranslation(['translation']);
@@ -93,12 +94,12 @@ const Page = () => {
           </div>
           <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
             <div className="flex flex-row gap-3">
-              <button
-                onClick={() => setOpenAddModal(true)}
+              <Link
+                href="similar-majors/groups"
                 className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
               >
                 {t('create')}
-              </button>
+              </Link>
             </div>
             <Table
               rows={rows}
