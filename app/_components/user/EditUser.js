@@ -160,7 +160,7 @@ const EditUser = ({ id }) => {
         if (status === 401) {
           // return signOut({ callbackUrl: '/login' });
           setLoading(false);
-          return signOut()
+          return signOut();
         }
         if (status === 200) {
           toast.success(t('userHasBeenUpdatedSuccessfully'));
