@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { act, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal, unstable_batchedUpdates } from 'react-dom';
 import {
   closestCenter,
@@ -29,6 +29,7 @@ import { coordinateGetter as multipleContainersCoordinateGetter } from './multip
 
 import { Container } from '../components/Container/Container';
 import { Item } from '../components/Item';
+import { useTranslation } from 'react-i18next';
 
 const defaultInitializer = index => index;
 
@@ -46,6 +47,8 @@ const DroppableContainer = ({
   id,
   items,
   style,
+  isRemovable,
+  isDroppable,
   ...props
 }) => {
   const {
@@ -85,6 +88,8 @@ const DroppableContainer = ({
         ...listeners
       }}
       columns={columns}
+      isRemovable={isRemovable}
+      isDroppable={isDroppable}
       {...props}
     >
       {children}
@@ -122,11 +127,11 @@ const getColor = id => {
 };
 export const MultipleContainers = ({
   adjustScale = false,
-  itemCount = 3,
   cancelDrop,
   columns,
+  items,
+  setItems,
   handle = false,
-  items: initialItems,
   containerStyle,
   coordinateGetter = multipleContainersCoordinateGetter,
   getItemStyles = () => ({}),
@@ -137,19 +142,11 @@ export const MultipleContainers = ({
   strategy = verticalListSortingStrategy,
   trashable = false,
   vertical = false,
-  scrollable
+  scrollable,
+  fixedContainerKey,
+  majorsMap
 }) => {
-  const [items, setItems] = useState(
-    () =>
-      initialItems ?? {
-        A: createRange(itemCount, index => {
-          return { name: 'Ahmad', id: index };
-        })
-        // B: createRange(itemCount, (index) => `B${index + 1}`),
-        // C: createRange(itemCount, (index) => `C${index + 1}`),
-        // D: createRange(itemCount, (index) => `D${index + 1}`),
-      }
-  );
+  const { t } = useTranslation(['translation']);
   const [containers, setContainers] = useState(Object.keys(items));
   const [activeId, setActiveId] = useState(null);
   const lastOverId = useRef(null);
@@ -194,7 +191,6 @@ export const MultipleContainers = ({
 
         if (overId in items) {
           const containerItems = items[overId];
-
           // If a container is matched and it contains items (columns 'A', 'B', 'C')
           if (containerItems.length > 0) {
             // Return the closest droppable within that container
@@ -203,7 +199,7 @@ export const MultipleContainers = ({
               droppableContainers: args.droppableContainers.filter(
                 container =>
                   container.id !== overId &&
-                  containerItems.includes(container.id)
+                  containerItems.some(item => item.id === container.id)
               )
             })[0]?.id;
           }
@@ -239,8 +235,9 @@ export const MultipleContainers = ({
     if (id in items) {
       return id;
     }
-
-    return Object.keys(items).find(key => items[key].includes(id));
+    return Object.keys(items).find(key =>
+      items[key].some(item => item.id === id)
+    );
   };
 
   const getIndex = id => {
@@ -269,11 +266,21 @@ export const MultipleContainers = ({
   function getNextContainerId() {
     const containerIds = Object.keys(items);
     const lastContainerId = containerIds[containerIds.length - 1];
-
-    return String.fromCharCode(lastContainerId.charCodeAt(0) + 1);
+    const nextContainerId = Number(lastContainerId) + 1;
+    return String(nextContainerId);
   }
   function handleRemove(containerID) {
     setContainers(containers => containers.filter(id => id !== containerID));
+
+    setItems(items => {
+      const containerToRemoveItems = items[containerID] || [];
+      const defaultContainerItems = items['0'] || [];
+      delete items[containerID];
+      return {
+        ...items,
+        0: [...containerToRemoveItems, ...defaultContainerItems]
+      };
+    });
   }
 
   function handleAddColumn() {
@@ -292,6 +299,7 @@ export const MultipleContainers = ({
     return (
       <Item
         value={id}
+        majorsMap={majorsMap}
         handle={handle}
         style={getItemStyles({
           containerId: findContainer(id),
@@ -313,7 +321,7 @@ export const MultipleContainers = ({
   function renderContainerDragOverlay(containerId) {
     return (
       <Container
-        label={`Column ${containerId}`}
+        label={`${t('group')} ${containerId}`}
         columns={columns}
         style={{
           height: '100%'
@@ -364,14 +372,12 @@ export const MultipleContainers = ({
       }}
       onDragOver={({ active, over }) => {
         const overId = over?.id;
-
         if (overId === null || overId === TRASH_ID || active.id in items) {
           return;
         }
 
         const overContainer = findContainer(overId);
         const activeContainer = findContainer(active.id);
-
         if (!overContainer || !activeContainer) {
           return;
         }
@@ -380,8 +386,10 @@ export const MultipleContainers = ({
           setItems(items => {
             const activeItems = items[activeContainer];
             const overItems = items[overContainer];
-            const overIndex = overItems.indexOf(overId);
-            const activeIndex = activeItems.indexOf(active.id);
+            const overIndex = overItems.findIndex(item => item.id === overId);
+            const activeIndex = activeItems.findIndex(
+              item => item.id === active.id
+            );
 
             let newIndex;
 
@@ -405,7 +413,7 @@ export const MultipleContainers = ({
             return {
               ...items,
               [activeContainer]: items[activeContainer].filter(
-                item => item !== active.id
+                item => item.id !== active.id
               ),
               [overContainer]: [
                 ...items[overContainer].slice(0, newIndex),
@@ -456,15 +464,16 @@ export const MultipleContainers = ({
 
         if (overId === PLACEHOLDER_ID) {
           const newContainerId = getNextContainerId();
-
           unstable_batchedUpdates(() => {
             setContainers(containers => [...containers, newContainerId]);
             setItems(items => ({
               ...items,
-              [activeContainer]: items[activeContainer].filter(
-                id => id !== activeId
+              [newContainerId]: items[activeContainer].filter(
+                item => item.id === active.id
               ),
-              [newContainerId]: [active.id]
+              [activeContainer]: items[activeContainer].filter(
+                item => item.id !== active.id
+              )
             }));
             setActiveId(null);
           });
@@ -472,10 +481,13 @@ export const MultipleContainers = ({
         }
 
         const overContainer = findContainer(overId);
-
         if (overContainer) {
-          const activeIndex = items[activeContainer].indexOf(active.id);
-          const overIndex = items[overContainer].indexOf(overId);
+          const activeIndex = items[activeContainer].findIndex(
+            item => item.id === active.id
+          );
+          const overIndex = items[overContainer].findIndex(
+            item => item.id === overId
+          );
 
           if (activeIndex !== overIndex) {
             setItems(items => ({
@@ -515,13 +527,25 @@ export const MultipleContainers = ({
             <DroppableContainer
               key={containerId}
               id={containerId}
-              label={minimal ? undefined : `Column ${containerId}`}
+              label={
+                minimal
+                  ? undefined
+                  : containerId === fixedContainerKey
+                    ? t('unassignedMajors')
+                    : `${t('group')} ${containerId}`
+              }
               columns={columns}
               items={items[containerId]}
               scrollable={scrollable}
               style={containerStyle}
               unstyled={minimal}
-              onRemove={() => handleRemove(containerId)}
+              isDroppable={containerId !== fixedContainerKey}
+              isRemovable={containerId !== fixedContainerKey}
+              onRemove={() =>
+                containerId !== fixedContainerKey
+                  ? handleRemove(containerId)
+                  : {}
+              }
             >
               <SortableContext items={items[containerId]} strategy={strategy}>
                 {items[containerId].map((value, index) => {
@@ -537,6 +561,7 @@ export const MultipleContainers = ({
                       renderItem={renderItem}
                       containerId={containerId}
                       getIndex={getIndex}
+                      majorsMap={majorsMap}
                     />
                   );
                 })}
@@ -551,7 +576,7 @@ export const MultipleContainers = ({
               onClick={handleAddColumn}
               placeholder
             >
-              + Add column
+              {t('addGroup')}
             </DroppableContainer>
           )}
         </SortableContext>
@@ -622,7 +647,8 @@ const SortableItem = ({
   style,
   containerId,
   getIndex,
-  wrapperStyle
+  wrapperStyle,
+  majorsMap
 }) => {
   const {
     setNodeRef,
@@ -644,6 +670,7 @@ const SortableItem = ({
     <Item
       ref={disabled ? undefined : setNodeRef}
       value={id}
+      majorsMap={majorsMap}
       dragging={isDragging}
       sorting={isSorting}
       handle={handle}

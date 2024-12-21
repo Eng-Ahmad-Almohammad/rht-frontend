@@ -7,12 +7,14 @@ import { useTranslation } from 'react-i18next';
 import { toast, ToastContainer } from 'react-toastify';
 import Link from 'next/link';
 import LoadingOverlay from '@/app/_components/loading-overlay';
+import { useParams } from 'next/navigation';
 
 const UniversityList = () => {
   const [loading, setLoading] = useState(true);
   const [universities, setUniversities] = useState(false);
   const { t, i18n } = useTranslation(['translation']);
   const locale = i18n.language;
+  const { id } = useParams();
   // eslint-disable-next-line consistent-return
   const fetchUniversities = async () => {
     setLoading(true);
@@ -50,7 +52,7 @@ const UniversityList = () => {
             <Link
               key={index}
               href={`/settings/similar-majors/groups/${university.id}`}
-              className="block py-3 border-b border-white text-center bg-primary-darkGreen hover:bg-secondary-darkGold transition duration-300"
+              className={`block py-3 border-b border-white text-center bg-primary-darkGreen hover:bg-secondary-darkGold transition duration-300 ${university.id === id ? 'bg-secondary-darkGold' : ''}`}
             >
               {locale === 'ar' ? university.name_ar : university.name_en}
             </Link>

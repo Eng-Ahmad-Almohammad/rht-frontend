@@ -203,5 +203,8 @@
   "searchByNationalNumber": "البحث بالرقم الوطني",
   "searchByUserName": "البحث باسم المستخدم",
   "searchByStudentName": "البحث باسم الطالب",
-  "similarMajorsPageTitle": "التخصصات المتشابهة"
+  "similarMajorsPageTitle": "التخصصات المتشابهة",
+  "group": "المجموعة",
+  "unassignedMajors": "قائمة التخصصات غير المُعينة",
+  "addGroup": " + إضافة مجموعة"
 }

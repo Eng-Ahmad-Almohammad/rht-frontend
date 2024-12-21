@@ -4,7 +4,7 @@ import Image from 'next/image';
 import initTranslations from '@/app/i18n';
 
 const RootLayout = async ({ children, params }) => {
-  const { locale } = await params;
+  const { locale, id } = await params;
   const { t } = await initTranslations(locale, ['translation']);
 
   return (
@@ -15,7 +15,10 @@ const RootLayout = async ({ children, params }) => {
         </span>
         <span className="px-2">{t('similarMajorsPageTitle')}</span>
       </div>
-      <div className="bg-white col-start-1 col-span-12 rounded-md overflow-hidden flex h-[600px]">
+      <div
+        className="bg-white col-start-1 col-span-12 rounded-md overflow-hidden flex h-[600px] min-w-[250px]"
+        dir="ltr"
+      >
         <UniversityList />
         {children}
       </div>

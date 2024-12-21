@@ -202,5 +202,8 @@
   "searchByNationalNumber": "Search by National Number",
   "searchByUserName": "Search by User Name",
   "searchByStudentName": "Search by Full Name",
-  "similarMajorsPageTitle": "Similar Majors"
+  "similarMajorsPageTitle": "Similar Majors",
+  "group": "Group",
+  "unassignedMajors": "The unassigned majors:",
+  "addGroup": "+ Add Group"
 }

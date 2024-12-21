@@ -1,9 +1,11 @@
-import React, { forwardRef } from "react";
-import classNames from "classnames";
+'use client';
+import React, { forwardRef } from 'react';
+import classNames from 'classnames';
 
-import { Handle, Remove } from "../Item";
+import { Handle, Remove } from '../Item';
 
-import styles from "./Container.module.scss";
+import styles from './Container.module.scss';
+import { useTranslation } from 'react-i18next';
 
 export const Container = forwardRef(
   (
@@ -21,19 +23,22 @@ export const Container = forwardRef(
       scrollable,
       shadow,
       unstyled,
+      isRemovable,
+      isDroppable,
       ...props
     },
     ref
   ) => {
-    const Component = onClick ? "button" : "div";
-
+    const Component = onClick ? 'button' : 'div';
+    const { t, i18n } = useTranslation(['translation']);
+    const locale = i18n.language;
     return (
       <Component
         {...props}
         ref={ref}
         style={{
           ...style,
-          "--columns": columns,
+          '--columns': columns
         }}
         className={classNames(
           styles.Container,
@@ -48,12 +53,20 @@ export const Container = forwardRef(
         tabIndex={onClick ? 0 : undefined}
       >
         {label ? (
-          <div className={styles.Header}>
+          <div
+            className={`${styles.Header} min-h-[53px]`}
+            dir={locale === 'ar' ? 'rtl' : 'ltr'}
+          >
             {label}
-            <div className={styles.Actions}>
-              {onRemove ? <Remove onClick={onRemove} /> : null}
-              <Handle {...handleProps} />
-            </div>
+            {isRemovable && isDroppable ? (
+              <div className={styles.Actions}>
+                {onRemove ? <Remove onClick={onRemove} /> : null}
+                {/* TODO */}
+                {/* <Handle {...handleProps} /> */}
+              </div>
+            ) : (
+              ''
+            )}
           </div>
         ) : null}
         {placeholder ? children : <ul>{children}</ul>}
@@ -62,4 +75,4 @@ export const Container = forwardRef(
   }
 );
 
-Container.displayName = "Container";
+Container.displayName = 'Container';

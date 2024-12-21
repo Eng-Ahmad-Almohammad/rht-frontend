@@ -41,7 +41,6 @@ const Page = () => {
 
       return acc;
     }, []);
-    console.log(groupedData);
   };
 
   const getSimilarMajorsData = async () => {
@@ -61,7 +60,6 @@ const Page = () => {
       }
       if (status === 200) {
         parsedData = parseData(responseBody.results);
-        console.log(responseBody);
         setPageSize(5);
         setTotalCount(responseBody.count);
       } else if (status === 403) {
