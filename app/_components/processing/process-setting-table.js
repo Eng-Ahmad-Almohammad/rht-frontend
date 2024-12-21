@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import Button from '@/app/_components/button';
@@ -9,31 +9,41 @@ const ProcessSettingTable = ({ universities, governorates }) => {
   const [totalRate, setTotalRate] = useState(0);
   const [refresh, setRefresh] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const typingTimeout = useRef(null);
 
   const local = i18n.language;
 
   const handleChange = (e, un, index, field) => {
+    if (typingTimeout.current) {
+      clearTimeout(typingTimeout.current);
+    }
     let totalSeatsTemp = 0;
     const major = universities[un][index];
     universities[un][index][field] = Math.max(
       0,
       Math.min(Number(e.target.value), 1000)
     );
-    Object.keys(major).map(key => {
-      if (
-        key !== 'totalseats' &&
-        key !== 'major_id' &&
-        key !== 'major_name_ar'
-      ) {
-        totalSeatsTemp += major[key];
-      }
-    });
-    totalSeats[index] = totalSeatsTemp;
-    totalSeatsTemp = 0;
-    setRefresh(!refresh);
+    typingTimeout.current = setTimeout(() => {
+      Object.keys(major).map(key => {
+        if (
+          key !== 'totalseats' &&
+          key !== 'major_id' &&
+          key !== 'major_name_ar'
+        ) {
+          totalSeatsTemp += major[key];
+        }
+      });
+      totalSeats[index] = totalSeatsTemp;
+      totalSeatsTemp = 0;
+      setRefresh(previous => !previous);
+    }, 500);
+    setRefresh(previous => !previous);
   };
 
   const handleSeatsChange = (e, un, index, gover) => {
+    if (typingTimeout.current) {
+      clearTimeout(typingTimeout.current);
+    }
     let totalSeatsTemp = 0;
     const rate = governorates.map(value => {
       if (value.id in universities[un][index]) {
@@ -45,25 +55,33 @@ const ProcessSettingTable = ({ universities, governorates }) => {
       0,
       Math.min(Math.floor(Number(e.target.value)), 1000)
     );
-    if (rate) {
-      rate.map(value => {
-        if (value?.rate) {
-          universities[un][index][value.id] = Math.max(
-            0,
-            Math.min(
-              Math.floor((universities[un][index][gover] * value?.rate) / 100),
-              1000
-            )
-          );
-          totalSeatsTemp += universities[un][index][value.id];
-        }
-      });
-    }
-    totalSeats[index] = totalSeatsTemp;
-    setRefresh(!refresh);
+    typingTimeout.current = setTimeout(() => {
+      if (rate) {
+        rate.map(value => {
+          if (value?.rate) {
+            universities[un][index][value.id] = Math.max(
+              0,
+              Math.min(
+                Math.floor(
+                  (universities[un][index][gover] * value?.rate) / 100
+                ),
+                1000
+              )
+            );
+            totalSeatsTemp += universities[un][index][value.id];
+          }
+        });
+      }
+      totalSeats[index] = totalSeatsTemp;
+      setRefresh(previous => !previous);
+    }, 500);
+    setRefresh(previous => !previous);
   };
 
   const handleRateChange = (e, index) => {
+    if (typingTimeout.current) {
+      clearTimeout(typingTimeout.current);
+    }
     governorates[index]['rate'] = Number(e.target.value);
     if (Number(e.target.value) < 0) {
       governorates[index]['rate'] = 0;
@@ -73,32 +91,34 @@ const ProcessSettingTable = ({ universities, governorates }) => {
     }
     let totalSeatsTemp = 0;
     let totalRateTemp = 0;
-    governorates.map(item => {
-      if (item.rate) {
-        totalRateTemp += item.rate;
-      }
-    });
-    setTotalRate(totalRateTemp);
-    Object.keys(universities).map(university => {
-      universities[university].map((item, itemIndex) => {
-        if (item['totalseats']) {
-          item[governorates[index].id] = Math.floor(
-            (governorates[index]['rate'] * item['totalseats']) / 100
-          );
-          Object.keys(item).map(key => {
-            if (
-              key !== 'totalseats' &&
-              key !== 'major_id' &&
-              key !== 'major_name_ar'
-            ) {
-              totalSeatsTemp += item[key];
-            }
-          });
-          totalSeats[itemIndex] = totalSeatsTemp;
-          totalSeatsTemp = 0;
+    typingTimeout.current = setTimeout(() => {
+      governorates.map(item => {
+        if (item.rate) {
+          totalRateTemp += item.rate;
         }
       });
-    });
+      setTotalRate(totalRateTemp);
+      Object.keys(universities).map(university => {
+        universities[university].map((item, itemIndex) => {
+          if (item['totalseats']) {
+            item[governorates[index].id] = Math.floor(
+              (governorates[index]['rate'] * item['totalseats']) / 100
+            );
+            Object.keys(item).map(key => {
+              if (
+                key !== 'totalseats' &&
+                key !== 'major_id' &&
+                key !== 'major_name_ar'
+              ) {
+                totalSeatsTemp += item[key];
+              }
+            });
+            totalSeats[itemIndex] = totalSeatsTemp;
+            totalSeatsTemp = 0;
+          }
+        });
+      });
+    }, 500);
     setRefresh(!refresh);
   };
 
@@ -122,10 +142,10 @@ const ProcessSettingTable = ({ universities, governorates }) => {
     <div className="w-full border border-gray-300 ">
       <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-0 z-10">
         <li className="w-[24vw] text-center  border-r border-gray-300 break-words p-2">
-          التخصص
+          {t('majors')}
         </li>
         <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
-          المقاعد الكلية
+          {t('totalSeats')}
         </li>
         {governorates.map((value, index) => {
           return (
@@ -146,7 +166,7 @@ const ProcessSettingTable = ({ universities, governorates }) => {
           );
         })}
         <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
-          المجموع
+          {t('total')}
         </li>
       </ul>
       <ul
@@ -282,7 +302,7 @@ const ProcessSettingTable = ({ universities, governorates }) => {
         );
       })}
       <div className="bg-[#6d6d6dad] sticky bottom-0 z-10 flex justify-end">
-        <Button>{t('save')}</Button>
+        <Button btnType="button">{t('save')}</Button>
       </div>
     </div>
   );
