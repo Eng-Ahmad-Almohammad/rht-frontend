@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Table from '@/app/_components/tables/Table';
 import AddPrioritiesModal from '@/app/_components/priorities/AddPrioritiesModal';
 import { useTranslation } from 'react-i18next';
-import { GetPriorities } from '@/lib/actions';
+import { getSms } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
 import Loading from '@/app/_components/Loading';
@@ -32,143 +32,103 @@ const Page = () => {
   const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
   const [usedGovernorates, setUsedGovernorates] = useState([]);
-  // const [rows, setRows] = useState(1);
+  const [rows, setRows] = useState(1);
 
-  // const refineData = data => {
-  //   const groupedData = data.reduce((acc, item) => {
-  //     const govId = item.governorate_id;
+  const parseData = data => {
+    const parsedData = [];
+    data.map(v => {
+      parsedData.push([
+        [
+          <div
+            key={v.id}
+            className="flex flex-col justify-end items-center gap-3"
+          >
+            <Link
+              className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
+              href={`/wrong-choice/${v.id}/`}
+              key={'edit'}
+            >
+              {t('edit')}
+            </Link>
+          </div>
+        ],
+        v?.accepted_student?.national_number || '',
+        locale === 'ar'
+          ? v?.accepted_student?.full_name_ar || ''
+          : v?.accepted_student?.full_name_en || '',
+        locale === 'ar'
+          ? v?.accepted_student?.certificate_type?.name_ar || ''
+          : v?.accepted_student?.certificate_type?.name_en || '',
+        locale === 'ar'
+          ? v?.accepted_student?.original_gov?.name_ar || ''
+          : v?.accepted_student?.original_gov?.name_en || '',
+        locale === 'ar'
+          ? v?.accepted_student?.residant_gov?.name_ar || ''
+          : v?.accepted_student?.residant_gov?.name_en || '',
+        locale === 'ar'
+          ? v?.accepted_student?.major?.name_ar || ''
+          : v?.accepted_student?.major?.name_en || '',
+        v?.accepted_student?.score || '',
+        locale === 'ar'
+          ? v?.accepted_student?.gender?.name_ar || ''
+          : v?.accepted_student?.gender?.name_en || '',
+        locale === 'ar'
+          ? v?.accepted_student?.religion?.name_ar || ''
+          : v?.accepted_student?.religion?.name_en || '',
+        locale === 'ar'
+          ? v?.accepted_student?.high_school_certificate?.name_ar || ''
+          : v?.accepted_student?.high_school_certificate?.name_en || '',
+        locale === 'ar'
+          ? `${v?.choice_one?.university?.name_ar ? `${v?.choice_one?.university?.name_ar} / ${v?.choice_one?.name_ar}` : ''}`
+          : `${v?.choice_one?.university?.name_en ? `${v?.choice_one?.university?.name_en} / ${v?.choice_one?.name_en}` : ''}`,
+        locale === 'ar'
+          ? `${v?.choice_two?.university?.name_ar ? `${v?.choice_two?.university?.name_ar} / ${v?.choice_two?.name_ar}` : ''}`
+          : `${v?.choice_two?.university?.name_en ? `${v?.choice_two?.university?.name_en} / ${v?.choice_two?.name_en}` : ''}`,
+        locale === 'ar'
+          ? `${v?.choice_three?.university?.name_ar ? `${v?.choice_three?.university?.name_ar} / ${v?.choice_three?.name_ar}` : ''}`
+          : `${v?.choice_three?.university?.name_en ? `${v?.choice_three?.university?.name_en} / ${v?.choice_three?.name_en}` : ''}`,
+        locale === 'ar'
+          ? `${v?.choice_four?.university?.name_ar ? `${v?.choice_four?.university?.name_ar} / ${v?.choice_four?.name_ar}` : ''}`
+          : `${v?.choice_four?.university?.name_en ? `${v?.choice_four?.university?.name_en} / ${v?.choice_four?.name_en}` : ''}`,
 
-  //     if (!acc[govId]) {
-  //       acc[govId] = {
-  //         governorate: {
-  //           name: locale === 'ar' ? item.name_ar : item.name_en,
-  //           id: govId
-  //         },
-  //         universities: []
-  //       };
-  //     }
+        locale === 'ar'
+          ? `${v?.new_major?.name_ar ? `${v?.new_major?.university?.name_ar} / ${v?.new_major?.name_ar}` : ''}`
+          : `${v?.new_major?.university?.name_en ? `${v?.new_major?.university?.name_en} / ${v?.new_major?.name_en}` : ''}`
+      ]);
+    });
+    return parsedData;
+  };
 
-  //     item.orders.forEach(order => {
-  //       acc[govId].universities.push({
-  //         name:
-  //           locale === 'ar'
-  //             ? order.university_name_ar
-  //             : order.university_name_en,
-  //         id: order.university_id,
-  //         order: order.order
-  //       });
-  //     });
-
-  //     return acc;
-  //   }, {});
-
-  //   return groupedData;
-  // };
-
-  // const handleEditPriorities = (
-  //   governorate_id,
-  //   governorate_name,
-  //   universities,
-  //   order
-  // ) => {
-  //   setEditPriorities({
-  //     governorate_id,
-  //     universities,
-  //     governorate_name,
-  //     order
-  //   });
-
-  //   setOpenEditModal(true);
-  // };
-
-  // const handleDeletePriorities = governorate_id => {
-  //   setDeletePriorityId(governorate_id);
-  //   setConfirmDeleteModal(true);
-  // };
-
-  // const parsePrioritiesData = data => {
-  //   setUsedGovernorates(data.map(v => v.governorate_id));
-  //   const refinedData = refineData(data);
-  //   const parsedData = Object.values(refinedData).map((group, i) => ({
-  //     governorate: group.governorate.name,
-  //     universities: group.universities.reduce((acc, u, i) => {
-  //       acc[i] = u.name;
-  //       return acc;
-  //     }, {}),
-  //     order: group.universities.reduce((acc, u, i) => {
-  //       acc[i] = u.order;
-  //       return acc;
-  //     }, {}),
-  //     action: [
-  //       <div className="flex flex-col gap-1 items-center" key={i}>
-  //         <button
-  //           key={i}
-  //           onClick={() =>
-  //             handleEditPriorities(
-  //               group.governorate.id,
-  //               group.governorate.name,
-  //               group.universities,
-  //               group.universities.map(order => order.order)
-  //             )
-  //           }
-  //           className="bg-primary-darkGreen  min-w-20 text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
-  //         >
-  //           {t('edit')}
-  //         </button>
-  //         <button
-  //           key={i}
-  //           onClick={() => handleDeletePriorities(group.governorate.id)}
-  //           className="bg-primary-red  min-w-20 text-white text-center px-4 py-2 rounded hover:bg-red-500  "
-  //         >
-  //           {t('delete')}
-  //         </button>
-  //       </div>
-  //     ]
-  //   }));
-  //   setRows(parsedData);
-  //   return parsedData;
-  // };
-
-  // const fetchPrioritiesData = async () => {
-  //   setLoading(true);
-  //   const response = await GetPriorities(
-  //     (currentPage - 1) * pageSize,
-  //     pageSize
-  //   );
-  //   let parsedData = [];
-  //   if (response === null) {
-  //     toast.error(t(`${validations}:failedToFetchPriorities`));
-  //   } else {
-  //     const { status, responseBody } = response;
-  //     if (status === 401) {
-  //       return signOut({ callbackUrl: '/login' });
-  //     }
-  //     if (status === 200) {
-  //       parsedData = parsePrioritiesData(responseBody.results);
-  //       setPageSize(5);
-  //       setTotalCount(responseBody.count);
-  //     } else if (status === 403) {
-  //       toast.error(t(`${validations}:youDoNotHavePermission`));
-  //     } else {
-  //       toast.error(t(`${validations}:contactAdmin`));
-  //     }
-  //   }
-  //   setLoading(false);
-  //   return { parsedData };
-  // };
-
-  // useEffect(() => {
-  //   fetchPrioritiesData();
-  // }, [update, currentPage, refreshDelete]);
-  const rows = [
-    {
-      action: '',
-      code: 1,
-      notification: 'notification',
-      text: 'notification',
-      status: 'on'
+  const fetchSmsData = async () => {
+    const response = await getSms();
+    let parsedData = [];
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+    } else {
+      const { status, responseBody } = response;
+      if (status === 401) {
+        return signOut({ callbackUrl: '/login' });
+      }
+      if (status === 200) {
+        setLoading(false);
+        const { results } = responseBody;
+        parsedData = parseData(results);
+        setTotalCount(responseBody.count);
+        setPageSize(parsedData.length);
+        setRows(parsedData);
+      } else if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+      } else {
+        toast.error(t('contactAdmin'));
+      }
     }
-  ];
+    return { parsedData };
+  };
+
+  useEffect(() => {
+    fetchSmsData();
+  }, []);
+
   return (
     <>
       {/* {loading ? (
