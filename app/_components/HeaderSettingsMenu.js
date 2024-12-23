@@ -10,7 +10,7 @@ const DropDownSettings = () => {
   const pageName = [
     {
       name: t('notifications'),
-      href: '/settings/notification'
+      href: '/settings/notifications'
     },
     {
       name: t('processingSettings'),

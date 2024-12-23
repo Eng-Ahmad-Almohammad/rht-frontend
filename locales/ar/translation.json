@@ -184,5 +184,13 @@
   "templateStatus": "حاله النموذج",
   "addNotification": "إضافة رسائل وإشعارات",
   "effective": "فعال",
-  "ineffective": "غير فعال"
+  "ineffective": "غير فعال",
+  "failedToFetchTemplate": "فشل في جلب النموذج",
+  "templateHasBeenAddedSuccessfully": "تمت إضافة النموذج بنجاح",
+  "failedToFetchSmsTokens": "فشل في جلب رموز الرسائل القصيرة",
+  "templateHasBeenUpdatedSuccessfully": "تم تحديث النموذج بنجاح",
+  "failedToDeleteNotificationTemplate": "فشل في حذف نموذج الإشعار",
+  "notificationTemplateHasBeenDeletedSuccessfully": "تم حذف نموذج الإشعار بنجاح",
+  "deleteNotificationTemplate": "حذف نموذج الإشعار",
+  "confirmationDeleteNotificationTemplate": "هل أنت متأكد أنك تريد حذف نموذج الإشعار؟"
 }

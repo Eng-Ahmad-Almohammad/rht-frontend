@@ -182,5 +182,13 @@
   "templateSubject": "Template Subject",
   "templateText": "Template Text",
   "templateStatus": "Template Status",
-  "addNotification": "Add Notification"
+  "addNotification": "Add Notification",
+  "failedToFetchTemplate": "Failed To Fetch Templates",
+  "templateHasBeenAddedSuccessfully": "Template has been added successfully",
+  "failedToFetchSmsTokens": "Failed To Fetch Sms Tokens",
+  "templateHasBeenUpdatedSuccessfully": "Template has been updated successfully",
+  "failedToDeleteNotificationTemplate": "Failed to delete notification template",
+  "notificationTemplateHasBeenDeletedSuccessfully": "Notification template has been deleted successfully",
+  "deleteNotificationTemplate": "Delete Notification Template",
+  "confirmationDeleteNotificationTemplate": "Are you sure you want to delete the notification template?"
 }
