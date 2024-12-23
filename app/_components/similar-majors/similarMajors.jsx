@@ -1,12 +1,17 @@
 'use client';
 import { MultipleContainers } from '@/app/_components/similar-majors/containers/MultipleContainers';
-import { getSimilarMajorGroupsPerUniversityId, getMajors } from '@/lib/actions';
+import {
+  getSimilarMajorGroupsPerUniversityId,
+  getMajors,
+  createOrUpdateMajors
+} from '@/lib/actions';
 import { rectSortingStrategy } from '@dnd-kit/sortable';
 import { signOut } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import LoadingOverlay from '@/app/_components/loading-overlay';
+import Button from '@/app/_components/button';
 
 const SimilarMajors = ({ id }) => {
   const { t } = useTranslation(['translation']);
@@ -92,6 +97,39 @@ const SimilarMajors = ({ id }) => {
   useEffect(() => {
     fetchGroups();
   }, []);
+
+  const prepareData = () => {
+    return {
+      university: id,
+      groups: Object.entries(items)
+        .filter(([code]) => code !== '0')
+        .map(([code, majors]) => ({
+          code,
+          majors: majors.map(major => major.id)
+        }))
+    };
+  };
+  // eslint-disable-next-line consistent-return
+  const handleSubmit = async () => {
+    const data = prepareData();
+    const response = await createOrUpdateMajors(JSON.stringify(data));
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+    } else {
+      const { status } = response;
+      if (status === 401) {
+        return signOut({ callbackUrl: '/login' });
+      }
+      if (status === 204) {
+        toast.success(t('groupsUpdated'));
+      } else if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+      } else {
+        toast.error(t('contactAdmin'));
+      }
+    }
+    setLoading(false);
+  };
   return (
     <>
       {loading ? (
@@ -99,16 +137,24 @@ const SimilarMajors = ({ id }) => {
           <LoadingOverlay w={'160px'} h={'160px'} />
         </div>
       ) : (
-        <div className="overflow-x-auto w-[calc(100%-250px)]">
-          <button>Submit</button>
-          <MultipleContainers
-            fixedContainerKey="0"
-            items={items}
-            setItems={setItems}
-            majorsMap={majorsMap}
-            strategy={rectSortingStrategy}
-          />
-        </div>
+        <>
+          <div className="absolute right-[40px] z-10">
+            <Button btnType="button" onClick={handleSubmit}>
+              Submit
+            </Button>
+          </div>
+          <div className="overflow-x-auto w-[calc(100%-250px)] relative">
+            <div className="mt-12">
+              <MultipleContainers
+                fixedContainerKey="0"
+                items={items}
+                setItems={setItems}
+                majorsMap={majorsMap}
+                strategy={rectSortingStrategy}
+              />
+            </div>
+          </div>
+        </>
       )}
     </>
   );

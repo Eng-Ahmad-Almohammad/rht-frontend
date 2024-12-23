@@ -205,5 +205,6 @@
   "similarMajorsPageTitle": "Similar Majors",
   "group": "Group",
   "unassignedMajors": "The unassigned majors:",
-  "addGroup": "+ Add Group"
+  "addGroup": "+ Add Group",
+  "groupsUpdated": "Groups have been updated"
 }

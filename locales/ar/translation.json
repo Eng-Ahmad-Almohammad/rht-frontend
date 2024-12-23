@@ -206,5 +206,7 @@
   "similarMajorsPageTitle": "التخصصات المتشابهة",
   "group": "المجموعة",
   "unassignedMajors": "قائمة التخصصات غير المُعينة",
-  "addGroup": " + إضافة مجموعة"
+  "addGroup": " + إضافة مجموعة",
+  "groupsUpdated": "تم تحديث المجموعات",
+  "major": "التخصص"
 }
