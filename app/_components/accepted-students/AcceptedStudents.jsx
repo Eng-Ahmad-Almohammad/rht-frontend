@@ -22,6 +22,8 @@ const AcceptedStudents = () => {
   const [pageSize, setPageSize] = useState(100);
   const [currentPage, setCurrentPage] = useState(1);
   const [rows, setRows] = useState(1);
+  const [filters, setFilters] = useState([]);
+  const [debouncedValue, setDebouncedValue] = useState(filters);
 
   const parseData = data => {
     return data.map(v => {
@@ -57,7 +59,8 @@ const AcceptedStudents = () => {
   const handleAcceptedStudents = async () => {
     const response = await getAcceptedStudents(
       (currentPage - 1) * pageSize,
-      pageSize
+      pageSize,
+      filters
     );
     if (response === null) {
       toast.error(t('somethingWentWring'));
@@ -83,7 +86,20 @@ const AcceptedStudents = () => {
 
   useEffect(() => {
     handleAcceptedStudents();
-  }, [currentPage, syncData]);
+    if (debouncedValue) {
+      handleAcceptedStudents();
+    }
+  }, [currentPage, syncData, debouncedValue]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(filters);
+      setCurrentPage(0);
+    }, 1000);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters]);
 
   const handleRecoveryStudents = async () => {
     const response = await recoveryStudents();
@@ -142,10 +158,18 @@ const AcceptedStudents = () => {
           </span>
           <span className="px-2">{t('acceptedStudents')}</span>
         </div>
-        <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-          <Button btnType="button" onClick={handleGetConfigurations}>
-            {t('recovery')}
-          </Button>
+        <div className="bg-white col-start-1 col-span-12 rounded-md p-3">
+          <div className="flex flex-row items-center gap-1">
+            <input
+              type="search"
+              placeholder={t('searchByNationalNumber')}
+              className="border border-primary-darkGreen rounded-md p-2 w-full"
+              onChange={e => setFilters(e.target.value)}
+            />
+            <Button btnType="button" onClick={handleGetConfigurations}>
+              {t('recovery')}
+            </Button>
+          </div>
           <Table
             rows={rows}
             columns={[

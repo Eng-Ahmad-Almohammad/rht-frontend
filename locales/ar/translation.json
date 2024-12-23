@@ -200,5 +200,7 @@
   "totalEnteredSeats": "مجموع المقاعد المدخلة",
   "calculatedTotalSeats": "مجموع المقاعد الناتجة",
   "notValidRate": "يجب ان يكون مجموع النسب يعادل 100%",
-  "notValidTotalSeats": "يجب ان يكون مجموع المقاعد المدخلة يعادل مجموع المقاعد الناتجة"
+  "notValidTotalSeats": "يجب ان يكون مجموع المقاعد المدخلة يعادل مجموع المقاعد الناتجة",
+  "searchByNationalNumber": "البحث بالرقم الوطني",
+  "searchByUserName": "البحث باسم المستخدم"
 }

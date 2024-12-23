@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Table from '@/app/_components/tables/Table';
 import { toast, ToastContainer } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { GetUsersData } from '@/lib/actions';
+import { getUsersData } from '@/lib/actions';
 import 'react-toastify/dist/ReactToastify.css';
 import Pagination from '@/app/_components/Pagination';
 import { signOut } from 'next-auth/react';
@@ -21,6 +21,9 @@ const Page = () => {
   const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
   const [rows, setRows] = useState(1);
+
+  const [filters, setFilters] = useState([]);
+  const [debouncedValue, setDebouncedValue] = useState(filters);
 
   const parseUserData = data => {
     const parsedData = [];
@@ -65,7 +68,11 @@ const Page = () => {
   };
 
   const fetchUserData = async () => {
-    const response = await GetUsersData((currentPage - 1) * pageSize, pageSize);
+    const response = await getUsersData(
+      (currentPage - 1) * pageSize,
+      pageSize,
+      filters
+    );
     let parsedData = [];
     if (response === null) {
       setLoading(false);
@@ -92,10 +99,23 @@ const Page = () => {
     }
     return { parsedData };
   };
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(filters);
+      setCurrentPage(0);
+    }, 1000);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters]);
 
   useEffect(() => {
     fetchUserData();
-  }, [currentPage]);
+
+    if (debouncedValue) {
+      fetchUserData();
+    }
+  }, [currentPage, debouncedValue]);
 
   return (
     <>
@@ -108,7 +128,13 @@ const Page = () => {
           <span className="px-2">{t('allUserPageTittle')}</span>
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-          <div className="flex flex-row gap-3">
+          <div className="flex flex-row gap-1 items-center">
+            <input
+              type="search"
+              placeholder={t('searchByUserName')}
+              className="border border-primary-darkGreen rounded-md p-2 w-full"
+              onChange={e => setFilters(e.target.value)}
+            />
             <Button btnType="link" url="/new-user">
               {t('create')}
             </Button>
