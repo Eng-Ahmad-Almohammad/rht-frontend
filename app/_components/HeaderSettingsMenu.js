@@ -32,7 +32,7 @@ const DropDownSettings = () => {
         <span>{t('settings')}</span>
         <ChevronDownIcon aria-hidden="true" className="size-5" />
       </PopoverButton>
-      <PopoverPanel className="absolute left-1/2 z-10 mt-5 flex w-80 -translate-x-1/2 px-4 transition-transform duration-200 ease-out">
+      <PopoverPanel className="absolute left-1/2 z-20 mt-5 flex w-80 -translate-x-1/2 px-4 transition-transform duration-200 ease-out">
         <div className="text-black w-screen max-w-md flex-auto overflow-hidden rounded-3xl bg-secondary-lightGray text-sm/6 shadow-lg ring-1 ring-gray-900/5">
           {pageName.map((item, index) => (
             <Popover.Button key={item.name} as={Link} href={item.href}>

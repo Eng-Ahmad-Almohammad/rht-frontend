@@ -194,7 +194,7 @@ const CreateNewUser = () => {
           <span className="px-2">{t('createUserPageTittle')}</span>
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-5">
-          {loading && <LoadingOverlay />}
+          {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
           <>
             <form
               id="AddUserForm"

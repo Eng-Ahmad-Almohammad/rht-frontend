@@ -6,55 +6,34 @@ import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import ProcessSettingTable from './process-setting-table';
 
-const ProcessingSetting = ({ processingData, governorates }) => {
+const ProcessingSetting = () => {
   const { t } = useTranslation(['translation']);
   const [tabData, setTabData] = useState();
-  const [universities, setUniversities] = useState();
 
   useEffect(() => {
-    if (!universities) {
-      setUniversities(processingData.universities);
-    }
-    if (universities && governorates) {
-      setTabData([
-        {
-          name: 'نظامي',
-          certificate_type: 1,
-          componant: (
-            <ProcessSettingTable
-              universities={universities}
-              governorates={governorates}
-            />
-          )
-        },
-        {
-          name: 'اجنبية',
-          certificate_type: 3,
-          componant: (
-            <ProcessSettingTable
-              universities={universities}
-              governorates={governorates}
-            />
-          )
-        },
-        {
-          name: 'معيدين',
-          certificate_type: 2,
-          componant: (
-            <ProcessSettingTable
-              universities={universities}
-              governorates={governorates}
-            />
-          )
-        },
-        {
-          name: 'داخلي',
-          certificate_type: 4,
-          componant: <div>test</div>
-        }
-      ]);
-    }
-  }, [processingData, governorates, universities]);
+    setTabData([
+      {
+        name: 'نظامي',
+        certificate_type: 1,
+        componant: <ProcessSettingTable key={'regular'} certificate_type={1} />
+      },
+      {
+        name: 'اجنبية',
+        certificate_type: 3,
+        componant: <ProcessSettingTable key={'forign'} certificate_type={3} />
+      },
+      {
+        name: 'معيدين',
+        certificate_type: 2,
+        componant: <ProcessSettingTable key={'TA'} certificate_type={2} />
+      },
+      {
+        name: 'داخلي',
+        certificate_type: 4,
+        componant: <ProcessSettingTable key={'inner'} certificate_type={4} />
+      }
+    ]);
+  }, []);
 
   return (
     <div className="grid grid-cols-12 p-5 gap-4">
@@ -65,7 +44,7 @@ const ProcessingSetting = ({ processingData, governorates }) => {
         <span className="px-2">{t('processingSettings')}</span>
       </div>
       <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-        {tabData && <Tab tabs={tabData} />}
+        {tabData && <Tab tabs={tabData} confirm={true} />}
       </div>
     </div>
   );

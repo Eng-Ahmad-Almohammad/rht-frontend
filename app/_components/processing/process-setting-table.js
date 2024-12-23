@@ -2,24 +2,107 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import Button from '@/app/_components/button';
+import { GetProcessSettings, UpdateProcessSettings } from '@/lib/actions';
+import { toast, ToastContainer } from 'react-toastify';
+import useNavigationWarning from './useNavigationWarning';
+import { signOut } from 'next-auth/react';
 
-const ProcessSettingTable = ({ universities, governorates }) => {
-  const { t, i18n } = useTranslation(['translation']);
+const ProcessSettingTable = ({ certificate_type }) => {
+  const { t } = useTranslation(['translation']);
   const [totalSeats, setTotalSeats] = useState();
+  const [totalSeatsSum, setTotalSeatsSum] = useState(0);
+  const [calculatedTotalSeatsSum, setCalculatedTotalSeatsSum] = useState(0);
   const [totalRate, setTotalRate] = useState(0);
+  const [universities, setUniversities] = useState(0);
+  const [governorates, setGovernorates] = useState(0);
   const [refresh, setRefresh] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const typingTimeout = useRef(null);
 
-  const local = i18n.language;
+  useNavigationWarning(true);
 
-  const handleChange = (e, un, index, field) => {
+  const calculateSeats = async universities => {
+    let totalSeatsTemp = 0;
+    const totalSeatsArray = [];
+    await Promise.all(
+      universities.map(major => {
+        Object.keys(major).map(key => {
+          if (
+            key !== 'totalseats' &&
+            key !== 'major_id' &&
+            key !== 'major_name_ar' &&
+            key !== 'university_name'
+          ) {
+            totalSeatsTemp += major[key];
+          }
+        });
+        totalSeatsArray.push(totalSeatsTemp);
+        totalSeatsTemp = 0;
+      })
+    );
+    setTotalSeats(totalSeatsArray);
+    return totalSeatsArray;
+  };
+
+  const calculateRate = async governorates => {
+    let totalRateTemp = 0;
+    await Promise.all(
+      governorates.map(item => {
+        if (item.rate) {
+          totalRateTemp += item.rate;
+        }
+      })
+    );
+    setTotalRate(totalRateTemp);
+  };
+
+  const calculateTotalSeats = async (universities, totalSeatsArray) => {
+    let totalSeatsTemp = 0;
+    let calculatedTotalSeatsTemp = 0;
+    await Promise.all(
+      universities.map((major, index) => {
+        totalSeatsTemp += major.totalseats;
+        calculatedTotalSeatsTemp += totalSeatsArray[index];
+        index += 1;
+      })
+    );
+    setTotalSeatsSum(totalSeatsTemp);
+    setCalculatedTotalSeatsSum(calculatedTotalSeatsTemp);
+  };
+
+  const getUniversities = async () => {
+    const response = await GetProcessSettings(certificate_type);
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+    } else {
+      const { status, responseBody } = response;
+      if (status === 401) {
+        signOut();
+        return;
+      }
+      if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+      } else if (status === 200) {
+        const totalSeatsArray = await calculateSeats(responseBody.universities);
+        await calculateRate(responseBody.governorate);
+        setUniversities(responseBody.universities);
+        setGovernorates(responseBody.governorate);
+        await calculateTotalSeats(responseBody.universities, totalSeatsArray);
+      } else {
+        toast.error(t('contactAdmin'));
+      }
+    }
+  };
+
+  const handleChange = (e, index, field) => {
     if (typingTimeout.current) {
       clearTimeout(typingTimeout.current);
     }
     let totalSeatsTemp = 0;
-    const major = universities[un][index];
-    universities[un][index][field] = Math.max(
+    const major = universities[index];
+    universities[index][field] = Math.max(
       0,
       Math.min(Number(e.target.value), 1000)
     );
@@ -28,30 +111,32 @@ const ProcessSettingTable = ({ universities, governorates }) => {
         if (
           key !== 'totalseats' &&
           key !== 'major_id' &&
-          key !== 'major_name_ar'
+          key !== 'major_name_ar' &&
+          key !== 'university_name'
         ) {
           totalSeatsTemp += major[key];
         }
       });
       totalSeats[index] = totalSeatsTemp;
       totalSeatsTemp = 0;
+      calculateTotalSeats(universities, totalSeats);
       setRefresh(previous => !previous);
-    }, 500);
+    }, 350);
     setRefresh(previous => !previous);
   };
 
-  const handleSeatsChange = (e, un, index, gover) => {
+  const handleSeatsChange = (e, index, gover) => {
     if (typingTimeout.current) {
       clearTimeout(typingTimeout.current);
     }
     let totalSeatsTemp = 0;
     const rate = governorates.map(value => {
-      if (value.id in universities[un][index]) {
+      if (value.id in universities[index]) {
         return value;
       }
       return null;
     });
-    universities[un][index][gover] = Math.max(
+    universities[index][gover] = Math.max(
       0,
       Math.min(Math.floor(Number(e.target.value)), 1000)
     );
@@ -59,22 +144,21 @@ const ProcessSettingTable = ({ universities, governorates }) => {
       if (rate) {
         rate.map(value => {
           if (value?.rate) {
-            universities[un][index][value.id] = Math.max(
+            universities[index][value.id] = Math.max(
               0,
               Math.min(
-                Math.floor(
-                  (universities[un][index][gover] * value?.rate) / 100
-                ),
+                Math.floor((universities[index][gover] * value?.rate) / 100),
                 1000
               )
             );
-            totalSeatsTemp += universities[un][index][value.id];
+            totalSeatsTemp += universities[index][value.id];
           }
         });
       }
       totalSeats[index] = totalSeatsTemp;
+      calculateTotalSeats(universities, totalSeats);
       setRefresh(previous => !previous);
-    }, 500);
+    }, 350);
     setRefresh(previous => !previous);
   };
 
@@ -98,213 +182,253 @@ const ProcessSettingTable = ({ universities, governorates }) => {
         }
       });
       setTotalRate(totalRateTemp);
-      Object.keys(universities).map(university => {
-        universities[university].map((item, itemIndex) => {
-          if (item['totalseats']) {
-            item[governorates[index].id] = Math.floor(
-              (governorates[index]['rate'] * item['totalseats']) / 100
-            );
-            Object.keys(item).map(key => {
-              if (
-                key !== 'totalseats' &&
-                key !== 'major_id' &&
-                key !== 'major_name_ar'
-              ) {
-                totalSeatsTemp += item[key];
-              }
-            });
-            totalSeats[itemIndex] = totalSeatsTemp;
-            totalSeatsTemp = 0;
-          }
-        });
+      universities.map((item, itemIndex) => {
+        if (item['totalseats']) {
+          item[governorates[index].id] = Math.floor(
+            (governorates[index]['rate'] * item['totalseats']) / 100
+          );
+          Object.keys(item).map(key => {
+            if (
+              key !== 'totalseats' &&
+              key !== 'major_id' &&
+              key !== 'major_name_ar' &&
+              key !== 'university_name'
+            ) {
+              totalSeatsTemp += item[key];
+            }
+          });
+          totalSeats[itemIndex] = totalSeatsTemp;
+          totalSeatsTemp = 0;
+        }
       });
-    }, 500);
-    setRefresh(!refresh);
+      calculateTotalSeats(universities, totalSeats);
+    }, 350);
+    return setRefresh(previous => !previous);
+  };
+
+  const handleSave = async () => {
+    setLoading(true);
+    if (totalRate !== 100) {
+      setLoading(false);
+      setError(true);
+      return toast.error(t('notValidRate'));
+    }
+    if (totalSeatsSum !== calculatedTotalSeatsSum) {
+      setLoading(false);
+      setError(true);
+      return toast.error(t('notValidTotalSeats'));
+    }
+    const data = {
+      universities: universities,
+      governorate: governorates
+    };
+    await UpdateProcessSettings(data);
+    return setLoading(false);
   };
 
   useEffect(() => {
+    setError(false);
     if (!totalSeats) {
       setTotalSeats([]);
     }
+
+    if (!universities) {
+      getUniversities();
+    }
+
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 200);
     };
 
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [refresh, universities]);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [refresh]);
 
   if (!universities || !governorates || !totalSeats) {
-    return <LoadingOverlay w={160} h={160} />;
+    return <LoadingOverlay w={'160px'} h={'160px'} />;
   }
 
   return (
-    <div className="w-full border border-gray-300 ">
-      <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-0 z-10">
-        <li className="w-[24vw] text-center  border-r border-gray-300 break-words p-2">
-          {t('majors')}
-        </li>
-        <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
-          {t('totalSeats')}
-        </li>
-        {governorates.map((value, index) => {
+    <>
+      {loading && <LoadingOverlay w="160px" h="160px" />}
+      <div className="w-full border border-gray-300 ">
+        <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-0 z-10">
+          <li className="w-[24vw] text-center  border-r border-gray-300 break-words p-2">
+            {t('majors')}
+          </li>
+          <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
+            {t('totalSeats')}
+          </li>
+          {governorates.map((value, index) => {
+            return (
+              <React.Fragment key={`column-${index}`}>
+                <li className="flex-1 text-center border-r border-gray-300 break-words p-2">
+                  {value.name}
+                </li>
+              </React.Fragment>
+            );
+          })}
+          <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
+            {t('total')}
+          </li>
+        </ul>
+        <ul
+          className={`flex border-b border-gray-300 sticky top-16 z-10 transition-colors duration-300 ${
+            isScrolled ? 'bg-gray-200' : 'bg-transparent'
+          }`}
+        >
+          <li className="w-[24vw] text-center  border-r border-gray-300 break-words p-2">
+            {t('governorateRate')}
+          </li>
+          <li className="flex-1 text-center  border-r border-gray-300 break-words p-2" />
+          {governorates.map((value, index) => {
+            return (
+              <React.Fragment key={`rate-${index}`}>
+                <li className="flex-1 text-center relative border-r border-gray-300 break-words p-2 flex justify-center content-center">
+                  <span className="absolute right-0 top-0 text-[9px]">%</span>
+                  <input
+                    dir="ltr"
+                    min="0"
+                    max="100"
+                    onFocus={e => e.target.select()}
+                    onChange={e => {
+                      handleRateChange(e, index);
+                    }}
+                    type="number"
+                    value={governorates[index]?.rate || 0}
+                    key={`rate-${index}`}
+                    className="w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer text-left"
+                  />
+                </li>
+              </React.Fragment>
+            );
+          })}
+          <li className="flex-1 text-center relative border-r border-gray-300 break-words p-2 flex justify-center content-center">
+            <span
+              className={`absolute right-3 top-3 ${totalRate !== 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
+            >
+              %
+            </span>
+            <input
+              dir="ltr"
+              disabled
+              type="number"
+              value={totalRate || 0}
+              className={`w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-not-allowed bg-secondary-gray text-left ${error ? 'border-2 border-red-400' : ''} ${totalRate !== 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
+            />
+          </li>
+        </ul>
+        {universities.map((universityKey, index) => {
+          if (!totalSeats[index] && totalSeats[index] !== 0) {
+            totalSeats.push(0);
+          }
           return (
-            <React.Fragment key={`column-${index}`}>
-              {value.code !== '72' &&
-                value.code !== '99' &&
-                value.code !== '0' &&
-                value.code !== '81' &&
-                value.code !== '91' &&
-                value.code !== '73' &&
-                value.code !== '71' &&
-                value.code !== '15' && (
-                  <li className="flex-1 text-center border-r border-gray-300 break-words p-2">
-                    {local === 'ar' ? value.name_ar : value.name_en}
-                  </li>
-                )}
-            </React.Fragment>
-          );
-        })}
-        <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
-          {t('total')}
-        </li>
-      </ul>
-      <ul
-        className={`flex border-b border-gray-300 sticky top-16 z-10 transition-colors duration-300 ${
-          isScrolled ? 'bg-gray-200' : 'bg-transparent'
-        }`}
-      >
-        <li className="w-[24vw] text-center  border-r border-gray-300 break-words p-2">
-          {t('governorateRate')}
-        </li>
-        <li className="flex-1 text-center  border-r border-gray-300 break-words p-2" />
-        {governorates.map((value, index) => {
-          return (
-            <React.Fragment key={`rate-${index}`}>
-              {value.code !== '72' &&
-                value.code !== '99' &&
-                value.code !== '0' &&
-                value.code !== '81' &&
-                value.code !== '91' &&
-                value.code !== '73' &&
-                value.code !== '71' &&
-                value.code !== '15' && (
-                  <li className="flex-1 text-center relative border-r border-gray-300 break-words p-2 flex justify-center content-center">
-                    <span className="absolute right-3 top-3">%</span>
-                    <input
-                      min="0"
-                      max="100"
-                      onChange={e => {
-                        handleRateChange(e, index);
-                      }}
-                      type="number"
-                      value={governorates[index]?.rate || 0}
-                      key={`rate-${index}`}
-                      className="w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer text-left"
-                    />
-                  </li>
-                )}
-            </React.Fragment>
-          );
-        })}
-        <li className="flex-1 text-center relative border-r border-gray-300 break-words p-2 flex justify-center content-center">
-          <span
-            className={`absolute right-3 top-3 ${totalRate > 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
-          >
-            %
-          </span>
-          <input
-            disabled
-            type="number"
-            value={totalRate || 0}
-            className={`w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-not-allowed bg-secondary-gray text-left ${totalRate > 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
-          />
-        </li>
-      </ul>
-      {Object.keys(universities).map((universityKey, index) => {
-        const universityData = universities[universityKey];
-
-        return (
-          <ul key={`un-${index}`} className="flex border-b border-gray-300">
-            <ul className="flex flex-col flex-1">
-              {universityData.map((cell, cellIndex) => {
-                if (!totalSeats[cellIndex] && totalSeats[cellIndex] !== 0) {
-                  totalSeats.push(0);
-                }
+            <ul key={`un-${index}`} className="flex border-b border-gray-300">
+              {Object.keys(universityKey).map((cell, cellIndex) => {
                 return (
-                  <ul
-                    key={`row-${index}-${cellIndex}`}
-                    className="flex border-b"
-                  >
-                    {Object.keys(cell).map((cell2, cellIndex2) => {
-                      return (
-                        cell2 !== 'major_id' && (
-                          <li
-                            key={`cell-${cellIndex2}`}
-                            className={`${
-                              cellIndex2 === 1 ? 'w-[24vw]' : 'flex-1'
-                            } relative border-r border-gray-300 break-words p-2 flex items-center`}
-                          >
-                            {cellIndex2 === 1 ? (
-                              `${universityKey} : ${cell[cell2]}`
-                            ) : cellIndex2 === 2 ? (
-                              <input
-                                min="0"
-                                max="1000"
-                                type="number"
-                                onChange={e => {
-                                  handleSeatsChange(
-                                    e,
-                                    universityKey,
-                                    cellIndex,
-                                    cell2
-                                  );
-                                }}
-                                value={cell[cell2]}
-                                key={`cell-${cellIndex2}`}
-                                className="w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer"
-                              />
-                            ) : (
-                              <input
-                                min="0"
-                                max="1000"
-                                type="number"
-                                onChange={e => {
-                                  handleChange(
-                                    e,
-                                    universityKey,
-                                    cellIndex,
-                                    cell2
-                                  );
-                                }}
-                                value={cell[cell2]}
-                                key={`cell-${cellIndex2}`}
-                                className="w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer"
-                              />
-                            )}
-                          </li>
-                        )
-                      );
-                    })}
-                    <li className="flex-1 relative border-r border-gray-300 break-words p-2 flex items-center">
-                      <input
-                        type="number"
-                        value={totalSeats[cellIndex] || 0}
-                        disabled
-                        className="w-full h-full p-1 m-0 border-2 border-gray-400 no-arrows cursor-not-allowed bg-secondary-gray"
-                      />
+                  cell !== 'major_id' &&
+                  cell !== 'university_name' && (
+                    <li
+                      key={`cell-${cellIndex}`}
+                      className={`${
+                        cellIndex === 1 ? 'w-[24vw]' : 'flex-1'
+                      } relative border-r border-gray-300 break-words p-2 flex items-center`}
+                    >
+                      {cellIndex === 1 ? (
+                        `${universityKey['university_name']} : ${universityKey[cell]}`
+                      ) : cellIndex === 2 ? (
+                        <input
+                          dir="ltr"
+                          min="0"
+                          max="1000"
+                          type="number"
+                          onFocus={e => e.target.select()}
+                          onChange={e => {
+                            handleSeatsChange(e, index, cell);
+                          }}
+                          value={universityKey[cell]}
+                          key={`cell-${cellIndex}`}
+                          className="w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer"
+                        />
+                      ) : (
+                        <input
+                          dir="ltr"
+                          min="0"
+                          max="1000"
+                          type="number"
+                          onFocus={e => e.target.select()}
+                          onChange={e => {
+                            handleChange(e, index, cell);
+                          }}
+                          value={universityKey[cell]}
+                          key={`cell-${cellIndex}`}
+                          className="w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer ltr"
+                        />
+                      )}
                     </li>
-                  </ul>
+                  )
                 );
               })}
+              <li className="flex-1 relative border-r border-gray-300 break-words p-2 flex items-center">
+                <input
+                  dir="ltr"
+                  disabled
+                  type="number"
+                  value={totalSeats[index] || 0}
+                  className="w-full h-full p-1 m-0 border-2 border-gray-400 no-arrows cursor-not-allowed bg-secondary-gray"
+                />
+              </li>
             </ul>
-          </ul>
-        );
-      })}
-      <div className="bg-[#6d6d6dad] sticky bottom-0 z-10 flex justify-end">
-        <Button btnType="button">{t('save')}</Button>
+          );
+        })}
+        <ul className="flex border-b border-gray-300">
+          <li className="w-[24vw] text-center  border-r border-gray-300 break-words p-2">
+            {t('totalEnteredSeats')}
+          </li>
+          <li className="flex-1 relative border-r border-gray-300 break-words p-2 flex items-center">
+            <input
+              dir="ltr"
+              disabled
+              type="number"
+              value={totalSeatsSum || 0}
+              className={`w-full h-full p-1 m-0 border-2 border-gray-400 no-arrows cursor-not-allowed bg-secondary-gray ${error ? 'border-2 border-red-400' : ''}  ${totalSeatsSum !== calculatedTotalSeatsSum ? 'text-red-600' : totalSeatsSum === calculatedTotalSeatsSum ? 'text-green-600' : ''}`}
+            />
+          </li>
+          <li className="w-[24vw] text-center  border-r border-gray-300 break-words p-2">
+            {t('calculatedTotalSeats')}
+          </li>
+          <li className="flex-1 relative border-r border-gray-300 break-words p-2 flex items-center">
+            <input
+              dir="ltr"
+              disabled
+              type="number"
+              value={calculatedTotalSeatsSum || 0}
+              className={`w-full h-full p-1 m-0 border-2 border-gray-400 no-arrows cursor-not-allowed bg-secondary-gray ${error ? 'border-2 border-red-400' : ''} ${totalSeatsSum !== calculatedTotalSeatsSum ? 'text-red-600' : totalSeatsSum === calculatedTotalSeatsSum ? 'text-green-600' : ''}`}
+            />
+          </li>
+        </ul>
+        <div className="bg-[#6d6d6dad] sticky bottom-0 z-10 flex justify-end">
+          <Button btnType="button" onClick={handleSave}>
+            {t('save')}
+          </Button>
+        </div>
       </div>
-    </div>
+      <ToastContainer
+        position="top-center"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
+    </>
   );
 };
 

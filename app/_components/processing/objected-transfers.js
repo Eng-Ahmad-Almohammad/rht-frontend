@@ -105,12 +105,12 @@ const ObjectedTransfers = ({ certificate_type }) => {
   }, [certificate_type, currentPage]);
 
   if (!parsedData) {
-    return <LoadingOverlay />;
+    return <LoadingOverlay w={'160px'} h={'160px'} />;
   }
 
   return (
     <>
-      {loading && <LoadingOverlay width={50} height={25} />}
+      {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
       {parsedData ? (
         <>
           <Button>{t('startTransfers')}</Button>
