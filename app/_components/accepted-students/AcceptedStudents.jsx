@@ -22,6 +22,12 @@ const AcceptedStudents = () => {
   const [pageSize, setPageSize] = useState(100);
   const [currentPage, setCurrentPage] = useState(1);
   const [rows, setRows] = useState(1);
+  const [filters, setFilters] = useState({
+    national_number: '',
+    full_name_ar: '',
+    full_name_en: ''
+  });
+  const [debouncedValue, setDebouncedValue] = useState(filters);
 
   const parseData = data => {
     return data.map(v => {
@@ -57,7 +63,8 @@ const AcceptedStudents = () => {
   const handleAcceptedStudents = async () => {
     const response = await getAcceptedStudents(
       (currentPage - 1) * pageSize,
-      pageSize
+      100,
+      filters
     );
     if (response === null) {
       toast.error(t('somethingWentWring'));
@@ -74,7 +81,7 @@ const AcceptedStudents = () => {
         const data = parseData(responseBody.results);
         setRows(data);
         setTotalCount(responseBody.count);
-        setPageSize(data.length);
+        setPageSize(100);
       } else {
         toast.error(t('contactAdmin'));
       }
@@ -83,7 +90,20 @@ const AcceptedStudents = () => {
 
   useEffect(() => {
     handleAcceptedStudents();
-  }, [currentPage, syncData]);
+    if (debouncedValue) {
+      handleAcceptedStudents();
+    }
+  }, [currentPage, syncData, debouncedValue]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(filters);
+      setCurrentPage(0);
+    }, 1000);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters]);
 
   const handleRecoveryStudents = async () => {
     const response = await recoveryStudents();
@@ -131,7 +151,19 @@ const AcceptedStudents = () => {
       }
     }
   };
+  const handleInputChange = e => {
+    const value = e.target.value;
 
+    // Check if the input contains Arabic characters
+    const isArabic = /[\u0600-\u06FF]/.test(value);
+
+    // Update the filters state dynamically based on the detected language
+    setFilters(prev => ({
+      ...prev,
+      full_name_ar: isArabic ? value : '',
+      full_name_en: isArabic ? '' : value
+    }));
+  };
   return (
     <>
       {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
@@ -142,10 +174,30 @@ const AcceptedStudents = () => {
           </span>
           <span className="px-2">{t('acceptedStudents')}</span>
         </div>
-        <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-          <Button btnType="button" onClick={handleGetConfigurations}>
-            {t('recovery')}
-          </Button>
+        <div className="bg-white col-start-1 col-span-12 rounded-md p-3">
+          <div className="flex flex-row items-center gap-4">
+            <input
+              type="search"
+              placeholder={t('searchByNationalNumber')}
+              className="border border-primary-darkGreen rounded-md p-2 w-full"
+              onChange={e =>
+                setFilters(prev => ({
+                  ...prev,
+                  national_number: e.target.value
+                }))
+              }
+            />
+            <input
+              type="search"
+              placeholder={t('searchByStudentName')}
+              className="border border-primary-darkGreen rounded-md p-2 w-full"
+              onChange={handleInputChange}
+            />
+            <Button btnType="button" onClick={handleGetConfigurations}>
+              {t('recovery')}
+            </Button>
+          </div>
+
           <Table
             rows={rows}
             columns={[
