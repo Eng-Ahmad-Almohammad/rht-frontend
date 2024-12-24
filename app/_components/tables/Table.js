@@ -48,36 +48,16 @@ const ListTable = ({ columns, rows }) => {
                   >
                     <ul className="h-full px-[5px] content-center">
                       {typeof cell === 'object' && cell !== null ? (
-                        Object.keys(cell).map((key1, cellIndex) => {
-                          const cell1 = cell[key1];
-
+                        Object.keys(cell).map((key, cellIndex) => {
                           return (
-                            // eslint-disable-next-line no-unused-expressions
-                            typeof cell1 === 'object' && cell1 !== null ? (
-                              <ul className="h-full px-[5px] content-center">
-                                {Object.keys(cell1).map((key2, cellIndex1) => {
-                                  return (
-                                    <li
-                                      key={`cell-${rowIndex}-${cellIndex}-${cellIndex1}`}
-                                      className={`${
-                                        isActionColumn ? 'flex-1' : 'flex-1'
-                                      } text-center p-2 border-gray-300  table-cells break-words`}
-                                    >
-                                      {cell1[key2]}
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            ) : (
-                              <li
-                                key={`cell-${rowIndex}-${cellIndex}`}
-                                className={`${
-                                  isActionColumn ? 'flex-1' : 'flex-1'
-                                } text-center p-2 border-gray-300  table-cells break-words`}
-                              >
-                                {cell1}
-                              </li>
-                            )
+                            <li
+                              key={`cell-${rowIndex}-${cellIndex}`}
+                              className={`${
+                                isActionColumn ? 'flex-1' : 'flex-1'
+                              } text-center p-2 border-gray-300  table-cells break-words`}
+                            >
+                              {cell[key]}
+                            </li>
                           );
                         })
                       ) : (

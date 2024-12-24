@@ -111,6 +111,7 @@ const SimilarMajors = ({ id }) => {
   };
   // eslint-disable-next-line consistent-return
   const handleSubmit = async () => {
+    console.log(items)
     const data = prepareData();
     const response = await createOrUpdateMajors(JSON.stringify(data));
     if (response === null) {

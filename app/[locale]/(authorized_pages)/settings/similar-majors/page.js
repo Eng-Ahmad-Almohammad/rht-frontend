@@ -9,6 +9,7 @@ import { signOut } from 'next-auth/react';
 import Loading from '@/app/_components/Loading';
 import Pagination from '@/app/_components/Pagination';
 import Link from 'next/link';
+import SimilarMajorsTable from '@/app/_components/similar-majors/SimilarMajorsTable';
 
 const Page = () => {
   const { t, i18n } = useTranslation(['translation']);
@@ -19,66 +20,19 @@ const Page = () => {
   const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // const parseData = data => {
-  //   return data.map(v => {
-  //     return [
-  //       v?.national_number,
-  //       i18n.language === 'ar' ? v?.full_name_ar : v?.full_name_en,
-  //       i18n.language === 'ar'
-  //         ? v?.certificate_type?.name_ar
-  //         : v?.certificate_type?.name_en,
-  //       i18n.language === 'ar'
-  //         ? v?.original_gov?.name_ar
-  //         : v?.original_gov?.name_en,
-  //       i18n.language === 'ar'
-  //         ? v?.residant_gov?.name_ar
-  //         : v?.residant_gov?.name_en,
-
-  //       v?.score === 'None' ? '' : v.score,
-  //       i18n.language === 'ar'
-  //         ? v?.university?.name_ar
-  //         : v?.university?.name_en,
-  //       i18n.language === 'ar' ? v?.major?.name_ar : v?.major?.name_en,
-  //       i18n.language === 'ar' ? v?.gender?.name_ar : v?.gender?.name_en,
-  //       i18n.language === 'ar' ? v?.religion?.name_ar : v?.religion?.name_en,
-  //       v?.beneficiary,
-  //       i18n.language === 'ar'
-  //         ? v?.high_school_certificate?.name_ar
-  //         : v?.high_school_certificate?.name_en,
-  //       v?.phone_number
-  //     ];
-  //   });
-  // };
-
   const parseData = (data, locale) => {
-    // const groupedData = data.map(unv => {
-    //   return [
-    //     locale === 'ar' ? unv.university.name_ar : unv.university.name_en,
-    //     unv.university.groups.map(group => group.code),
-    //     unv.university.groups.map(group =>
-    //       group.majors.map(major =>
-    //         locale === 'ar' ? major.name_ar : major.name_en
-    //       )
-    //     )
-    //   ];
-    // });
-    const groupedData = [
-      [
-        'Unversity name',
-        { x: '1', y: '2' },
-        {
-          x: {
-            x1: 'm1',
-            x2: 'm2'
-          },
-          y: {
-            y1: 'm3',
-            y2: 'm4'
-          }
-        }
-      ]
-    ];
-    console.log(groupedData);
+    const groupedData = data.map(unv => {
+      return [
+        locale === 'ar' ? unv.university.name_ar : unv.university.name_en,
+        unv.university.groups.map(group => group.code),
+        unv.university.groups.map(group =>
+          group.majors.map(major =>
+            locale === 'ar' ? major.name_ar : major.name_en
+          )
+        )
+      ];
+    });
+
     return groupedData;
   };
 
@@ -139,7 +93,7 @@ const Page = () => {
                 {t('create')}
               </Link>
             </div>
-            <Table
+            <SimilarMajorsTable
               rows={rows}
               columns={[t('university'), t('group'), t('major')]}
             />
