@@ -150,7 +150,7 @@ const Page = () => {
     <>
       {loading ? (
         <div className="h-[92vh] flex justify-center items-center">
-          <LoadingOverlay />
+          <LoadingOverlay w={'160px'} h={'160px'} />
         </div>
       ) : (
         <>

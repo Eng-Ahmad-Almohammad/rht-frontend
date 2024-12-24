@@ -1,70 +1,55 @@
 'use client';
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const TableHead = ({ columns }) => {
-  const governorates =
-    columns[0]?.majors[0]?.process_settings[0]?.process_governorates.map(
-      gov => gov.governorate
-    ) || [];
+  const { i18n } = useTranslation(['translation']);
+
+  const local = i18n.language;
   return (
-    <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 min-w-fit whitespace-nowrap">
-      <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
-        الجامعة
-      </li>
-      <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
+    <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-0 z-10">
+      <li className="w-[24vw] text-center  border-r border-gray-300 break-words p-2">
         التخصص
       </li>
       <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
         المقاعد الكلية
       </li>
-      {governorates.map((value, index) => {
+      {columns.map((value, index) => {
         return (
-          <li
-            key={`column-${index}`}
-            className="flex-1 text-center  border-r border-gray-300 break-words p-2"
-          >
-            {value.name_ar}
-          </li>
+          <React.Fragment key={`column-${index}`}>
+            {value.code !== '72' &&
+              value.code !== '99' &&
+              value.code !== '0' &&
+              value.code !== '81' &&
+              value.code !== '91' &&
+              value.code !== '73' &&
+              value.code !== '71' &&
+              value.code !== '15' && (
+                <li className="flex-1 text-center border-r border-gray-300 break-words p-2">
+                  {local === 'ar' ? value.name_ar : value.name_en}
+                </li>
+              )}
+          </React.Fragment>
         );
       })}
-    </ul>
-  );
-};
-
-const TableRowHead = ({ children }) => {
-  return (
-    <li className="flex border-b border-gray-300 hover:bg-secondary-hoverGray items-stretch">
-      {children}
-    </li>
-  );
-};
-
-const TableRow = ({ ...props }) => {
-  return (
-    <ul
-      {...props}
-      className="flex border-b border-gray-300 hover:bg-secondary-hoverGray items-stretch"
-    >
-      <TableRowHead>UN</TableRowHead>
-      <li className="flex-1 text-center  border-r border-gray-300  table-cells break-words">
-        <ul>
-          <li>test</li>
-        </ul>
-        <ul>
-          <li>test</li>
-        </ul>
+      <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
+        المجموع
       </li>
     </ul>
   );
 };
 
-const EditableTable = ({ children }) => {
+const TableRow = ({ children, ...props }) => {
   return (
-    <div className="w-full border border-gray-300 overflow-x-scroll">
+    <ul {...props} className="flex border-b border-gray-300">
       {children}
-    </div>
+    </ul>
   );
+};
+
+const EditableTable = ({ children }) => {
+  return <div className="w-full border border-gray-300 ">{children}</div>;
 };
 
 EditableTable.Head = TableHead;

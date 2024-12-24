@@ -100,7 +100,7 @@ const Page = () => {
   return (
     <>
       <div className="grid grid-cols-12 p-5 gap-4">
-        {loading && <LoadingOverlay />}
+        {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
         <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
           <span>
             <Image src="/home.png" width={25} height={25} alt="logo" />

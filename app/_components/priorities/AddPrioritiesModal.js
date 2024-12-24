@@ -191,7 +191,7 @@ const AddPrioritiesModal = ({
       onClose={() => handleClose()}
       className="relative z-10"
     >
-      {loading && <LoadingOverlay />}
+      {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
       <DialogBackdrop
         transition
         className="fixed inset-0 bg-gray-500/75 transition-opacity"

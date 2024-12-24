@@ -11,6 +11,7 @@ p {
   font-weight: 400;
   line-height: 1.75;
 }
+
 html,
 body {
   width: 100vh;
@@ -18,10 +19,22 @@ body {
   padding: 0;
   font-family: Arial, sans-serif;
 }
+
 .table-cells {
   word-wrap: break-word;
   word-break: break-word;
 }
+
 .university-item {
   transition: transform 0.3s ease-in-out;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
 }

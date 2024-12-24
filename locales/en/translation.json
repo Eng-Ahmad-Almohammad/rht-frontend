@@ -190,5 +190,13 @@
   "failedToDeleteNotificationTemplate": "Failed to delete notification template",
   "notificationTemplateHasBeenDeletedSuccessfully": "Notification template has been deleted successfully",
   "deleteNotificationTemplate": "Delete Notification Template",
-  "confirmationDeleteNotificationTemplate": "Are you sure you want to delete the notification template?"
+  "confirmationDeleteNotificationTemplate": "Are you sure you want to delete the notification template?",
+  "governorateRate": "Rate",
+  "majors": "Majors",
+  "total": "Total",
+  "totalSeats": "Total Seats",
+  "totalEnteredSeats": "Total Entered Seats",
+  "calculatedTotalSeats": "Calculated Total Seats",
+  "notValidRate": "Total Rate Should be 100%",
+  "notValidTotalSeats": "Entered Seats Should Equal to Total Seats"
 }

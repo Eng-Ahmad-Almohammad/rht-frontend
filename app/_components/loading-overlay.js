@@ -1,4 +1,4 @@
-const LoadingOverlay = ({ w = '100px', h = '100px' }) => {
+const LoadingOverlay = ({ w = '160px', h = '160px' }) => {
   return (
     <div className="fixed too-0 bottom-0 right-0 left-0 z-50 flex flex-col items-center justify-center bg-secondary-overlay h-full">
       <div

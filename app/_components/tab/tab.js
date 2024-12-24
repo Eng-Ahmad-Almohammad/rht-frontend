@@ -1,12 +1,24 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const Tab = ({ tabs }) => {
+const Tab = ({ tabs, confirm = false }) => {
   const [activeTab, setActiveTab] = useState(0);
   const { t } = useTranslation(['translation']);
 
   const handelTabClick = index => {
-    setActiveTab(index);
+    if (confirm) {
+      const shouldAllowChange = window.confirm(
+        'Are you sure you want to switch tabs? Your changes may be lost.'
+      );
+      if (shouldAllowChange) {
+        setActiveTab(index);
+        return true;
+      }
+      return false;
+    } else {
+      setActiveTab(index);
+      return true;
+    }
   };
 
   return (
