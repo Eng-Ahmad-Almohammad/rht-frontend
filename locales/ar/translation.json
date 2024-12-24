@@ -202,5 +202,6 @@
   "notValidRate": "يجب ان يكون مجموع النسب يعادل 100%",
   "notValidTotalSeats": "يجب ان يكون مجموع المقاعد المدخلة يعادل مجموع المقاعد الناتجة",
   "searchByNationalNumber": "البحث بالرقم الوطني",
-  "searchByUserName": "البحث باسم المستخدم"
+  "searchByUserName": "البحث باسم المستخدم",
+  "searchByStudentName": "البحث باسم الطالب"
 }

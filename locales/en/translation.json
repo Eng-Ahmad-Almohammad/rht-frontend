@@ -200,5 +200,6 @@
   "notValidRate": "Total Rate Should be 100%",
   "notValidTotalSeats": "Entered Seats Should Equal to Total Seats",
   "searchByNationalNumber": "Search by National Number",
-  "searchByUserName": "Search by User Name"
+  "searchByUserName": "Search by User Name",
+  "searchByStudentName": "Search by Full Name"
 }
