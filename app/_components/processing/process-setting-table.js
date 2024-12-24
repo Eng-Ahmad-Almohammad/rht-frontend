@@ -222,7 +222,7 @@ const ProcessSettingTable = ({ certificate_type }) => {
       universities: universities,
       governorate: governorates
     };
-    await UpdateProcessSettings(data);
+    await UpdateProcessSettings(data, certificate_type);
     return setLoading(false);
   };
 
