@@ -214,5 +214,8 @@
   "majorDetails": "معلومات التخصص",
   "majorNameArabic": "اسم التخصص (عربي)",
   "majorNameEnglish": "اسم التخصص (انجليزي)",
-  "majorCode": "رمز التخصص"
+  "majorCode": "رمز التخصص",
+  "unauthorizedAccess": "دخول غير مصرح به",
+  "unauthorizedAccessMSG": "تم رفض الوصول، إذا كنت تعتقد أن هذا خطأ، يرجى التواصل مع مسؤول النظام",
+  "returnHome": "العودة إلى الصفحة الرئيسية"
 }

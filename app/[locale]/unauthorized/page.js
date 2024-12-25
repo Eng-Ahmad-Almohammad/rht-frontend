@@ -1,7 +1,12 @@
+'use client';
+
 import Button from '@/app/_components/button';
 import Image from 'next/image';
+import { useTranslation } from 'react-i18next';
 
 const Unauthorized = () => {
+  const { t } = useTranslation('translation');
+
   return (
     <div className="h-[100vh] content-center text-center bg-gray-200">
       <div>
@@ -12,15 +17,12 @@ const Unauthorized = () => {
           height={394}
           className="m-auto"
         />
-        <h2 className="m-2 text-lg font-semibold">Unauthorized Access</h2>
-        <p>
-          Access denied, if you believe this is an error, contact the system
-          administrator
-        </p>
+        <h2 className="m-2 text-lg font-semibold">{t('unauthorizedAccess')}</h2>
+        <p>{t('unauthorizedAccessMSG')}</p>
       </div>
       <div className="relative">
         <Button btnType="link" url="/">
-          Return Home
+          {t('returnHome')}
         </Button>
       </div>
     </div>
