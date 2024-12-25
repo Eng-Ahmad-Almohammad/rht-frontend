@@ -209,5 +209,9 @@
   "addGroup": " + إضافة مجموعة",
   "groupsUpdated": "تم تحديث المجموعات",
   "major": "التخصص",
-  "groupIsEmpty": "لا يمكن للمجموعة أن تكون فارغة"
+  "groupIsEmpty": "لا يمكن للمجموعة أن تكون فارغة",
+  "noChanges": "لا يوجد تغيرات للحفظ",
+  "majorDetails": "معلومات التخصص",
+  "majorNameArabic": "اسم التخصص (عربي)",
+  "majorNameEnglish": "اسم التخصص (انجليزي)"
 }

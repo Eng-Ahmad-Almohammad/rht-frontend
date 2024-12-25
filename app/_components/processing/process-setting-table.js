@@ -2,26 +2,46 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import Button from '@/app/_components/button';
-import { GetProcessSettings, UpdateProcessSettings } from '@/lib/actions';
+import {
+  GetMajorDetails,
+  GetProcessSettings,
+  UpdateProcessSettings
+} from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import useNavigationWarning from './useNavigationWarning';
 import { signOut } from 'next-auth/react';
+import ProcessSettingMajor from './process-setting-major';
 
-const ProcessSettingTable = ({ certificate_type }) => {
+const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
   const { t } = useTranslation(['translation']);
   const [totalSeats, setTotalSeats] = useState();
   const [totalSeatsSum, setTotalSeatsSum] = useState(0);
+  const [openModal, setOpenModal] = useState(false);
   const [calculatedTotalSeatsSum, setCalculatedTotalSeatsSum] = useState(0);
   const [totalRate, setTotalRate] = useState(0);
   const [universities, setUniversities] = useState(0);
   const [governorates, setGovernorates] = useState(0);
   const [refresh, setRefresh] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [majorDetails, setMajorDetails] = useState(false);
+  const [hasLocalChanges, setHasLocalChanges] = useState(false);
   const [error, setError] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const typingTimeout = useRef(null);
 
-  useNavigationWarning(true);
+  useNavigationWarning(hasLocalChanges);
+
+  const handleWheel = event => {
+    event.preventDefault();
+  };
+
+  const showMajorDetails = async major_id => {
+    setLoading(previous => !previous);
+    const majorDetails = await GetMajorDetails(major_id);
+    setMajorDetails(majorDetails.responseBody);
+    setLoading(previous => !previous);
+    setOpenModal(true);
+  };
 
   const calculateSeats = async universities => {
     let totalSeatsTemp = 0;
@@ -120,6 +140,8 @@ const ProcessSettingTable = ({ certificate_type }) => {
       totalSeats[index] = totalSeatsTemp;
       totalSeatsTemp = 0;
       calculateTotalSeats(universities, totalSeats);
+      setHasLocalChanges(true);
+      setHasChanges(true);
       setRefresh(previous => !previous);
     }, 350);
     setRefresh(previous => !previous);
@@ -157,6 +179,8 @@ const ProcessSettingTable = ({ certificate_type }) => {
       }
       totalSeats[index] = totalSeatsTemp;
       calculateTotalSeats(universities, totalSeats);
+      setHasLocalChanges(true);
+      setHasChanges(true);
       setRefresh(previous => !previous);
     }, 350);
     setRefresh(previous => !previous);
@@ -202,28 +226,41 @@ const ProcessSettingTable = ({ certificate_type }) => {
         }
       });
       calculateTotalSeats(universities, totalSeats);
+      setHasLocalChanges(true);
+      setHasChanges(true);
     }, 350);
     return setRefresh(previous => !previous);
   };
 
   const handleSave = async () => {
-    setLoading(true);
-    if (totalRate !== 100) {
-      setLoading(false);
-      setError(true);
-      return toast.error(t('notValidRate'));
+    if (hasLocalChanges) {
+      setLoading(true);
+      if (totalRate !== 100) {
+        setLoading(false);
+        setError(true);
+        return toast.error(t('notValidRate'));
+      }
+      if (totalSeatsSum !== calculatedTotalSeatsSum) {
+        setLoading(false);
+        setError(true);
+        return toast.error(t('notValidTotalSeats'));
+      }
+      const data = {
+        universities: universities,
+        governorate: governorates
+      };
+      const response = await UpdateProcessSettings(data, certificate_type);
+      if (response === null) {
+        setLoading(false);
+        return toast.error(t('somethingWentWring'));
+      } else {
+        setLoading(false);
+        setHasLocalChanges(false);
+        setHasChanges(false);
+        return toast.success(t('settingsHaveBeenSavedSuccessfully'));
+      }
     }
-    if (totalSeatsSum !== calculatedTotalSeatsSum) {
-      setLoading(false);
-      setError(true);
-      return toast.error(t('notValidTotalSeats'));
-    }
-    const data = {
-      universities: universities,
-      governorate: governorates
-    };
-    await UpdateProcessSettings(data, certificate_type);
-    return setLoading(false);
+    return toast.success(t('noChanges'));
   };
 
   useEffect(() => {
@@ -255,6 +292,11 @@ const ProcessSettingTable = ({ certificate_type }) => {
     <>
       {loading && <LoadingOverlay w="160px" h="160px" />}
       <div className="w-full border border-gray-300 ">
+        <ProcessSettingMajor
+          setOpenModal={setOpenModal}
+          openModal={openModal}
+          data={majorDetails}
+        />
         <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-0 z-10">
           <li className="w-[24vw] text-center  border-r border-gray-300 break-words p-2">
             {t('majors')}
@@ -293,6 +335,7 @@ const ProcessSettingTable = ({ certificate_type }) => {
                     dir="ltr"
                     min="0"
                     max="100"
+                    onWheel={handleWheel}
                     onFocus={e => e.target.select()}
                     onChange={e => {
                       handleRateChange(e, index);
@@ -338,13 +381,24 @@ const ProcessSettingTable = ({ certificate_type }) => {
                       } relative border-r border-gray-300 break-words p-2 flex items-center`}
                     >
                       {cellIndex === 1 ? (
-                        `${universityKey['university_name']} : ${universityKey[cell]}`
+                        <ul>
+                          <li
+                            className="hover:underline cursor-pointer hover:text-black/60"
+                            onClick={() =>
+                              showMajorDetails(universityKey.major_id)
+                            }
+                          >
+                            {universityKey['university_name']} :{' '}
+                            {universityKey[cell]}
+                          </li>
+                        </ul>
                       ) : cellIndex === 2 ? (
                         <input
                           dir="ltr"
                           min="0"
                           max="1000"
                           type="number"
+                          onWheel={handleWheel}
                           onFocus={e => e.target.select()}
                           onChange={e => {
                             handleSeatsChange(e, index, cell);
@@ -359,6 +413,7 @@ const ProcessSettingTable = ({ certificate_type }) => {
                           min="0"
                           max="1000"
                           type="number"
+                          onWheel={handleWheel}
                           onFocus={e => e.target.select()}
                           onChange={e => {
                             handleChange(e, index, cell);
