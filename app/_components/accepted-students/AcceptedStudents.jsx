@@ -98,7 +98,7 @@ const AcceptedStudents = () => {
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedValue(filters);
-      setCurrentPage(0);
+      setCurrentPage(1);
     }, 1000);
     return () => {
       clearTimeout(handler);

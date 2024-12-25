@@ -15,7 +15,6 @@ const ProcessingTransfers = () => {
   const { t } = useTranslation(['translation']);
   const [data, setData] = useState();
   const [loading, setLoading] = useState(false);
-  const [syncData, setSyncData] = useState(false);
 
   useEffect(() => {
     setData([
@@ -40,7 +39,7 @@ const ProcessingTransfers = () => {
         componant: <ObjectedTransfers key={4} certificate_type={4} />
       }
     ]);
-  }, [syncData]);
+  }, []);
 
   const createBlob = async blob => {
     return await new Promise(resolve => {
@@ -81,7 +80,7 @@ const ProcessingTransfers = () => {
     } else if (status === 403) {
       toast.error(t('youDoNotHavePermission'));
     } else if (status === 200) {
-      setSyncData(true);
+      window.location.reload();
     } else {
       toast.error(t('contactAdmin'));
     }

@@ -212,5 +212,6 @@
   "noChanges": "No Changes To Save",
   "majorDetails": "Major Details",
   "majorNameArabic": "Major Name (Arabic)",
-  "majorNameEnglish": "Major Name (English)"
+  "majorNameEnglish": "Major Name (English)",
+  "majorCode": "Major code"
 }

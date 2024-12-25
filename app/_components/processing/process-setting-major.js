@@ -23,7 +23,7 @@ const ProcessSettingMajor = ({ setOpenModal, openModal, data }) => {
       <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
         <div className="flex min-h-full items-end justify-center p-4 sm:items-center sm:p-0">
           <DialogPanel className="min-w-[700px] relative transform overflow-hidden rounded-lg bg-white shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
-            <div className="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4 border-b-2 bg-gray-50">
+            <div className="px-4 pb-4 pt-5 sm:p-6 sm:pb-4 border-b-2 bg-gray-50">
               <DialogTitle
                 as="h3"
                 className="text-base font-semibold text-gray-900 "
@@ -48,6 +48,7 @@ const ProcessSettingMajor = ({ setOpenModal, openModal, data }) => {
                   disabled
                 />
               </div>
+
               <div className="flex flex-col">
                 <label className="mb-1">
                   {t('minimumAcceptanceRateReport')}
@@ -74,27 +75,20 @@ const ProcessSettingMajor = ({ setOpenModal, openModal, data }) => {
                   disabled
                 />
               </div>
+
               <div className="flex flex-col">
-                <label className="mb-1">{t('secondaryBranch')}</label>
-                <input
-                  className="border-2 border-gray-300 py-1 px-2 rounded-md"
-                  value={data.high_school_certificates || ''}
-                  disabled
-                />
-              </div>
-              <div className="flex flex-col">
-                <label className="mb-1">{t('acceptedUniversity')}</label>
+                <label className="mb-1">{t('university')}</label>
                 <input
                   className="border-2 border-gray-300 py-1 px-2 rounded-md"
                   value={data.university_name || ''}
                   disabled
                 />
               </div>
-              <div className="flex flex-col">
-                <label className="mb-1">{t('certificateType')}</label>
+              <div className="flex flex-col col-span-2">
+                <label className="mb-1">{t('secondaryBranch')}</label>
                 <input
                   className="border-2 border-gray-300 py-1 px-2 rounded-md"
-                  value={data.certificate_name || ''}
+                  value={data.high_school_certificates || ''}
                   disabled
                 />
               </div>
