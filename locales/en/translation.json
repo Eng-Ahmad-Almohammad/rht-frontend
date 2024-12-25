@@ -235,5 +235,6 @@
   "systemOpen": "System is open again",
   "addNote": "Please add your notes",
   "minimumGPA": "Minimum GPA",
-  "major": "Major"
+  "major": "Major",
+  "year": "Year"
 }
