@@ -22,7 +22,7 @@ const SimilarMajorsTable = ({ columns, rows }) => {
         {columns.map((value, index) => (
           <li
             key={`column-${index}`}
-            className="flex-1 text-center font-bold p-2 border-r border-gray-300 content-center table-cells break-words text-[13px] max-w-[31.90vw] min-w-[31.90vw]"
+            className="flex-1 text-center font-bold p-2 border-r border-gray-300 content-center table-cells break-words text-[13px] max-w-[33.33%] min-w-[33.33%]"
           >
             {value}
           </li>
@@ -47,7 +47,7 @@ const SimilarMajorsTable = ({ columns, rows }) => {
               <ul
                 key={`group-university-${rowIndex}`}
                 className={
-                  'flex border border-b-0 last:border-b-0 border-gray-300  max-w-[31.90vw] min-w-[31.90vw]'
+                  'flex border border-b-0 last:border-b-0 border-gray-300  max-w-[33.33%] min-w-[33.33%]'
                 }
               >
                 <li
@@ -65,7 +65,7 @@ const SimilarMajorsTable = ({ columns, rows }) => {
               <ul
                 key={`group-${rowIndex}`}
                 className={
-                  'flex  border-gray-300 max-w-[31.90vw] min-w-[31.90vw] flex-col'
+                  'flex  border-gray-300 max-w-[33.33%] min-w-[33.33%] flex-col'
                 }
               >
                 {groups.map((group, groupIndex) => {
@@ -84,7 +84,7 @@ const SimilarMajorsTable = ({ columns, rows }) => {
                   );
                 })}
               </ul>
-              <ul className="max-w-[31.90vw] min-w-[31.90vw]  last:border-b-0">
+              <ul className="max-w-[33.33%] min-w-[33.33%]  last:border-b-0">
                 {majors.map((major, majorIndex) =>
                   major.map((m, i) => (
                     <li
