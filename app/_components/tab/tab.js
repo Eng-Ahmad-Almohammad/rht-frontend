@@ -3,12 +3,16 @@ import { useTranslation } from 'react-i18next';
 
 const Tab = ({ tabs, confirm = false }) => {
   const [activeTab, setActiveTab] = useState(0);
-  const { t } = useTranslation(['translation']);
+  const { t, i18n } = useTranslation(['translation']);
+
+  const locale = i18n.language;
 
   const handelTabClick = index => {
     if (confirm) {
       const shouldAllowChange = window.confirm(
-        'Are you sure you want to switch tabs? Your changes may be lost.'
+        locale === 'ar'
+          ? 'هل أنت متأكد أنك تريد مغادرة الصفحة؟ قد تفقد تغييراتك.'
+          : 'Are you sure you want to switch tabs? Your changes may be lost.'
       );
       if (shouldAllowChange) {
         setActiveTab(index);

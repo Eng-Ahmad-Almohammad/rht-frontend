@@ -1,8 +1,13 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const useNavigationWarning = (shouldWarn = true) => {
+  const { i18n } = useTranslation(['translation']);
+
+  const locale = i18n.language;
+
   useEffect(() => {
     const handleBeforeUnload = e => {
       if (shouldWarn) {
@@ -15,7 +20,9 @@ const useNavigationWarning = (shouldWarn = true) => {
       if (
         shouldWarn &&
         !window.confirm(
-          'Are you sure you want to leave? Changes you made may not be saved.'
+          locale === 'ar'
+            ? 'هل أنت متأكد أنك تريد مغادرة الصفحة؟ قد تفقد تغييراتك.'
+            : 'Are you sure you want to leave? Changes you made may not be saved.'
         )
       ) {
         window.history.pushState(null, '', window.location.pathname);

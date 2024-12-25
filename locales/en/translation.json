@@ -213,5 +213,8 @@
   "majorDetails": "Major Details",
   "majorNameArabic": "Major Name (Arabic)",
   "majorNameEnglish": "Major Name (English)",
-  "majorCode": "Major code"
+  "majorCode": "Major code",
+  "unauthorizedAccess": "Unauthorized Access",
+  "unauthorizedAccessMSG": "Access denied, if you believe this is an error, contact the system administrator",
+  "returnHome": "Return Home"
 }

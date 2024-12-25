@@ -335,6 +335,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
                     dir="ltr"
                     min="0"
                     max="100"
+                    disabled={index === 11}
                     onWheel={handleWheel}
                     onFocus={e => e.target.select()}
                     onChange={e => {
@@ -343,7 +344,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
                     type="number"
                     value={governorates[index]?.rate || 0}
                     key={`rate-${index}`}
-                    className="w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer text-left"
+                    className={`w-full h-full p-1 m-0 border-2 border-gray-300 text-left ${index === 11 ? ' cursor-not-allowed bg-secondary-gray border-gray-400' : ''}`}
                   />
                 </li>
               </React.Fragment>
@@ -360,7 +361,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
               disabled
               type="number"
               value={totalRate || 0}
-              className={`w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-not-allowed bg-secondary-gray text-left ${error ? 'border-2 border-red-400' : ''} ${totalRate !== 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
+              className={`w-full h-full p-1 m-0 border-2 border-gray-400 no-arrows cursor-not-allowed bg-secondary-gray text-left ${error ? 'border-2 border-red-400' : ''} ${totalRate !== 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
             />
           </li>
         </ul>
@@ -414,13 +415,14 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
                           max="1000"
                           type="number"
                           onWheel={handleWheel}
+                          disabled={cellIndex === 15}
                           onFocus={e => e.target.select()}
                           onChange={e => {
                             handleChange(e, index, cell);
                           }}
                           value={universityKey[cell]}
                           key={`cell-${cellIndex}`}
-                          className="w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer ltr"
+                          className={`w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer ltr ${cellIndex === 15 ? ' cursor-not-allowed bg-secondary-gray border-gray-400' : ''}`}
                         />
                       )}
                     </li>
