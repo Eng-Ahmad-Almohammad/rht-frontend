@@ -5,32 +5,58 @@ import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import ProcessSettingTable from './process-setting-table';
+import ProcessSettingInnerTable from './process-setting-inner-table';
 
 const ProcessingSetting = () => {
   const { t } = useTranslation(['translation']);
   const [tabData, setTabData] = useState();
+  const [hasChanges, setHasChanges] = useState(false);
 
   useEffect(() => {
     setTabData([
       {
         name: 'نظامي',
         certificate_type: 1,
-        componant: <ProcessSettingTable key={'regular'} certificate_type={1} />
+        componant: (
+          <ProcessSettingTable
+            key={'regular'}
+            certificate_type={1}
+            setHasChanges={setHasChanges}
+          />
+        )
       },
       {
         name: 'اجنبية',
         certificate_type: 3,
-        componant: <ProcessSettingTable key={'forign'} certificate_type={3} />
+        componant: (
+          <ProcessSettingTable
+            key={'forign'}
+            certificate_type={3}
+            setHasChanges={setHasChanges}
+          />
+        )
       },
       {
         name: 'معيدين',
         certificate_type: 2,
-        componant: <ProcessSettingTable key={'TA'} certificate_type={2} />
+        componant: (
+          <ProcessSettingTable
+            key={'TA'}
+            certificate_type={2}
+            setHasChanges={setHasChanges}
+          />
+        )
       },
       {
         name: 'داخلي',
         certificate_type: 4,
-        componant: <ProcessSettingTable key={'inner'} certificate_type={4} />
+        componant: (
+          <ProcessSettingInnerTable
+            key={'inner'}
+            certificate_type={4}
+            setHasChanges={setHasChanges}
+          />
+        )
       }
     ]);
   }, []);
@@ -44,7 +70,7 @@ const ProcessingSetting = () => {
         <span className="px-2">{t('processingSettings')}</span>
       </div>
       <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-        {tabData && <Tab tabs={tabData} confirm={true} />}
+        {tabData && <Tab tabs={tabData} confirm={hasChanges} />}
       </div>
     </div>
   );
