@@ -213,5 +213,6 @@
   "noChanges": "لا يوجد تغيرات للحفظ",
   "majorDetails": "معلومات التخصص",
   "majorNameArabic": "اسم التخصص (عربي)",
-  "majorNameEnglish": "اسم التخصص (انجليزي)"
+  "majorNameEnglish": "اسم التخصص (انجليزي)",
+  "majorCode": "رمز التخصص"
 }

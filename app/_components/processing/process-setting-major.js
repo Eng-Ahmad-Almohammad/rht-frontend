@@ -49,6 +49,14 @@ const ProcessSettingMajor = ({ setOpenModal, openModal, data }) => {
                 />
               </div>
               <div className="flex flex-col">
+                <label className="mb-1">{t('majorCode')}</label>
+                <input
+                  className="border-2 border-gray-300 py-1 px-2 rounded-md"
+                  value={data.code || ''}
+                  disabled
+                />
+              </div>
+              <div className="flex flex-col">
                 <label className="mb-1">
                   {t('minimumAcceptanceRateReport')}
                 </label>
@@ -83,18 +91,10 @@ const ProcessSettingMajor = ({ setOpenModal, openModal, data }) => {
                 />
               </div>
               <div className="flex flex-col">
-                <label className="mb-1">{t('acceptedUniversity')}</label>
+                <label className="mb-1">{t('university')}</label>
                 <input
                   className="border-2 border-gray-300 py-1 px-2 rounded-md"
                   value={data.university_name || ''}
-                  disabled
-                />
-              </div>
-              <div className="flex flex-col">
-                <label className="mb-1">{t('certificateType')}</label>
-                <input
-                  className="border-2 border-gray-300 py-1 px-2 rounded-md"
-                  value={data.certificate_name || ''}
                   disabled
                 />
               </div>
