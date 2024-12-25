@@ -109,9 +109,27 @@ const SimilarMajors = ({ id }) => {
         }))
     };
   };
+  function hasEmptyGroupsExceptZero(data) {
+    let valid = true;
+    Object.keys(data).map(key => {
+      if (key !== '0') {
+        if (data[key].length === 0) {
+          valid = false;
+          return;
+        }
+      }
+    });
+    return valid;
+  }
   // eslint-disable-next-line consistent-return
   const handleSubmit = async () => {
-    console.log(items)
+    setLoading(true);
+    const valid = hasEmptyGroupsExceptZero(items);
+    if (!valid) {
+      toast.error(t('groupIsEmpty'));
+      setLoading(false);
+      return;
+    }
     const data = prepareData();
     const response = await createOrUpdateMajors(JSON.stringify(data));
     if (response === null) {
@@ -119,6 +137,7 @@ const SimilarMajors = ({ id }) => {
     } else {
       const { status } = response;
       if (status === 401) {
+        // eslint-disable-next-line consistent-return
         return signOut({ callbackUrl: '/login' });
       }
       if (status === 204) {

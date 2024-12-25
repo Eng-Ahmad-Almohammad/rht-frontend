@@ -1,5 +1,6 @@
 import React from 'react';
 
+// eslint-disable-next-line import/no-relative-parent-imports
 import { Action } from '../Action';
 
 export const Remove = props => {

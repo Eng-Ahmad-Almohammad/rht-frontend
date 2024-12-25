@@ -1,7 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import Table from '@/app/_components/tables/Table';
 import { useTranslation } from 'react-i18next';
 import { getSimilarMajors } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
@@ -23,7 +22,11 @@ const Page = () => {
   const parseData = (data, locale) => {
     const groupedData = data.map(unv => {
       return [
-        locale === 'ar' ? unv.university.name_ar : unv.university.name_en,
+        {
+          name:
+            locale === 'ar' ? unv.university.name_ar : unv.university.name_en,
+          id: unv.university.id
+        },
         unv.university.groups.map(group => group.code),
         unv.university.groups.map(group =>
           group.majors.map(major =>

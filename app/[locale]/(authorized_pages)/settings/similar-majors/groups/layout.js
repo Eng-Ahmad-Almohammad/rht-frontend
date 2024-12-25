@@ -4,7 +4,7 @@ import Image from 'next/image';
 import initTranslations from '@/app/i18n';
 
 const RootLayout = async ({ children, params }) => {
-  const { locale, id } = await params;
+  const { locale } = await params;
   const { t } = await initTranslations(locale, ['translation']);
 
   return (

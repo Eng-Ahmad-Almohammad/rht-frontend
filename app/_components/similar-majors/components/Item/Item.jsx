@@ -16,6 +16,7 @@ export const Item = React.memo(
       fadeIn,
       handle,
       handleProps,
+      // eslint-disable-next-line no-unused-vars
       height,
       index,
       listeners,
@@ -38,11 +39,12 @@ export const Item = React.memo(
 
       document.body.style.cursor = 'grabbing';
 
+      // eslint-disable-next-line consistent-return
       return () => {
         document.body.style.cursor = '';
       };
     }, [dragOverlay]);
-    const { t, i18n } = useTranslation(['translation']);
+    const { i18n } = useTranslation(['translation']);
     const locale = i18n.language;
     return renderItem ? (
       renderItem({

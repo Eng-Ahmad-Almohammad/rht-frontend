@@ -4,6 +4,7 @@ export const coordinateGetter = (
   event,
   { context: { active, droppableRects, droppableContainers, collisionRect } }
 ) => {
+  // eslint-disable-next-line no-undef
   if (directions.includes(event.code)) {
     event.preventDefault();
 

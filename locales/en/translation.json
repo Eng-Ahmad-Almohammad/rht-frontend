@@ -207,5 +207,6 @@
   "unassignedMajors": "The unassigned majors:",
   "addGroup": "+ Add Group",
   "groupsUpdated": "Groups have been updated",
-  "major": "Major"
+  "major": "Major",
+  "groupIsEmpty": "Group cannot be empty"
 }

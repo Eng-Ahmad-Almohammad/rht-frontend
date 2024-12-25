@@ -2,7 +2,7 @@
 import React, { forwardRef } from 'react';
 import classNames from 'classnames';
 
-import { Handle, Remove } from '../Item';
+import { Remove } from '@/app/_components/similar-majors/components/Item';
 
 import styles from './Container.module.scss';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ export const Container = forwardRef(
     {
       children,
       columns = 1,
+      // eslint-disable-next-line no-unused-vars
       handleProps,
       horizontal,
       hover,
@@ -30,7 +31,7 @@ export const Container = forwardRef(
     ref
   ) => {
     const Component = onClick ? 'button' : 'div';
-    const { t, i18n } = useTranslation(['translation']);
+    const { i18n } = useTranslation(['translation']);
     const locale = i18n.language;
     return (
       <Component

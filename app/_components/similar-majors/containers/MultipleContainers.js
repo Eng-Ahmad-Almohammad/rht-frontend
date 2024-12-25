@@ -1,4 +1,4 @@
-import React, { act, useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal, unstable_batchedUpdates } from 'react-dom';
 import {
   closestCenter,
@@ -27,15 +27,11 @@ import {
 // import { CSS } from '@dnd-kit/utilities';
 import { coordinateGetter as multipleContainersCoordinateGetter } from './multipleContainersKeyboardCoordinates';
 
+// eslint-disable-next-line import/no-relative-parent-imports
 import { Container } from '../components/Container/Container';
+// eslint-disable-next-line import/no-relative-parent-imports
 import { Item } from '../components/Item';
 import { useTranslation } from 'react-i18next';
-
-const defaultInitializer = index => index;
-
-function createRange(length, initializer = defaultInitializer) {
-  return [...new Array(length)].map((_, index) => initializer(index));
-}
 
 const animateLayoutChanges = args =>
   defaultAnimateLayoutChanges({ ...args, wasDragging: true });
