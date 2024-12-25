@@ -160,7 +160,7 @@ const SimilarMajors = ({ id }) => {
         <>
           <div className="absolute right-[40px] z-10">
             <Button btnType="button" onClick={handleSubmit}>
-              Submit
+              {t('save')}
             </Button>
           </div>
           <div className="overflow-x-auto w-[calc(100%-250px)] relative">
