@@ -24,6 +24,79 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     authorized({ auth, request }) {
       // check user is logedin
       const isLoggedIn = !!auth?.user;
+      const userPermissions = auth?.user?.permissions;
+
+      const protectedRoutes = [
+        {
+          path: '/settings/notifications',
+          requiredPermissions: ['11']
+        },
+        {
+          path: '/settings/all-priorities',
+          requiredPermissions: ['5']
+        },
+        {
+          path: '/settings/similar-majors',
+          requiredPermissions: ['4']
+        },
+        {
+          path: '/settings/processing',
+          requiredPermissions: ['3']
+        },
+        {
+          path: '/users',
+          requiredPermissions: ['1']
+        },
+        {
+          path: '/accepted-students',
+          requiredPermissions: ['2']
+        },
+        {
+          path: '/processing-transfers',
+          requiredPermissions: ['6']
+        },
+        {
+          path: '/objected-students',
+          requiredPermissions: ['7']
+        },
+        {
+          path: '/wrong-choices',
+          requiredPermissions: ['8']
+        },
+        {
+          path: '/recoreds',
+          requiredPermissions: ['9']
+        },
+        {
+          path: '/reports',
+          requiredPermissions: ['10']
+        }
+      ];
+
+      if (
+        auth?.user?.permissions.length === 0 &&
+        request.nextUrl.pathname !== '/en' &&
+        request.nextUrl.pathname !== '/ar' &&
+        request.nextUrl.pathname !== '/' &&
+        !request.nextUrl.pathname.includes('/unauthorized')
+      ) {
+        return NextResponse.redirect(new URL('/unauthorized', request.nextUrl));
+      }
+
+      for (const route of protectedRoutes) {
+        if (request.nextUrl.pathname.startsWith(route.path)) {
+          const hasPermission = route.requiredPermissions.some(perm =>
+            userPermissions.includes(perm)
+          );
+
+          if (!hasPermission) {
+            return NextResponse.redirect(
+              new URL('/unauthorized', request.nextUrl)
+            );
+          }
+        }
+      }
+
       if (
         !isLoggedIn &&
         (request.nextUrl.pathname.includes('/login') ||
@@ -32,6 +105,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       ) {
         return true;
       }
+
       if (
         isLoggedIn &&
         (request.nextUrl.pathname.includes('/login') ||
@@ -40,6 +114,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       ) {
         return NextResponse.redirect(new URL('/', request.nextUrl));
       }
+
       const mustChangePassword = auth?.user?.mustChangePassword;
       if (
         isLoggedIn &&
@@ -48,11 +123,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       ) {
         return true;
       }
+
       if (mustChangePassword === true) {
         return NextResponse.redirect(
           new URL('/change-password', request.nextUrl)
         );
       }
+
       return isLoggedIn;
     },
     async jwt({ token, user }) {

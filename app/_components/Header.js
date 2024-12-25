@@ -7,13 +7,14 @@ import DropDownSettings from '@/app/_components/HeaderSettingsMenu';
 import DropDownReports from '@/app/_components/HeaderReportMenu';
 import { useTranslation } from 'react-i18next';
 
-const Header = ({ locale }) => {
+const Header = ({ locale, session }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
+
   const { t } = useTranslation('translation');
+
   return (
     <div className="w-full bg-primary-darkGreen px-2 text-white">
       <div className="flex items-center justify-between py-2 gap-5">
@@ -46,42 +47,59 @@ const Header = ({ locale }) => {
         </button>
 
         {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center gap-4 w-8/12 justify-between">
-          <Link
-            href="/users"
-            className="text-base hover:text-secondary-darkGold"
-          >
-            {t('users')}
-          </Link>
-          <DropDownSettings />
-          <Link
-            href="/accepted-students"
-            className="text-base hover:text-secondary-darkGold"
-          >
-            {t('acceptedStudents')}
-          </Link>
-          <Link
-            href="/processing-transfers"
-            className="text-base hover:text-secondary-darkGold"
-          >
-            {t('processingTransfers')}
-          </Link>
-          <Link
-            href="/objected-students"
-            className="text-base hover:text-secondary-darkGold"
-          >
-            {t('addObjectors')}
-          </Link>
-          <Link
-            href="/wrong-choices"
-            className="text-base hover:text-secondary-darkGold"
-          >
-            {t('handleBadChoice')}
-          </Link>
-          <Link href="#" className="text-base hover:text-secondary-darkGold">
-            {t('theRecord')}
-          </Link>
-          <DropDownReports />
+        <div className="hidden lg:flex items-center gap-20 w-8/12 ">
+          {session.user.permissions.includes('1') && (
+            <Link
+              href="/users"
+              className="text-base hover:text-secondary-darkGold"
+            >
+              {t('users')}
+            </Link>
+          )}
+          {(session.user.permissions.includes('3') ||
+            session.user.permissions.includes('4') ||
+            session.user.permissions.includes('5') ||
+            session.user.permissions.includes('11')) && (
+            <DropDownSettings permission={session.user.permissions} />
+          )}
+          {session.user.permissions.includes('2') && (
+            <Link
+              href="/accepted-students"
+              className="text-base hover:text-secondary-darkGold"
+            >
+              {t('acceptedStudents')}
+            </Link>
+          )}
+          {session.user.permissions.includes('6') && (
+            <Link
+              href="/processing-transfers"
+              className="text-base hover:text-secondary-darkGold"
+            >
+              {t('processingTransfers')}
+            </Link>
+          )}
+          {session.user.permissions.includes('7') && (
+            <Link
+              href="/objected-students"
+              className="text-base hover:text-secondary-darkGold"
+            >
+              {t('addObjectors')}
+            </Link>
+          )}
+          {session.user.permissions.includes('8') && (
+            <Link
+              href="/wrong-choices"
+              className="text-base hover:text-secondary-darkGold"
+            >
+              {t('handleBadChoice')}
+            </Link>
+          )}
+          {session.user.permissions.includes('9') && (
+            <Link href="#" className="text-base hover:text-secondary-darkGold">
+              {t('theRecord')}
+            </Link>
+          )}
+          {session.user.permissions.includes('10') && <DropDownReports />}
         </div>
 
         <Avatar t={t} locale={locale} />
