@@ -201,5 +201,12 @@
   "notValidTotalSeats": "Entered Seats Should Equal to Total Seats",
   "searchByNationalNumber": "Search by National Number",
   "searchByUserName": "Search by User Name",
-  "searchByStudentName": "Search by Full Name"
+  "searchByStudentName": "Search by Full Name",
+  "similarMajorsPageTitle": "Similar Majors",
+  "group": "Group",
+  "unassignedMajors": "The unassigned majors:",
+  "addGroup": "+ Add Group",
+  "groupsUpdated": "Groups have been updated",
+  "major": "Major",
+  "groupIsEmpty": "Group cannot be empty"
 }
