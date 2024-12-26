@@ -24,17 +24,10 @@ const Page = () => {
   //   const [rows, setRows] = useState();
 
   const rows = [
-    [
-      <div key={i18n} className="flex flex-col justify-end items-center gap-3">
-        <Link
-          className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
-          href="/wrong-choice/"
-          key={'edit'}
-        >
-          {t('edit')}
-        </Link>
-      </div>
-    ]
+    {
+      year: 'year',
+      ac: 'year'
+    }
   ];
 
   // const parseData = data => {

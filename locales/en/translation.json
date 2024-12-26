@@ -236,5 +236,9 @@
   "addNote": "Please add your notes",
   "minimumGPA": "Minimum GPA",
   "major": "Major",
-  "year": "Year"
+  "year": "Year",
+  "usersTransfers": "Users",
+  "transferSettings": "Transfer Settings",
+  "certificateLists": "Certificate Lists",
+  "results": "Results"
 }

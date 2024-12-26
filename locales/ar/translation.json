@@ -238,5 +238,9 @@
   "addNote": "أرجو إدخال الملاحظات",
   "minimumGPA": "أدنى معدل",
   "major": "التخصص",
-  "year": "السنة"
+  "year": "السنة",
+  "usersTransfers": "المستخدمين",
+  "transferSettings": "اعدادت المناقلة",
+  "certificateLists": "قوائم الشهادات",
+  "results": "النتائج"
 }
