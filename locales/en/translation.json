@@ -207,7 +207,6 @@
   "unassignedMajors": "The unassigned majors:",
   "addGroup": "+ Add Group",
   "groupsUpdated": "Groups have been updated",
-  "major": "Major",
   "groupIsEmpty": "Group cannot be empty",
   "noChanges": "No Changes To Save",
   "majorDetails": "Major Details",
@@ -234,5 +233,7 @@
   "rejectHeighEduction": "The rejection has been done",
   "finalApproval": "Transfer result has been approved for this year",
   "systemOpen": "System is open again",
-  "addNote": "Please add your notes"
+  "addNote": "Please add your notes",
+  "minimumGPA": "Minimum GPA",
+  "major": "Major"
 }

@@ -177,21 +177,7 @@ const Page = () => {
             </div>
             <Table
               rows={rows}
-              columns={[
-                t('nationalNumber'),
-                t('studentName'),
-                t('originGovernorate'),
-                t('secondaryBranch'),
-                t('certificateType'),
-                t('residenceGovernorate'),
-                t('studentGPA'),
-                t('acceptedUniversity'),
-                t('acceptedSpecialization'),
-                t('firstOption'),
-                t('secondOption'),
-                t('thirdOption'),
-                t('fourthOption')
-              ]}
+              columns={[t('minimumGPA'), t('major'), t('university')]}
             />
             <Pagination
               totalCount={totalCount}
