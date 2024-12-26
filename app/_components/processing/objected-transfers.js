@@ -1,4 +1,4 @@
-import { getObjectedStudentsType } from '@/lib/actions';
+import { getObjectedStudentsType, startTransfareProcess } from '@/lib/actions';
 import { useEffect, useState } from 'react';
 import Table from '@/app/_components/tables/Table';
 import Pagination from '@/app/_components/Pagination';
@@ -99,6 +99,28 @@ const ObjectedTransfers = ({ certificate_type }) => {
     }
   };
 
+  const startTransfare = async () => {
+    setLoading(true);
+    const response = await startTransfareProcess(certificate_type);
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+    } else {
+      const { status } = response;
+      if (status === 401) {
+        signOut();
+        return;
+      }
+      if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+      } else if (status === 200) {
+        toast.error(t('tranferFinished'));
+      } else {
+        toast.error(t('contactAdmin'));
+      }
+    }
+    setLoading(false);
+  };
+
   useEffect(() => {
     setLoading(true);
     getObjectedStudents(certificate_type);
@@ -113,7 +135,9 @@ const ObjectedTransfers = ({ certificate_type }) => {
       {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
       {parsedData ? (
         <>
-          <Button>{t('startTransfers')}</Button>
+          <Button btnType="button" onClick={startTransfare}>
+            {t('startTransfers')}
+          </Button>
           <div className="text-sm">
             <Table
               rows={parsedData}

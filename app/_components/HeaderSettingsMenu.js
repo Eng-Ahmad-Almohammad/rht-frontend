@@ -4,29 +4,29 @@ import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 
-const DropDownSettings = ({ permission }) => {
+const DropDownSettings = ({ user }) => {
   const { t } = useTranslation('translation');
 
   const pageName = [
     {
       name: t('notifications'),
       href: '/settings/notifications',
-      allowed: permission.includes('11')
+      allowed: user.permissions.includes('11') || user.isAdmin
     },
     {
       name: t('processingSettings'),
       href: '/settings/processing',
-      allowed: permission.includes('3')
+      allowed: user.permissions.includes('3') || user.isAdmin
     },
     {
       name: t('similarMajors'),
       href: '/settings/similar-majors',
-      allowed: permission.includes('4')
+      allowed: user.permissions.includes('4') || user.isAdmin
     },
     {
       name: t('priorities'),
       href: '/settings/all-priorities',
-      allowed: permission.includes('5')
+      allowed: user.permissions.includes('5') || user.isAdmin
     }
   ];
 

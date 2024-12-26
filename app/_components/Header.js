@@ -48,7 +48,7 @@ const Header = ({ locale, session }) => {
 
         {/* Desktop Navigation */}
         <div className="hidden lg:flex items-center gap-20 w-8/12 ">
-          {session.user.permissions.includes('1') && (
+          {(session.user.permissions.includes('1') || session.user.isAdmin) && (
             <Link
               href="/users"
               className="text-base hover:text-secondary-darkGold"
@@ -59,10 +59,9 @@ const Header = ({ locale, session }) => {
           {(session.user.permissions.includes('3') ||
             session.user.permissions.includes('4') ||
             session.user.permissions.includes('5') ||
-            session.user.permissions.includes('11')) && (
-            <DropDownSettings permission={session.user.permissions} />
-          )}
-          {session.user.permissions.includes('2') && (
+            session.user.permissions.includes('11') ||
+            session.user.isAdmin) && <DropDownSettings user={session.user} />}
+          {(session.user.permissions.includes('2') || session.user.isAdmin) && (
             <Link
               href="/accepted-students"
               className="text-base hover:text-secondary-darkGold"
@@ -70,7 +69,7 @@ const Header = ({ locale, session }) => {
               {t('acceptedStudents')}
             </Link>
           )}
-          {session.user.permissions.includes('6') && (
+          {(session.user.permissions.includes('6') || session.user.isAdmin) && (
             <Link
               href="/processing-transfers"
               className="text-base hover:text-secondary-darkGold"
@@ -78,7 +77,7 @@ const Header = ({ locale, session }) => {
               {t('processingTransfers')}
             </Link>
           )}
-          {session.user.permissions.includes('7') && (
+          {(session.user.permissions.includes('7') || session.user.isAdmin) && (
             <Link
               href="/objected-students"
               className="text-base hover:text-secondary-darkGold"
@@ -86,7 +85,7 @@ const Header = ({ locale, session }) => {
               {t('addObjectors')}
             </Link>
           )}
-          {session.user.permissions.includes('8') && (
+          {(session.user.permissions.includes('8') || session.user.isAdmin) && (
             <Link
               href="/wrong-choices"
               className="text-base hover:text-secondary-darkGold"
@@ -94,12 +93,13 @@ const Header = ({ locale, session }) => {
               {t('handleBadChoice')}
             </Link>
           )}
-          {session.user.permissions.includes('9') && (
+          {(session.user.permissions.includes('9') || session.user.isAdmin) && (
             <Link href="#" className="text-base hover:text-secondary-darkGold">
               {t('theRecord')}
             </Link>
           )}
-          {session.user.permissions.includes('10') && <DropDownReports />}
+          {(session.user.permissions.includes('10') ||
+            session.user.isAdmin) && <DropDownReports />}
         </div>
 
         <Avatar t={t} locale={locale} />
