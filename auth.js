@@ -3,6 +3,7 @@ import Credentials from 'next-auth/providers/credentials';
 import { verifyLoginOTP, getRefreshToken } from '@/lib/auth';
 import { jwtDecode } from 'jwt-decode';
 import { NextResponse } from 'next/server';
+import { GetSystemStatus } from './lib/actions';
 
 class InvalidLoginError extends CredentialsSignin {
   code = 400;
@@ -21,7 +22,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     strategy: 'jwt'
   },
   callbacks: {
-    authorized({ auth, request }) {
+    async authorized({ auth, request }) {
       // check user is logedin
       const isLoggedIn = !!auth?.user;
       const userPermissions = auth?.user?.permissions;
@@ -73,6 +74,69 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
       ];
 
+      const approvalLockedRoutes = [
+        '/settings/notifications',
+        '/settings/processing',
+        '/settings/all-priorities',
+        '/settings/similar-majors',
+        '/wrong-choices',
+        '/objected-students',
+        '/processing-transfers',
+        '/accepted-students'
+      ];
+
+      const currentYear = new Date().getFullYear();
+
+      const {
+        transfer_lock,
+        first_approved,
+        final_approved,
+        high_education_approved
+      } = await GetSystemStatus(currentYear);
+
+      if (transfer_lock) {
+        if (request.nextUrl.pathname !== '/system-locked') {
+          return NextResponse.redirect(
+            new URL('/system-locked', request.nextUrl)
+          );
+        } else {
+          return true;
+        }
+      }
+
+      if (first_approved || final_approved) {
+        if (
+          approvalLockedRoutes.includes(request.nextUrl.pathname) &&
+          request.nextUrl.pathname !== '/system-locked'
+        ) {
+          return NextResponse.redirect(
+            new URL('/system-locked', request.nextUrl)
+          );
+        } else {
+          return true;
+        }
+      }
+
+      if (high_education_approved) {
+        if (
+          approvalLockedRoutes.includes(request.nextUrl.pathname) &&
+          request.nextUrl.pathname !== '/process-completed'
+        ) {
+          return NextResponse.redirect(
+            new URL('/process-completed', request.nextUrl)
+          );
+        } else {
+          return true;
+        }
+      }
+
+      if (
+        request.nextUrl.pathname === '/process-completed' ||
+        request.nextUrl.pathname === '/system-locked'
+      ) {
+        return NextResponse.redirect(new URL('/', request.nextUrl));
+      }
+
       if (isLoggedIn && !auth?.user?.isAdmin) {
         if (
           auth?.user?.permissions.length === 0 &&
@@ -114,7 +178,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         isLoggedIn &&
         (request.nextUrl.pathname.includes('/login') ||
           request.nextUrl.pathname.includes('/forget-password') ||
-          request.nextUrl.pathname.includes('/forget-password-otp'))
+          request.nextUrl.pathname.includes('/forget-password-otp') ||
+          request.nextUrl.pathname === '/system-locked')
       ) {
         return NextResponse.redirect(new URL('/', request.nextUrl));
       }

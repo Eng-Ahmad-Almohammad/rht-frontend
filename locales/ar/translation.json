@@ -218,5 +218,9 @@
   "unauthorizedAccess": "دخول غير مصرح به",
   "unauthorizedAccessMSG": "تم رفض الوصول، إذا كنت تعتقد أن هذا خطأ، يرجى التواصل مع مسؤول النظام",
   "returnHome": "العودة إلى الصفحة الرئيسية",
-  "tranferFinished": "تمت عملية المناقلة"
+  "tranferFinished": "تمت عملية المناقلة",
+  "systemLocked": "النظام مغلق",
+  "systemLockedMSG": "النظام يقوم حاليًا بالمعالجة, يرجى المحاولة مرة أخرى لاحقًا.",
+  "processCompletedLock": "تم اكتمال العملية",
+  "processCompletedLockMSG": "اكتملت العملية لهذا العام."
 }

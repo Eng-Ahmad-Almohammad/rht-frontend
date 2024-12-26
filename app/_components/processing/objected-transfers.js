@@ -91,7 +91,7 @@ const ObjectedTransfers = ({ certificate_type }) => {
         locale
       );
       setParsedData(parsedData);
-      setPageSize(responseData.responseBody.results.length);
+      setPageSize(100);
       setLoading(false);
     } else {
       setLoading(false);
@@ -113,7 +113,7 @@ const ObjectedTransfers = ({ certificate_type }) => {
       if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
       } else if (status === 200) {
-        toast.error(t('tranferFinished'));
+        toast.success(t('tranferFinished'));
       } else {
         toast.error(t('contactAdmin'));
       }
@@ -161,7 +161,7 @@ const ObjectedTransfers = ({ certificate_type }) => {
             />
             <Pagination
               totalCount={dataCount}
-              pageSize={parsedData.length}
+              pageSize={pageSize}
               currentPage={currentPage}
               onPageChange={setCurrentPage}
             />
