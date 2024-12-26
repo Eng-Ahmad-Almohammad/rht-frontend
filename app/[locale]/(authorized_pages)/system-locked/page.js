@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 const SystemLocked = () => {
   const { t } = useTranslation('translation');
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-primary-bgPage">
+    <div className="flex flex-col items-center justify-center h-[70vh] bg-primary-bgPage">
       <div className="text-center">
         <h1 className="text-4xl font-bold text-gray-800 mb-4">
           {t('systemLocked')}

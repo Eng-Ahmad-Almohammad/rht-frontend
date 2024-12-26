@@ -94,20 +94,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         high_education_approved
       } = await GetSystemStatus(currentYear);
 
-      if (transfer_lock) {
-        if (request.nextUrl.pathname !== '/system-locked') {
-          return NextResponse.redirect(
-            new URL('/system-locked', request.nextUrl)
-          );
-        } else {
-          return true;
-        }
-      }
-
-      if (first_approved || final_approved) {
+      if (first_approved || final_approved || transfer_lock) {
         if (
           approvalLockedRoutes.includes(request.nextUrl.pathname) &&
-          request.nextUrl.pathname !== '/system-locked'
+          !request.nextUrl.pathname.includes('/en/system-locked')
         ) {
           return NextResponse.redirect(
             new URL('/system-locked', request.nextUrl)
@@ -120,7 +110,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (high_education_approved) {
         if (
           approvalLockedRoutes.includes(request.nextUrl.pathname) &&
-          request.nextUrl.pathname !== '/process-completed'
+          request.nextUrl.pathname.includes('/process-completed')
         ) {
           return NextResponse.redirect(
             new URL('/process-completed', request.nextUrl)
@@ -128,13 +118,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         } else {
           return true;
         }
-      }
-
-      if (
-        request.nextUrl.pathname === '/process-completed' ||
-        request.nextUrl.pathname === '/system-locked'
-      ) {
-        return NextResponse.redirect(new URL('/', request.nextUrl));
       }
 
       if (isLoggedIn && !auth?.user?.isAdmin) {
@@ -179,7 +162,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         (request.nextUrl.pathname.includes('/login') ||
           request.nextUrl.pathname.includes('/forget-password') ||
           request.nextUrl.pathname.includes('/forget-password-otp') ||
-          request.nextUrl.pathname === '/system-locked')
+          request.nextUrl.pathname.includes('/system-locked') ||
+          request.nextUrl.pathname.includes('/process-completed'))
       ) {
         return NextResponse.redirect(new URL('/', request.nextUrl));
       }
