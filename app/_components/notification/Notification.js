@@ -103,7 +103,9 @@ const Notification = () => {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
       setLoadingBTN(false);
       setBlockSubmit(false);
+      setLoading(false);
     } else {
+      setLoading(true);
       setFormErrors([]);
       const templateBody = {
         template_code: templateCode,
@@ -132,7 +134,6 @@ const Notification = () => {
           toast.error(t('contactAdmin'));
         }
       }
-      setLoading(false);
     }
     return { validatedFields };
   }
@@ -257,7 +258,7 @@ const Notification = () => {
                   disabled={loadingBTN || blockSubmit}
                   className="text-center bg-primary-darkGreen min-w-[55px] text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
                 >
-                  {t('create')}
+                  {t('save')}
                 </button>
               </div>
             </>
@@ -266,7 +267,7 @@ const Notification = () => {
       </div>
       <ToastContainer
         position="top-center"
-        autoClose={4000}
+        autoClose={3000}
         hideProgressBar={false}
         newestOnTop={false}
         closeOnClick

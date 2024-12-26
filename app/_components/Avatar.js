@@ -40,7 +40,7 @@ const Avatar = ({ t }) => {
       as="div"
       className={`relative inline-block text-left ${locale === 'en' ? 'ml-auto' : 'mr-auto'}`}
     >
-      <MenuButton className="inline-flex  justify-center w-11 rounded-full bg-secondary-gray p-3 text-sm font-semibold text-white ">
+      <MenuButton className="inline-flex  min-h-10 justify-center w-11 rounded-full bg-secondary-gray p-3 text-sm font-semibold text-black ">
         {locale === 'ar'
           ? response?.responseBody?.full_name_ar?.charAt(0)
           : response?.responseBody?.full_name_en?.charAt(0)}
@@ -58,8 +58,10 @@ const Avatar = ({ t }) => {
             className="flex justify-between px-4 py-2 text-sm text-black data-[focus]:bg-gray-100  data-[focus]:text-secondary-darkGold  "
           >
             {t('myProfile')}
-            <span className="inline-flex p-1 w-7  justify-center  rounded-full bg-secondary-gray  text-sm font-semibold text-white ">
-              S
+            <span className="inline-flex p-1 w-7  justify-center  rounded-full bg-secondary-gray  text-sm font-semibold text-black ">
+              {locale === 'ar'
+                ? response?.responseBody?.full_name_ar?.charAt(0)
+                : response?.responseBody?.full_name_en?.charAt(0)}
             </span>
           </Link>
         </MenuItem>
