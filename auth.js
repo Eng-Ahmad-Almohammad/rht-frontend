@@ -73,26 +73,30 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
       ];
 
-      if (
-        auth?.user?.permissions.length === 0 &&
-        request.nextUrl.pathname !== '/en' &&
-        request.nextUrl.pathname !== '/ar' &&
-        request.nextUrl.pathname !== '/' &&
-        !request.nextUrl.pathname.includes('/unauthorized')
-      ) {
-        return NextResponse.redirect(new URL('/unauthorized', request.nextUrl));
-      }
-
-      for (const route of protectedRoutes) {
-        if (request.nextUrl.pathname.startsWith(route.path)) {
-          const hasPermission = route.requiredPermissions.some(perm =>
-            userPermissions.includes(perm)
+      if (isLoggedIn && !auth?.user?.isAdmin) {
+        if (
+          auth?.user?.permissions.length === 0 &&
+          request.nextUrl.pathname !== '/en' &&
+          request.nextUrl.pathname !== '/ar' &&
+          request.nextUrl.pathname !== '/' &&
+          !request.nextUrl.pathname.includes('/unauthorized')
+        ) {
+          return NextResponse.redirect(
+            new URL('/unauthorized', request.nextUrl)
           );
+        }
 
-          if (!hasPermission) {
-            return NextResponse.redirect(
-              new URL('/unauthorized', request.nextUrl)
+        for (const route of protectedRoutes) {
+          if (request.nextUrl.pathname.startsWith(route.path)) {
+            const hasPermission = route.requiredPermissions.some(perm =>
+              userPermissions.includes(perm)
             );
+
+            if (!hasPermission) {
+              return NextResponse.redirect(
+                new URL('/unauthorized', request.nextUrl)
+              );
+            }
           }
         }
       }
