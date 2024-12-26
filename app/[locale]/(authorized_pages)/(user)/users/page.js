@@ -67,13 +67,13 @@ const Page = () => {
     return parsedData;
   };
 
+  // eslint-disable-next-line consistent-return
   const fetchUserData = async () => {
     const response = await getUsersData(
       (currentPage - 1) * pageSize,
-      pageSize,
+      5,
       filters
     );
-    let parsedData = [];
     if (response === null) {
       setLoading(false);
       toast.error(t('failedToFetchUser'));
@@ -85,9 +85,10 @@ const Page = () => {
       }
       if (status === 200) {
         const { results } = responseBody;
-        parsedData = parseUserData(results);
-        setPageSize(5);
+        const data = parseUserData(results);
+        setRows(data);
         setTotalCount(responseBody.count);
+        setPageSize(5);
         setLoading(false);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
@@ -97,8 +98,8 @@ const Page = () => {
         setLoading(false);
       }
     }
-    return { parsedData };
   };
+
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedValue(filters);
