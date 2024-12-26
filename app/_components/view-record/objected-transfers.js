@@ -1,12 +1,10 @@
+/* eslint-disable no-unused-vars */
 import { getObjectedStudentsType } from '@/lib/actions';
 import { useEffect, useState } from 'react';
-import Table from '@/app/_components/tables/Table';
-import Pagination from '@/app/_components/Pagination';
-import Button from '@/app/_components/button';
 import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
-import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
+import { toast } from 'react-toastify';
 
 const ObjectedTransfers = ({ certificate_type }) => {
   const { t, i18n } = useTranslation(['translation']);
@@ -107,81 +105,72 @@ const ObjectedTransfers = ({ certificate_type }) => {
   if (!parsedData) {
     return <LoadingOverlay w={'160px'} h={'160px'} />;
   }
+  const disabledFieldsClasses =
+    'cursor-not-allowed mb-3 block w-full bg-gray-100 text-gray-500 border border-gray-300 rounded-md py-2 px-3 shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400';
 
   return (
-    <>
-      {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
-      {parsedData ? (
-        <>
-          <div className="text-sm">
-            <Table
-              rows={parsedData}
-              columns={[
-                t('nationalNumber'),
-                t('studentName'),
-                t('gender'),
-                t('religion'),
-                t('certificateType'),
-                t('originGovernorate'),
-                t('residenceGovernorate'),
-                t('studentGPA'),
-                t('secondaryBranch'),
-                t('acceptedUniversity'),
-                t('acceptedSpecialization'),
-                t('firstOption'),
-                t('secondOption'),
-                t('thirdOption'),
-                t('forthOption')
-              ]}
-            />
-            <Pagination
-              totalCount={dataCount}
-              pageSize={parsedData.length}
-              currentPage={currentPage}
-              onPageChange={setCurrentPage}
-            />
-          </div>
-        </>
-      ) : (
-        <>
-          <Button disabled>{t('startTransfers')}</Button>
-          <div className="text-sm">
-            <Table
-              rows={{}}
-              columns={[
-                t('nationalNumber'),
-                t('studentName'),
-                t('gender'),
-                t('religion'),
-                t('certificateType'),
-                t('originGovernorate'),
-                t('residenceGovernorate'),
-                t('studentGPA'),
-                t('secondaryBranch'),
-                t('acceptedUniversity'),
-                t('acceptedSpecialization'),
-                t('firstOption'),
-                t('secondOption'),
-                t('thirdOption'),
-                t('forthOption')
-              ]}
-            />
-          </div>
-        </>
-      )}
-      <ToastContainer
-        position="top-center"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-      />
-    </>
+    <form id="AddUserForm" className="grid grid-cols-2 gap-4 my-9">
+      <div className="col-span-1 px-3 mb-4">
+        <label
+          className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+          htmlFor="userNameAr"
+        >
+          {t('userNameAr')}
+        </label>
+        <input
+          disabled={true}
+          className={disabledFieldsClasses}
+          id="userNameAr"
+          type="text"
+          name="userNameAr"
+        />
+      </div>
+      <div className="col-span-1 px-3 mb-4">
+        <label
+          className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+          htmlFor="militaryRank"
+        >
+          {t('militaryRank')}
+        </label>
+        <input
+          disabled={true}
+          className={disabledFieldsClasses}
+          id="militaryRank"
+          type="text"
+          name="militaryRank"
+        />
+      </div>
+      <div className="col-span-1 px-3 mb-4">
+        <label
+          className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+          htmlFor="fullName"
+        >
+          {t('fullName')}
+        </label>
+        <input
+          disabled={true}
+          className={disabledFieldsClasses}
+          id="fullName"
+          type="text"
+          name="fullName"
+        />
+      </div>
+      <div className="col-span-1 px-3 mb-4">
+        <label
+          className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+          htmlFor="phoneNumber"
+        >
+          {t('phoneNumber')}
+        </label>
+        <input
+          disabled={true}
+          className={disabledFieldsClasses}
+          id="phoneNumber"
+          type="text"
+          name="phoneNumber"
+        />
+      </div>
+    </form>
   );
 };
 
