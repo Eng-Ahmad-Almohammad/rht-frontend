@@ -224,5 +224,14 @@
   "processCompletedLockMSG": "The process is complete for this year.",
   "finalListOfTransfers": "Transfer Result",
   "acceptTransfers": "Accept Transfers",
-  "note": "Note"
+  "note": "Note",
+  "rejectTransfers": "Reject Transfers result",
+  "higherEductionAcceptTransfers": "Accept",
+  "finalAccept": "Final accept and send messages",
+  "sendOtherMessages": "Other messages",
+  "resultIsSentToHighEduction": "Result has been accepted by your side, heigh eduction can check the result now",
+  "acceptHeighEduction": "The approval has been done",
+  "rejectHeighEduction": "The rejection has been done",
+  "finalApproval": "Transfer result has been approved for this year",
+  "systemOpen": "System is open again"
 }

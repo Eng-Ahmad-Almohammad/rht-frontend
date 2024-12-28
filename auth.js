@@ -27,6 +27,40 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       const isLoggedIn = !!auth?.user;
       const userPermissions = auth?.user?.permissions;
 
+      if (
+        !isLoggedIn &&
+        (request.nextUrl.pathname.includes('/login') ||
+          request.nextUrl.pathname.includes('/forget-password') ||
+          request.nextUrl.pathname.includes('/forget-password-otp'))
+      ) {
+        return true;
+      }
+
+      if (!isLoggedIn) {
+        return false;
+      }
+      if (
+        isLoggedIn &&
+        (request.nextUrl.pathname.includes('/login') ||
+          request.nextUrl.pathname.includes('/forget-password') ||
+          request.nextUrl.pathname.includes('/forget-password-otp'))
+      ) {
+        return NextResponse.redirect(new URL('/', request.nextUrl));
+      }
+      const mustChangePassword = auth?.user?.mustChangePassword;
+      if (
+        isLoggedIn &&
+        mustChangePassword === true &&
+        request.nextUrl.pathname.includes('/change-password')
+      ) {
+        return true;
+      }
+
+      if (mustChangePassword === true) {
+        return NextResponse.redirect(
+          new URL('/change-password', request.nextUrl)
+        );
+      }
       const protectedRoutes = [
         {
           path: '/final-result',
@@ -86,22 +120,42 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         '/wrong-choices',
         '/objected-students',
         '/processing-transfers',
-        '/final-result',
         '/accepted-students'
       ];
 
       const currentYear = new Date().getFullYear();
 
+      const response = await GetSystemStatus(currentYear);
+      if (response === null) {
+        return NextResponse.redirect(
+          new URL('/system-locked', request.nextUrl)
+        );
+      }
+      const { status, responseBody } = response;
+      if (status !== 200) {
+        return NextResponse.redirect(
+          new URL('/system-locked', request.nextUrl)
+        );
+      }
       const {
         transfer_lock,
-        // eslint-disable-next-line no-unused-vars
         first_approved,
-        // eslint-disable-next-line no-unused-vars
         final_approved,
         high_education_approved
-      } = await GetSystemStatus(currentYear);
+      } = responseBody;
 
-      if (transfer_lock) {
+      if (final_approved) {
+        if (
+          approvalLockedRoutes.includes(request.nextUrl.pathname) ||
+          request.nextUrl.pathname.includes('/final-result')
+        ) {
+          return NextResponse.redirect(
+            new URL('/process-completed', request.nextUrl)
+          );
+        } else {
+          return true;
+        }
+      } else if (transfer_lock || first_approved || high_education_approved) {
         if (
           approvalLockedRoutes.some(route =>
             request.nextUrl.pathname.includes(route)
@@ -110,19 +164,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         ) {
           return NextResponse.redirect(
             new URL('/system-locked', request.nextUrl)
-          );
-        } else {
-          return true;
-        }
-      }
-
-      if (high_education_approved) {
-        if (
-          approvalLockedRoutes.includes(request.nextUrl.pathname) &&
-          request.nextUrl.pathname.includes('/process-completed')
-        ) {
-          return NextResponse.redirect(
-            new URL('/process-completed', request.nextUrl)
           );
         } else {
           return true;
@@ -156,41 +197,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             }
           }
         }
-      }
-
-      if (
-        !isLoggedIn &&
-        (request.nextUrl.pathname.includes('/login') ||
-          request.nextUrl.pathname.includes('/forget-password') ||
-          request.nextUrl.pathname.includes('/forget-password-otp'))
-      ) {
-        return true;
-      }
-
-      if (
-        isLoggedIn &&
-        (request.nextUrl.pathname.includes('/login') ||
-          request.nextUrl.pathname.includes('/forget-password') ||
-          request.nextUrl.pathname.includes('/forget-password-otp') ||
-          request.nextUrl.pathname.includes('/system-locked') ||
-          request.nextUrl.pathname.includes('/process-completed'))
-      ) {
-        return NextResponse.redirect(new URL('/', request.nextUrl));
-      }
-
-      const mustChangePassword = auth?.user?.mustChangePassword;
-      if (
-        isLoggedIn &&
-        mustChangePassword === true &&
-        request.nextUrl.pathname.includes('/change-password')
-      ) {
-        return true;
-      }
-
-      if (mustChangePassword === true) {
-        return NextResponse.redirect(
-          new URL('/change-password', request.nextUrl)
-        );
       }
 
       return isLoggedIn;

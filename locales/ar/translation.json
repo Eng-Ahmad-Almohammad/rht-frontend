@@ -225,6 +225,15 @@
   "processCompletedLock": "تم اكتمال العملية",
   "processCompletedLockMSG": "اكتملت العملية لهذا العام.",
   "finalListOfTransfers": "نتيجة المناقلات",
-  "acceptTransfers": "اعتماد الى القبول الموحد",
-  "note": "الملاحظات"
+  "acceptTransfers": "تثبيت",
+  "note": "الملاحظات",
+  "rejectTransfers": "إلغاء تثبيت",
+  "higherEductionAcceptTransfers": "اعتماد",
+  "finalAccept": "اعتماد و إرسال الرسائل",
+  "sendOtherMessages": "رسائل اخرى",
+  "resultIsSentToHighEduction": "تم اعتماد النتيجة من قبلكم و يمكن للقبول الموحد الاطلاع على النتيجة",
+  "acceptHeighEduction": "تم الاعتماد بنجاح",
+  "rejectHeighEduction": "تم الرفض بنجاح",
+  "finalApproval": "تم اعتماد المناقلة لهذه السنة",
+  "systemOpen": "النظام مفتوح مرة أخرى"
 }

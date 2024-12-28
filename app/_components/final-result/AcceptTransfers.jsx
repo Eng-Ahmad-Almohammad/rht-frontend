@@ -2,7 +2,6 @@ import { getStudentResultByCertificateType } from '@/lib/actions';
 import { useEffect, useState } from 'react';
 import Table from '@/app/_components/tables/Table';
 import Pagination from '@/app/_components/Pagination';
-import Button from '@/app/_components/button';
 import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import { toast, ToastContainer } from 'react-toastify';
@@ -122,7 +121,6 @@ const AcceptTransfers = ({ certificate_type }) => {
             t('note')
           ]}
         />
-        <Button>{t('acceptTransfers')}</Button>
 
         <Pagination
           totalCount={dataCount}

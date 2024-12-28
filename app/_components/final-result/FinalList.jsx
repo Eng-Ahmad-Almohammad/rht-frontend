@@ -5,40 +5,97 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '@/app/_components/button';
-import { exportStudentResultExecl } from '@/lib/actions';
-import { toast, ToastContainer } from 'react-toastify';
+import {
+  exportStudentResultExecl,
+  getIsAcceptTransferAllowed,
+  GetSystemStatus,
+  toggleFinalApprove,
+  toggleFirstApprove,
+  toggleHeighEducationApprove
+} from '@/lib/actions';
+import { toast } from 'react-toastify';
 import LoadingOverlay from '@/app/_components/loading-overlay';
-import { signOut } from 'next-auth/react';
+import { signOut, getSession } from 'next-auth/react';
 import AcceptTransfers from './AcceptTransfers';
 
 const FinalList = () => {
   const { t } = useTranslation(['translation']);
   const [data, setData] = useState();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [userPermissions, setUserPermissions] = useState([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isTransferDone, setIsTransferDone] = useState(false);
+  const [isFirstApprove, setIsFirstApprove] = useState(false);
+  const [heighEductionApproval, setHeighEductionApproval] = useState(false);
+  const [isFinalApproval, setIsFinalApproval] = useState(false);
+  const currentYear = new Date().getFullYear();
 
   useEffect(() => {
-    setData([
-      {
-        name: t('regular'),
-        certificate_type: 1,
-        componant: <AcceptTransfers key={1} certificate_type={1} />
-      },
-      {
-        name: t('foreign'),
-        certificate_type: 3,
-        componant: <AcceptTransfers key={3} certificate_type={3} />
-      },
-      {
-        name: t('repeated'),
-        certificate_type: 2,
-        componant: <AcceptTransfers key={2} certificate_type={2} />
-      },
-      {
-        name: t('internal'),
-        certificate_type: 4,
-        componant: <AcceptTransfers key={4} certificate_type={4} />
-      }
-    ]);
+    const getData = async () => {
+      const data = await getSession();
+      setUserPermissions(data?.user?.permissions);
+      setIsAdmin(data?.user?.isAdmin);
+      const responses = await Promise.all([
+        getIsAcceptTransferAllowed(),
+        GetSystemStatus(currentYear)
+      ]);
+
+      responses.forEach((response, index) => {
+        if (response === null) {
+          toast.error(t('somethingWentWring'));
+          setLoading(false);
+        } else {
+          const { status, responseBody } = response;
+          if (status === 401) {
+            signOut();
+            return;
+          }
+          if (status === 403) {
+            toast.error(t('youDoNotHavePermission'));
+            setLoading(false);
+          } else if (status === 200) {
+            if (index === 0) {
+              // First API response
+              setIsTransferDone(responseBody.has_new_major);
+            } else if (index === 1) {
+              // Second API response
+
+              setIsFirstApprove(responseBody.first_approved);
+              setHeighEductionApproval(responseBody.high_education_approved);
+              setIsFinalApproval(responseBody.final_approved);
+            }
+            setLoading(false);
+          } else {
+            toast.error(t('contactAdmin'));
+            setLoading(false);
+          }
+        }
+      });
+
+      setData([
+        {
+          name: t('regular'),
+          certificate_type: 1,
+          componant: <AcceptTransfers key={1} certificate_type={1} />
+        },
+        {
+          name: t('foreign'),
+          certificate_type: 3,
+          componant: <AcceptTransfers key={3} certificate_type={3} />
+        },
+        {
+          name: t('repeated'),
+          certificate_type: 2,
+          componant: <AcceptTransfers key={2} certificate_type={2} />
+        },
+        {
+          name: t('internal'),
+          certificate_type: 4,
+          componant: <AcceptTransfers key={4} certificate_type={4} />
+        }
+      ]);
+    };
+    getData();
   }, []);
 
   const createBlob = async blob => {
@@ -69,6 +126,109 @@ const FinalList = () => {
     }
   };
 
+  const handleAcceptTransfer = async () => {
+    setLoading(true);
+    const response = await toggleFirstApprove();
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+      setLoading(false);
+    } else {
+      const { status } = response;
+      if (status === 401) {
+        signOut();
+        return;
+      }
+      if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+        setLoading(false);
+      } else if (status === 200) {
+        setIsFirstApprove(true);
+        toast.success(t('resultIsSentToHighEduction'));
+        setLoading(false);
+      } else {
+        toast.error(t('contactAdmin'));
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleHighEductionAccept = async () => {
+    setLoading(true);
+    const response = await toggleHeighEducationApprove();
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+      setLoading(false);
+    } else {
+      const { status } = response;
+      if (status === 401) {
+        signOut();
+        return;
+      }
+      if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+        setLoading(false);
+      } else if (status === 200) {
+        setHeighEductionApproval(true);
+        toast.success(t('acceptHeighEduction'));
+        setLoading(false);
+      } else {
+        toast.error(t('contactAdmin'));
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleHighEductionReject = async () => {
+    setLoading(true);
+    const response = await toggleFirstApprove();
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+      setLoading(false);
+    } else {
+      const { status } = response;
+      if (status === 401) {
+        signOut();
+        return;
+      }
+      if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+        setLoading(false);
+      } else if (status === 200) {
+        setIsFirstApprove(false);
+        toast.success(t('rejectHeighEduction'));
+        setLoading(false);
+      } else {
+        toast.error(t('contactAdmin'));
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleFinalApproval = async () => {
+    setLoading(true);
+    const response = await toggleFinalApprove();
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+      setLoading(false);
+    } else {
+      const { status } = response;
+      if (status === 401) {
+        signOut();
+        return;
+      }
+      if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+        setLoading(false);
+      } else if (status === 200) {
+        setIsFinalApproval(true);
+        toast.success(t('finalApproval'));
+        setLoading(false);
+      } else {
+        toast.error(t('contactAdmin'));
+        setLoading(false);
+      }
+    }
+  };
   return (
     <div className="grid grid-cols-12 p-5 gap-4">
       {loading && <LoadingOverlay width={50} height={25} />}
@@ -87,20 +247,45 @@ const FinalList = () => {
         >
           {t('exportToExcel')}
         </Button>
+        {(userPermissions.includes('6') || isAdmin) &&
+        isTransferDone &&
+        !isFirstApprove &&
+        !isFinalApproval ? (
+          <Button onClick={handleAcceptTransfer}>{t('acceptTransfers')}</Button>
+        ) : (
+          ''
+        )}
+        {userPermissions.includes('12') &&
+        isFirstApprove &&
+        !heighEductionApproval &&
+        !isFinalApproval ? (
+          <>
+            <Button onClick={handleHighEductionAccept}>
+              {t('higherEductionAcceptTransfers')}
+            </Button>
+            <Button
+              onClick={handleHighEductionReject}
+              className="bg-primary-red  hover:bg-red-500"
+            >
+              {t('rejectTransfers')}
+            </Button>
+          </>
+        ) : (
+          ''
+        )}
+
+        {(userPermissions.includes('6') || isAdmin) &&
+        heighEductionApproval &&
+        !isFinalApproval ? (
+          <Button onClick={handleFinalApproval}>{t('finalAccept')}</Button>
+        ) : (
+          ''
+        )}
+
+        {/* 
+        <Button>{t('sendOtherMessages')}</Button> */}
         <Tab tabs={data} />
       </div>
-      <ToastContainer
-        position="top-center"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-      />
     </div>
   );
 };
