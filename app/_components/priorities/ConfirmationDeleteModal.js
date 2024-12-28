@@ -18,7 +18,8 @@ const ConfirmDeleteModal = ({
   setRefreshDelete,
   refreshDelete,
   confirmDeleteModal,
-  setConfirmDeleteModal
+  setConfirmDeleteModal,
+  setCurrentPage
 }) => {
   const { t } = useTranslation(['translation']);
 
@@ -40,6 +41,7 @@ const ConfirmDeleteModal = ({
       if (status === 204) {
         setRefreshDelete(!refreshDelete);
         toast.success(t('priorityHasBeenDeletedSuccessfully'));
+        setCurrentPage(0);
         setConfirmDeleteModal(false);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));

@@ -222,6 +222,7 @@ const Page = () => {
           deletePriorityId={deletePriorityId}
           setRefreshDelete={setRefreshDelete}
           refreshDelete={refreshDelete}
+          setCurrentPage={setCurrentPage}
         />
       )}
 

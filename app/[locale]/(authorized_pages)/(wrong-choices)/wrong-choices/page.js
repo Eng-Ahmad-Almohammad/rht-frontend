@@ -172,13 +172,6 @@ const Page = () => {
                 >
                   {t('exportToExcel')}
                 </button>
-
-                <Link
-                  href="/new-objected-student"
-                  className="text-center  bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
-                >
-                  {t('exportToPDF')}
-                </Link>
               </div>
               <Table
                 rows={rows}
@@ -189,8 +182,8 @@ const Page = () => {
                   t('certificateType'),
                   t('originGovernorate'),
                   t('residenceGovernorate'),
-                  t('studentGPA'),
                   t('acceptedSpecialization'),
+                  t('studentGPA'),
                   t('gender'),
                   t('religion'),
                   t('secondaryBranch'),
