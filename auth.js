@@ -29,6 +29,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       const protectedRoutes = [
         {
+          path: '/final-result',
+          requiredPermissions: ['12', '6']
+        },
+        {
           path: '/settings/notifications',
           requiredPermissions: ['11']
         },
@@ -82,6 +86,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         '/wrong-choices',
         '/objected-students',
         '/processing-transfers',
+        '/final-result',
         '/accepted-students'
       ];
 
@@ -89,12 +94,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       const {
         transfer_lock,
+        // eslint-disable-next-line no-unused-vars
         first_approved,
+        // eslint-disable-next-line no-unused-vars
         final_approved,
         high_education_approved
       } = await GetSystemStatus(currentYear);
 
-      if (first_approved || final_approved || transfer_lock) {
+      if (transfer_lock) {
         if (
           approvalLockedRoutes.some(route =>
             request.nextUrl.pathname.includes(route)
@@ -137,7 +144,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
 
         for (const route of protectedRoutes) {
-          if (request.nextUrl.pathname.startsWith(route.path)) {
+          if (request.nextUrl.pathname.includes(route.path)) {
             const hasPermission = route.requiredPermissions.some(perm =>
               userPermissions.includes(perm)
             );

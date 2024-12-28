@@ -77,6 +77,15 @@ const Header = ({ locale, session }) => {
               {t('processingTransfers')}
             </Link>
           )}
+          {(session.user.permissions.includes('12') ||
+            session.user.isAdmin) && (
+            <Link
+              href="/final-result"
+              className="text-base hover:text-secondary-darkGold"
+            >
+              {t('finalListOfTransfers')}
+            </Link>
+          )}
           {(session.user.permissions.includes('7') || session.user.isAdmin) && (
             <Link
               href="/objected-students"
