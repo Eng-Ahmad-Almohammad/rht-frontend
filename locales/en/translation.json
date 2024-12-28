@@ -221,5 +221,8 @@
   "systemLocked": "System Locked",
   "systemLockedMSG": "The system is currently processing. Please try again later.",
   "processCompletedLock": "Process Completed",
-  "processCompletedLockMSG": "The process is complete for this year."
+  "processCompletedLockMSG": "The process is complete for this year.",
+  "finalListOfTransfers": "Transfer Result",
+  "acceptTransfers": "Accept Transfers",
+  "note": "Note"
 }

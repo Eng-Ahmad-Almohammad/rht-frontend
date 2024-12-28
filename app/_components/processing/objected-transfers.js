@@ -16,6 +16,10 @@ const ObjectedTransfers = ({ certificate_type }) => {
   const [parsedData, setParsedData] = useState();
   const [pageSize, setPageSize] = useState(100);
   const [loading, setLoading] = useState(false);
+  const [filters, setFilters] = useState({
+    national_number: ''
+  });
+  const [debouncedValue, setDebouncedValue] = useState(filters);
 
   const parseData = async (data, locale) => {
     const parsedData = [];
@@ -79,7 +83,8 @@ const ObjectedTransfers = ({ certificate_type }) => {
     const responseData = await getObjectedStudentsType(
       certificate_type,
       (currentPage - 1) * pageSize,
-      pageSize
+      pageSize,
+      filters
     );
     if (responseData.status === 401) {
       signOut();
@@ -125,9 +130,22 @@ const ObjectedTransfers = ({ certificate_type }) => {
   };
 
   useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(filters);
+      setCurrentPage(1);
+    }, 1000);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters]);
+
+  useEffect(() => {
     setLoading(true);
     getObjectedStudents(certificate_type);
-  }, [certificate_type, currentPage]);
+    if (debouncedValue) {
+      getObjectedStudents(certificate_type);
+    }
+  }, [certificate_type, currentPage, debouncedValue]);
 
   if (!parsedData) {
     return <LoadingOverlay w={'160px'} h={'160px'} />;
@@ -138,15 +156,24 @@ const ObjectedTransfers = ({ certificate_type }) => {
       {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
       {parsedData ? (
         <>
-          <Button
-            btnType="button"
-            onClick={() => {
-              setLoading(true);
-              startTransfare();
-            }}
-          >
-            {t('startTransfers')}
-          </Button>
+          <div className="grid grid-cols-12 ">
+            <input
+              type="search"
+              placeholder={t('searchByNationalNumber')}
+              className="border border-primary-darkGreen rounded-md p-2 w-full col-span-10 h-12 my-4"
+              onChange={e => setFilters({ national_number: e.target.value })}
+            />
+            <Button
+              btnType="button"
+              className="col-span-2"
+              onClick={() => {
+                setLoading(true);
+                startTransfare();
+              }}
+            >
+              {t('startTransfers')}
+            </Button>
+          </div>
           <div className="text-sm">
             <Table
               rows={parsedData}

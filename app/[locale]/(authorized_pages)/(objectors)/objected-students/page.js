@@ -113,7 +113,7 @@ const Page = () => {
         const { results } = responseBody;
         parsedData = parseData(results);
         setTotalCount(responseBody.count);
-        setPageSize(parsedData.length);
+        setPageSize(5);
         setUsers(parsedData);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
