@@ -20,7 +20,6 @@ const UserProfile = ({ id }) => {
 
   const getUserData = async () => {
     const response = await GetCurrentUserData(id);
-
     if (response === null) {
       toast.error(t('somethingWentWring'));
     } else {
@@ -80,7 +79,7 @@ const UserProfile = ({ id }) => {
                 type="text"
                 name="full_name_ar"
                 disabled
-                value={userData?.full_name_ar}
+                value={userData?.full_name_ar || ''}
               />
             </div>
 
@@ -97,7 +96,7 @@ const UserProfile = ({ id }) => {
                 type="text"
                 name="full_name_en"
                 disabled
-                value={userData?.full_name_en}
+                value={userData?.full_name_en || ''}
               />
             </div>
 
@@ -115,7 +114,7 @@ const UserProfile = ({ id }) => {
                 type="text"
                 name="username"
                 disabled
-                value={userData?.username}
+                value={userData?.username || ''}
               />
             </div>
 
@@ -134,8 +133,8 @@ const UserProfile = ({ id }) => {
                 disabled
                 value={
                   locale === 'en'
-                    ? userData?.military_rank.name_en
-                    : userData?.military_rank.name_ar
+                    ? userData?.military_rank?.name_en || ''
+                    : userData?.military_rank?.name_ar || ''
                 }
               />
             </div>
@@ -153,7 +152,7 @@ const UserProfile = ({ id }) => {
                   type="text"
                   name="phone_number"
                   disabled
-                  value={userData?.phone_number}
+                  value={userData?.phone_number || ''}
                 />
                 <button
                   onClick={() => {
@@ -181,7 +180,7 @@ const UserProfile = ({ id }) => {
                   type="text"
                   name="email"
                   disabled
-                  value={userData?.email}
+                  value={userData?.email || ''}
                 />
                 <button
                   onClick={() => {
