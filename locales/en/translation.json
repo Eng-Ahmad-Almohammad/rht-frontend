@@ -217,5 +217,9 @@
   "unauthorizedAccess": "Unauthorized Access",
   "unauthorizedAccessMSG": "Access denied, if you believe this is an error, contact the system administrator",
   "returnHome": "Return Home",
-  "tranferFinished": "Transfer Process Finished"
+  "tranferFinished": "Transfer Process Finished",
+  "systemLocked": "System Locked",
+  "systemLockedMSG": "The system is currently processing. Please try again later.",
+  "processCompletedLock": "Process Completed",
+  "processCompletedLockMSG": "The process is complete for this year."
 }

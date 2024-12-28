@@ -235,7 +235,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
   const handleSave = async () => {
     if (hasLocalChanges) {
       setLoading(true);
-      if (totalRate !== 100) {
+      if (totalRate !== 100 && totalRate !== 0) {
         setLoading(false);
         setError(true);
         return toast.error(t('notValidRate'));
@@ -352,7 +352,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
           })}
           <li className="flex-1 text-center relative border-r border-gray-300 break-words p-2 flex justify-center content-center">
             <span
-              className={`absolute right-3 top-3 ${totalRate !== 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
+              className={`absolute right-3 top-3 ${totalRate !== 100 && totalRate !== 0 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
             >
               %
             </span>
@@ -361,7 +361,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
               disabled
               type="number"
               value={totalRate || 0}
-              className={`w-full h-full p-1 m-0 border-2 border-gray-400 no-arrows cursor-not-allowed bg-secondary-gray text-left ${error ? 'border-2 border-red-400' : ''} ${totalRate !== 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
+              className={`w-full h-full p-1 m-0 border-2 border-gray-400 no-arrows cursor-not-allowed bg-secondary-gray text-left ${error ? 'border-2 border-red-400' : ''} ${totalRate !== 100 && totalRate !== 0 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
             />
           </li>
         </ul>
