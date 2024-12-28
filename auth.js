@@ -96,8 +96,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       if (first_approved || final_approved || transfer_lock) {
         if (
-          approvalLockedRoutes.includes(request.nextUrl.pathname) &&
-          !request.nextUrl.pathname.includes('/en/system-locked')
+          approvalLockedRoutes.some(route =>
+            request.nextUrl.pathname.includes(route)
+          ) &&
+          !request.nextUrl.pathname.includes('/system-locked')
         ) {
           return NextResponse.redirect(
             new URL('/system-locked', request.nextUrl)
@@ -126,7 +128,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           request.nextUrl.pathname !== '/en' &&
           request.nextUrl.pathname !== '/ar' &&
           request.nextUrl.pathname !== '/' &&
-          !request.nextUrl.pathname.includes('/unauthorized')
+          !request.nextUrl.pathname.includes('/unauthorized') &&
+          !request.nextUrl.pathname.includes('/profile')
         ) {
           return NextResponse.redirect(
             new URL('/unauthorized', request.nextUrl)

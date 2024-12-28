@@ -100,25 +100,28 @@ const ObjectedTransfers = ({ certificate_type }) => {
   };
 
   const startTransfare = async () => {
-    setLoading(true);
     const response = await startTransfareProcess(certificate_type);
     if (response === null) {
       toast.error(t('somethingWentWring'));
+      setLoading(false);
     } else {
       const { status } = response;
       if (status === 401) {
+        setLoading(false);
         signOut();
         return;
       }
       if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
+        setLoading(false);
       } else if (status === 200) {
         toast.success(t('tranferFinished'));
+        setLoading(false);
       } else {
         toast.error(t('contactAdmin'));
+        setLoading(false);
       }
     }
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -135,7 +138,13 @@ const ObjectedTransfers = ({ certificate_type }) => {
       {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
       {parsedData ? (
         <>
-          <Button btnType="button" onClick={startTransfare}>
+          <Button
+            btnType="button"
+            onClick={() => {
+              setLoading(true);
+              startTransfare();
+            }}
+          >
             {t('startTransfers')}
           </Button>
           <div className="text-sm">
