@@ -159,7 +159,7 @@ const Page = () => {
               <span>
                 <Image src="/home.png" width={25} height={25} alt="logo" />
               </span>
-              <span className="px-2">{t('badChoiceList')}</span>
+              <span className="px-2">{t('handleBadChoice')}</span>
             </div>
             <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
               <div className="flex flex-row gap-3 justify-end">
