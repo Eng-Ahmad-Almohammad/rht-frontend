@@ -4,12 +4,13 @@ import Tab from '@/app/_components/tab/tab';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Button from '@/app/_components/button';
-import { exportExecl, syncProcessTransfers } from '@/lib/actions';
+import { syncProcessTransfers } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import { signOut } from 'next-auth/react';
 import ObjectedTransfers from './objected-transfers';
+import ProcessingSettings from './ProcessingSettings';
+import ObjectedStudents from './ObjectedStudents';
 
 const ProcessingTransfers = () => {
   const { t } = useTranslation(['translation']);
@@ -27,17 +28,12 @@ const ProcessingTransfers = () => {
       {
         name: t('transferSettings'),
         certificate_type: 3,
-        componant: <ObjectedTransfers key={3} certificate_type={3} />
+        componant: <ProcessingSettings key={3} />
       },
       {
         name: t('objectors'),
         certificate_type: 2,
-        componant: <ObjectedTransfers key={2} certificate_type={2} />
-      },
-      {
-        name: t('certificateLists'),
-        certificate_type: 4,
-        componant: <ObjectedTransfers key={4} certificate_type={4} />
+        componant: <ObjectedStudents key={2} certificate_type={2} />
       },
       {
         name: t('results'),
@@ -46,34 +42,6 @@ const ProcessingTransfers = () => {
       }
     ]);
   }, [syncData]);
-
-  const createBlob = async blob => {
-    return await new Promise(resolve => {
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'objected students.xlsx';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      resolve();
-    });
-  };
-
-  const handleExportExcel = async () => {
-    const response = await exportExecl();
-    if (response.status === 401) {
-      signOut();
-      return;
-    } else if (response.status === 200) {
-      await createBlob(response.blob);
-      setLoading(false);
-    } else {
-      setLoading(false);
-      toast.error(t('contactAdmin'));
-    }
-  };
 
   // eslint-disable-next-line no-unused-vars
   const handleSyncProcessTransfer = async () => {
@@ -104,15 +72,9 @@ const ProcessingTransfers = () => {
         <span className="px-2">{t('processingTransfers')}</span>
       </div>
       <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-        <Button
-          onClick={() => {
-            setLoading(true);
-            handleExportExcel();
-          }}
-        >
-          {t('exportToExcel')}
-        </Button>
-
+        <h1 className="text-black text-2xl font-bold text-center mb-12">
+          {t('detailsForYear')} 2022
+        </h1>
         <Tab tabs={data} />
       </div>
       <ToastContainer
