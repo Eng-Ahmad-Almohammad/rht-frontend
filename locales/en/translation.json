@@ -233,5 +233,6 @@
   "acceptHeighEduction": "The approval has been done",
   "rejectHeighEduction": "The rejection has been done",
   "finalApproval": "Transfer result has been approved for this year",
-  "systemOpen": "System is open again"
+  "systemOpen": "System is open again",
+  "addNote": "Please add your notes"
 }
