@@ -10,9 +10,10 @@ import LoadingOverlay from '@/app/_components/loading-overlay';
 import { signOut } from 'next-auth/react';
 import ObjectedTransfers from './objected-transfers';
 import ProcessingSettings from './ProcessingSettings';
-import ObjectedStudents from './ObjectedStudents';
+import ProcessingTransfers from './ProcessingTransfers';
+import FinalList from './FinalList';
 
-const ProcessingTransfers = () => {
+const ViewRecord = () => {
   const { t } = useTranslation(['translation']);
   const [data, setData] = useState();
   const [loading, setLoading] = useState(false);
@@ -33,12 +34,12 @@ const ProcessingTransfers = () => {
       {
         name: t('objectors'),
         certificate_type: 2,
-        componant: <ObjectedStudents key={2} certificate_type={2} />
+        componant: <ProcessingTransfers key={2} certificate_type={2} />
       },
       {
         name: t('results'),
         certificate_type: 5,
-        componant: <ObjectedTransfers key={4} certificate_type={4} />
+        componant: <FinalList key={4} certificate_type={4} />
       }
     ]);
   }, [syncData]);
@@ -93,4 +94,4 @@ const ProcessingTransfers = () => {
   );
 };
 
-export default ProcessingTransfers;
+export default ViewRecord;

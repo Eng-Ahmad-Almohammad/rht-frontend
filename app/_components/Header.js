@@ -103,7 +103,10 @@ const Header = ({ locale, session }) => {
             </Link>
           )}
           {(session.user.permissions.includes('9') || session.user.isAdmin) && (
-            <Link href="#" className="text-base hover:text-secondary-darkGold">
+            <Link
+              href="/records"
+              className="text-base hover:text-secondary-darkGold"
+            >
               {t('theRecord')}
             </Link>
           )}

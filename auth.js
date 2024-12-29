@@ -103,7 +103,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           requiredPermissions: ['8']
         },
         {
-          path: '/recoreds',
+          path: '/records',
           requiredPermissions: ['9']
         },
         {
