@@ -158,7 +158,6 @@ const EditUser = ({ id }) => {
       } else {
         const { status, responseBody } = response;
         if (status === 401) {
-          // return signOut({ callbackUrl: '/login' });
           setLoading(false);
           return signOut();
         }
@@ -189,9 +188,17 @@ const EditUser = ({ id }) => {
   }));
 
   const handleChange = selected => {
-    setSelectedPermissions(
-      selected ? selected.map(option => option.value) : []
-    );
+    const updatedPermissions = selected?.map(option => ({
+      id: option.value,
+      ...(locale === 'ar'
+        ? { name_ar: option.label }
+        : { name_en: option.label })
+    }));
+    setData(prevData => ({
+      ...prevData,
+      permissions: updatedPermissions
+    }));
+    setSelectedPermissions(updatedPermissions.map(perm => perm.id));
   };
 
   return (
@@ -415,7 +422,7 @@ const EditUser = ({ id }) => {
                     options={options}
                     placeholder={locale === 'en' ? 'Search' : 'بحث'}
                     onChange={handleChange}
-                    defaultValue={data.permissions?.map(permission => ({
+                    value={data.permissions?.map(permission => ({
                       value: permission.id,
                       label:
                         locale === 'en'
