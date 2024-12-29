@@ -235,5 +235,6 @@
   "acceptHeighEduction": "تم الاعتماد بنجاح",
   "rejectHeighEduction": "تم الرفض بنجاح",
   "finalApproval": "تم اعتماد المناقلة لهذه السنة",
-  "systemOpen": "النظام مفتوح مرة أخرى"
+  "systemOpen": "النظام مفتوح مرة أخرى",
+  "addNote": "أرجو إدخال الملاحظات"
 }

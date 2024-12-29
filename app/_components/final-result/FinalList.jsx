@@ -8,6 +8,7 @@ import Button from '@/app/_components/button';
 import {
   exportStudentResultExecl,
   getIsAcceptTransferAllowed,
+  getNote,
   GetSystemStatus,
   toggleFinalApprove,
   toggleFirstApprove,
@@ -17,6 +18,8 @@ import { toast } from 'react-toastify';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import { signOut, getSession } from 'next-auth/react';
 import AcceptTransfers from './AcceptTransfers';
+import NoteModal from './Note';
+import WarningBannar from '@/app/_components/final-result/WarningBannar';
 
 const FinalList = () => {
   const { t } = useTranslation(['translation']);
@@ -28,6 +31,9 @@ const FinalList = () => {
   const [isFirstApprove, setIsFirstApprove] = useState(false);
   const [heighEductionApproval, setHeighEductionApproval] = useState(false);
   const [isFinalApproval, setIsFinalApproval] = useState(false);
+  const [show, setShow] = useState(false);
+  const [refresh, setRefresh] = useState(false);
+  const [notes, setNotes] = useState([]);
   const currentYear = new Date().getFullYear();
 
   useEffect(() => {
@@ -37,7 +43,8 @@ const FinalList = () => {
       setIsAdmin(data?.user?.isAdmin);
       const responses = await Promise.all([
         getIsAcceptTransferAllowed(),
-        GetSystemStatus(currentYear)
+        GetSystemStatus(currentYear),
+        getNote()
       ]);
 
       responses.forEach((response, index) => {
@@ -63,6 +70,8 @@ const FinalList = () => {
               setIsFirstApprove(responseBody.first_approved);
               setHeighEductionApproval(responseBody.high_education_approved);
               setIsFinalApproval(responseBody.final_approved);
+            } else if (index === 2) {
+              setNotes(responseBody);
             }
             setLoading(false);
           } else {
@@ -96,7 +105,7 @@ const FinalList = () => {
       ]);
     };
     getData();
-  }, []);
+  }, [refresh]);
 
   const createBlob = async blob => {
     return await new Promise(resolve => {
@@ -197,6 +206,7 @@ const FinalList = () => {
         setIsFirstApprove(false);
         toast.success(t('rejectHeighEduction'));
         setLoading(false);
+        setShow(true);
       } else {
         toast.error(t('contactAdmin'));
         setLoading(false);
@@ -230,63 +240,71 @@ const FinalList = () => {
     }
   };
   return (
-    <div className="grid grid-cols-12 p-5 gap-4">
-      {loading && <LoadingOverlay width={50} height={25} />}
-      <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl py-6">
-        <span>
-          <Image src="/home.png" width={25} height={25} alt="logo" />
-        </span>
-        <span className="px-2">{t('finalListOfTransfers')}</span>
-      </div>
-      <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-        <Button
-          onClick={() => {
-            setLoading(true);
-            handleExportExcel();
-          }}
-        >
-          {t('exportToExcel')}
-        </Button>
-        {(userPermissions.includes('6') || isAdmin) &&
-        isTransferDone &&
-        !isFirstApprove &&
-        !isFinalApproval ? (
-          <Button onClick={handleAcceptTransfer}>{t('acceptTransfers')}</Button>
-        ) : (
-          ''
-        )}
-        {userPermissions.includes('12') &&
-        isFirstApprove &&
-        !heighEductionApproval &&
-        !isFinalApproval ? (
-          <>
-            <Button onClick={handleHighEductionAccept}>
-              {t('higherEductionAcceptTransfers')}
+    <>
+      {notes.length > 0 && <WarningBannar notes={notes} />}
+      <div className="grid grid-cols-12 p-5 gap-4">
+        {loading && <LoadingOverlay width={50} height={25} />}
+        <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl py-6">
+          <span>
+            <Image src="/home.png" width={25} height={25} alt="logo" />
+          </span>
+          <span className="px-2">{t('finalListOfTransfers')}</span>
+        </div>
+        <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
+          <Button
+            onClick={() => {
+              setLoading(true);
+              handleExportExcel();
+            }}
+          >
+            {t('exportToExcel')}
+          </Button>
+          {(userPermissions.includes('6') || isAdmin) &&
+          isTransferDone &&
+          !isFirstApprove &&
+          !isFinalApproval ? (
+            <Button onClick={handleAcceptTransfer}>
+              {t('acceptTransfers')}
             </Button>
-            <Button
-              onClick={handleHighEductionReject}
-              className="bg-primary-red  hover:bg-red-500"
-            >
-              {t('rejectTransfers')}
-            </Button>
-          </>
-        ) : (
-          ''
-        )}
+          ) : (
+            ''
+          )}
+          {userPermissions.includes('12') &&
+          isFirstApprove &&
+          !heighEductionApproval &&
+          !isFinalApproval ? (
+            <>
+              <Button onClick={handleHighEductionAccept}>
+                {t('higherEductionAcceptTransfers')}
+              </Button>
+              <Button
+                onClick={handleHighEductionReject}
+                className="bg-primary-red  hover:bg-red-500"
+              >
+                {t('rejectTransfers')}
+              </Button>
+            </>
+          ) : (
+            ''
+          )}
 
-        {(userPermissions.includes('6') || isAdmin) &&
-        heighEductionApproval &&
-        !isFinalApproval ? (
-          <Button onClick={handleFinalApproval}>{t('finalAccept')}</Button>
-        ) : (
-          ''
-        )}
+          {(userPermissions.includes('6') || isAdmin) &&
+          heighEductionApproval &&
+          !isFinalApproval ? (
+            <Button onClick={handleFinalApproval}>{t('finalAccept')}</Button>
+          ) : (
+            ''
+          )}
 
-        {/* 
+          {/* 
         <Button>{t('sendOtherMessages')}</Button> */}
-        <Tab tabs={data} />
+          <Tab tabs={data} />
+        </div>
+        {show && (
+          <NoteModal show={show} setShow={setShow} setRefresh={setRefresh} />
+        )}
       </div>
-    </div>
+    </>
   );
 };
 

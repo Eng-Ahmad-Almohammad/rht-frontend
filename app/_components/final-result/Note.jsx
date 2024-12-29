@@ -1,0 +1,97 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogPanel,
+  DialogTitle
+} from '@headlessui/react';
+
+import { useTranslation } from 'react-i18next';
+import FormErrorField from '@/app/_components/FormErrorField';
+import { NoteSchema } from '@/lib/zod';
+import { toast } from 'react-toastify';
+import { addNote } from '@/lib/actions';
+
+const NoteModal = ({ show, setShow, setRefresh }) => {
+  const { t } = useTranslation(['translation']);
+  const [text, setText] = useState('');
+  const [formErrors, setFormErrors] = useState([]);
+  const tranValidation = NoteSchema(t);
+  const handleClose = () => {
+    setShow(false);
+  };
+  const handleSubmit = async () => {
+    const validatedFields = tranValidation.safeParse({
+      text: text
+    });
+
+    if (!validatedFields.success) {
+      setFormErrors(validatedFields.error.flatten().fieldErrors);
+    } else {
+      const response = await addNote(JSON.stringify({ text: text }));
+      if (response === null) {
+        toast.error(t('somethingWentWring'));
+      } else {
+        const { status } = response;
+        if (status === 201) {
+          setRefresh(true);
+          handleClose();
+        } else {
+          toast.error(t('contactAdmin'));
+        }
+      }
+    }
+  };
+
+  return (
+    <>
+      <Dialog
+        open={show}
+        onClose={() => {
+          // Prevent the dialog from closing on outside clicks
+          if (show) return;
+          handleClose();
+        }}
+        className="relative z-50"
+      >
+        <DialogBackdrop className="fixed inset-0 bg-gray-800/50 backdrop-blur-sm" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4 sm:px-0">
+          <DialogPanel className="w-full max-w-lg rounded-lg bg-white shadow-lg transition-all sm:p-6">
+            <div className="px-6 pt-4">
+              <DialogTitle
+                as="h3"
+                className="text-2xl font-semibold text-gray-900"
+              >
+                {t('addNote')}
+              </DialogTitle>
+            </div>
+            <div className="mt-4 px-6">
+              <textarea
+                onChange={e => setText(e.target.value)}
+                name="note"
+                id="note"
+                rows="8"
+                placeholder={`${t('addNote')}...`}
+                className="w-full rounded-md border border-gray-300 p-3 text-sm text-gray-900 shadow-sm focus:border-primary-darkGreen focus:ring-primary-darkGreen"
+              />
+              <FormErrorField error={formErrors?.text} />
+            </div>
+            <div className="flex items-center justify-end gap-4 bg-gray-50 px-6 py-4 mt-4 rounded-b-lg">
+              <button
+                onClick={handleSubmit}
+                type="submit"
+                className="min-w-[100px] flex justify-center items-center rounded-md bg-primary-darkGreen px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-hoverDarkGreen focus:outline-none focus:ring focus:ring-primary-darkGreen focus:ring-offset-2"
+              >
+                {t('save')}
+              </button>
+            </div>
+          </DialogPanel>
+        </div>
+      </Dialog>
+    </>
+  );
+};
+
+export default NoteModal;
