@@ -187,31 +187,9 @@ const FinalList = () => {
     }
   };
 
+  // eslint-disable-next-line require-await
   const handleHighEductionReject = async () => {
-    setLoading(true);
-    const response = await toggleFirstApprove();
-    if (response === null) {
-      toast.error(t('somethingWentWring'));
-      setLoading(false);
-    } else {
-      const { status } = response;
-      if (status === 401) {
-        signOut();
-        return;
-      }
-      if (status === 403) {
-        toast.error(t('youDoNotHavePermission'));
-        setLoading(false);
-      } else if (status === 200) {
-        setIsFirstApprove(false);
-        toast.success(t('rejectHeighEduction'));
-        setLoading(false);
-        setShow(true);
-      } else {
-        toast.error(t('contactAdmin'));
-        setLoading(false);
-      }
-    }
+    setShow(true);
   };
 
   const handleFinalApproval = async () => {
@@ -301,7 +279,13 @@ const FinalList = () => {
           <Tab tabs={data} />
         </div>
         {show && (
-          <NoteModal show={show} setShow={setShow} setRefresh={setRefresh} />
+          <NoteModal
+            show={show}
+            setShow={setShow}
+            setRefresh={setRefresh}
+            setLoading={setLoading}
+            setIsFirstApprove={setIsFirstApprove}
+          />
         )}
       </div>
     </>

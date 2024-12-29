@@ -12,9 +12,16 @@ import { useTranslation } from 'react-i18next';
 import FormErrorField from '@/app/_components/FormErrorField';
 import { NoteSchema } from '@/lib/zod';
 import { toast } from 'react-toastify';
-import { addNote } from '@/lib/actions';
+import { addNote, toggleFirstApprove } from '@/lib/actions';
+import { signOut } from 'next-auth/react';
 
-const NoteModal = ({ show, setShow, setRefresh }) => {
+const NoteModal = ({
+  show,
+  setShow,
+  setRefresh,
+  setLoading,
+  setIsFirstApprove
+}) => {
   const { t } = useTranslation(['translation']);
   const [text, setText] = useState('');
   const [formErrors, setFormErrors] = useState([]);
@@ -36,12 +43,31 @@ const NoteModal = ({ show, setShow, setRefresh }) => {
       } else {
         const { status } = response;
         if (status === 201) {
-          setRefresh(true);
-          handleClose();
+          const response = await toggleFirstApprove();
+          if (response === null) {
+            toast.error(t('somethingWentWring'));
+          } else {
+            const { status } = response;
+            if (status === 401) {
+              signOut();
+              return;
+            }
+            if (status === 403) {
+              toast.error(t('youDoNotHavePermission'));
+            } else if (status === 200) {
+              setIsFirstApprove(false);
+              toast.success(t('rejectHeighEduction'));
+              setRefresh(true);
+              handleClose();
+            } else {
+              toast.error(t('contactAdmin'));
+            }
+          }
         } else {
           toast.error(t('contactAdmin'));
         }
       }
+      setLoading(false);
     }
   };
 
@@ -54,10 +80,10 @@ const NoteModal = ({ show, setShow, setRefresh }) => {
           if (show) return;
           handleClose();
         }}
-        className="relative z-50"
+        className="relative z-20"
       >
         <DialogBackdrop className="fixed inset-0 bg-gray-800/50 backdrop-blur-sm" />
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4 sm:px-0">
+        <div className="fixed inset-0 z-20 flex items-center justify-center px-4 sm:px-0">
           <DialogPanel className="w-full max-w-lg rounded-lg bg-white shadow-lg transition-all sm:p-6">
             <div className="px-6 pt-4">
               <DialogTitle
@@ -80,7 +106,10 @@ const NoteModal = ({ show, setShow, setRefresh }) => {
             </div>
             <div className="flex items-center justify-end gap-4 bg-gray-50 px-6 py-4 mt-4 rounded-b-lg">
               <button
-                onClick={handleSubmit}
+                onClick={() => {
+                  setLoading(true);
+                  handleSubmit();
+                }}
                 type="submit"
                 className="min-w-[100px] flex justify-center items-center rounded-md bg-primary-darkGreen px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-hoverDarkGreen focus:outline-none focus:ring focus:ring-primary-darkGreen focus:ring-offset-2"
               >
