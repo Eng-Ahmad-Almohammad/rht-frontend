@@ -195,7 +195,7 @@
   "confirmationDeleteNotificationTemplate": "هل أنت متأكد أنك تريد حذف نموذج الإشعار؟",
   "governorateRate": "النسبة",
   "majors": "التخصصات",
-  "total": "المجموع",
+  "totalNumberSeats": "العدد الكلي للمقاعد",
   "totalSeats": "المقاعد الكلية",
   "totalEnteredSeats": "مجموع المقاعد المدخلة",
   "calculatedTotalSeats": "مجموع المقاعد الناتجة",

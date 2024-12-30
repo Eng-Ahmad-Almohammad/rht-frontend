@@ -34,7 +34,7 @@ const Page = () => {
         v?.total_in_sum || 0,
         v?.total_out_sum || 0,
         v?.total_seats_seat || 0,
-        v?.total_seats_seat - (v?.total_out_sum - v?.total_in_sum) || 0
+        v?.total_seats_seat - v?.total_in_sum + v?.total_out_sum || 0
       ]);
     });
     setRows(parsedData);
@@ -96,7 +96,7 @@ const Page = () => {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'objected students.xlsx';
+      link.download = 'Inbound and outbound report.xlsx';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -141,18 +141,18 @@ const Page = () => {
           <span className="px-2">{t('inboundAndOutboundReport')}</span>
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-          <div className="flex flex-row gap-3 justify-end">
+          <div className="grid grid-cols-12 gap-2 justify-end">
             <input
               type="search"
               placeholder={t('searchByYear')}
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-10"
               onChange={e => {
                 handleSearch(e);
               }}
             />
             <Button
               btnType="button"
-              className="text-center  bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
+              className="flex justify-center items-center  bg-primary-darkGreen min-w-24 h-[42px] text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen col-start-11 col-span-2"
               onClick={() => {
                 setLoading(true);
                 handleExportExcel();
@@ -167,7 +167,7 @@ const Page = () => {
               t('major'),
               t('inbound'),
               t('outbound'),
-              t('total'),
+              t('totalNumberSeats'),
               t('remainingSeats')
             ]}
           />

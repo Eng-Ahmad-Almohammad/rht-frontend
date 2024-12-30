@@ -15,7 +15,7 @@ import LoadingOverlay from '@/app/_components/loading-overlay';
 
 const Page = () => {
   const { t } = useTranslation(['translation']);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const { i18n } = useTranslation();
   const locale = i18n.language;
   const [totalCount, setTotalCount] = useState(0);
@@ -150,71 +150,64 @@ const Page = () => {
   // };
   return (
     <>
-      {/* {loading ? (
+      {loading ? (
         <div className="h-[92vh] flex justify-center items-center">
           <LoadingOverlay w={'160px'} h={'160px'} />
         </div>
-      ) : ( */}
-      <>
-        <div className="grid grid-cols-12 p-5 gap-4">
-          <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
-            <span>
-              <Image src="/home.png" width={25} height={25} alt="logo" />
-            </span>
-            <span className="px-2">{t('studentsContiguousRateReport')}</span>
-          </div>
-          <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-            <div className="flex flex-row gap-3 justify-end">
-              <button
-                className="text-center  bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
-                onClick={() => {
-                  setLoading(true);
-                  handleExportExcel();
-                }}
-              >
-                {t('exportToExcel')}
-              </button>
+      ) : (
+        <>
+          <div className="grid grid-cols-12 p-5 gap-4">
+            <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
+              <span>
+                <Image src="/home.png" width={25} height={25} alt="logo" />
+              </span>
+              <span className="px-2">{t('studentsContiguousRateReport')}</span>
             </div>
-            <Table
-              rows={rows}
-              columns={[
-                t('nationalNumber'),
-                t('studentName'),
-                t('originGovernorate'),
-                t('secondaryBranch'),
-                t('certificateType'),
-                t('residenceGovernorate'),
-                t('studentGPA'),
-                t('acceptedUniversity'),
-                t('acceptedSpecialization'),
-                t('firstOption'),
-                t('secondOption'),
-                t('thirdOption'),
-                t('fourthOption')
-              ]}
-            />
-            <Pagination
-              totalCount={totalCount}
-              pageSize={pageSize}
-              currentPage={currentPage}
-              onPageChange={setCurrentPage}
-            />
+            <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
+              <div className="flex flex-row gap-3 justify-end">
+                <button
+                  className="text-center  bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
+                  // onClick={() => {
+                  //   setLoading(true);
+                  //   handleExportExcel();
+                  // }}
+                >
+                  {t('exportToExcel')}
+                </button>
+              </div>
+              <Table
+                rows={rows}
+                columns={[
+                  t('university'),
+                  t('acceptableOption'),
+                  t('originGovernorate'),
+                  t('nationalNumber'),
+                  t('studentName'),
+                  t('studentGPA')
+                ]}
+              />
+              <Pagination
+                totalCount={totalCount}
+                pageSize={pageSize}
+                currentPage={currentPage}
+                onPageChange={setCurrentPage}
+              />
+            </div>
           </div>
-        </div>
-        <ToastContainer
-          position="top-center"
-          autoClose={5000}
-          hideProgressBar={false}
-          newestOnTop={false}
-          closeOnClick
-          rtl={locale === 'ar'}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-          theme="light"
-        />
-      </>
-      {/* )} */}
+          <ToastContainer
+            position="top-center"
+            autoClose={5000}
+            hideProgressBar={false}
+            newestOnTop={false}
+            closeOnClick
+            rtl={locale === 'ar'}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="light"
+          />
+        </>
+      )}
     </>
   );
 };

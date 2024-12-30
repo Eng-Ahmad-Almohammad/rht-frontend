@@ -193,7 +193,7 @@
   "confirmationDeleteNotificationTemplate": "Are you sure you want to delete the notification template?",
   "governorateRate": "Rate",
   "majors": "Majors",
-  "total": "Total",
+  "totalNumberSeats": "Total Number Of Seats",
   "totalSeats": "Total Seats",
   "totalEnteredSeats": "Total Entered Seats",
   "calculatedTotalSeats": "Calculated Total Seats",
