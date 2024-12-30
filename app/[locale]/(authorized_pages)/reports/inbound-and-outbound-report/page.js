@@ -1,17 +1,16 @@
-/* eslint-disable no-undef */
-/* eslint-disable no-unused-vars */
 'use client';
-import React, { useEffect, useState } from 'react';
+
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import Table from '@/app/_components/tables/Table';
 import { toast, ToastContainer } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { getWrongChoice, wrongChoiceExportExcel } from '@/lib/actions';
+import { exportExeclInOutReport, getInOutReport } from '@/lib/actions';
 import 'react-toastify/dist/ReactToastify.css';
 import { signOut } from 'next-auth/react';
 import Pagination from '@/app/_components/Pagination';
 import LoadingOverlay from '@/app/_components/loading-overlay';
+import Button from '@/app/_components/button';
 
 const Page = () => {
   const { t } = useTranslation(['translation']);
@@ -22,199 +21,159 @@ const Page = () => {
   const [pageSize, setPageSize] = useState(100);
   const [currentPage, setCurrentPage] = useState(1);
   const [rows, setRows] = useState();
-  // const rows = [{}];
-  // const parseData = data => {
-  //   const parsedData = [];
-  //   data.map(v => {
-  //     parsedData.push([
-  //       [
-  //         <div
-  //           key={v.id}
-  //           className="flex flex-col justify-end items-center gap-3"
-  //         >
-  //           <Link
-  //             className="bg-primary-darkGreen text-white px-4 py-2 rounded hover:bg-primary-hoverDarkGreen"
-  //             href={`/wrong-choice/${v.id}/`}
-  //             key={'edit'}
-  //           >
-  //             {t('edit')}
-  //           </Link>
-  //         </div>
-  //       ],
-  //       v?.accepted_student?.national_number || '',
-  //       locale === 'ar'
-  //         ? v?.accepted_student?.full_name_ar || ''
-  //         : v?.accepted_student?.full_name_en || '',
-  //       locale === 'ar'
-  //         ? v?.accepted_student?.certificate_type?.name_ar || ''
-  //         : v?.accepted_student?.certificate_type?.name_en || '',
-  //       locale === 'ar'
-  //         ? v?.accepted_student?.original_gov?.name_ar || ''
-  //         : v?.accepted_student?.original_gov?.name_en || '',
-  //       locale === 'ar'
-  //         ? v?.accepted_student?.residant_gov?.name_ar || ''
-  //         : v?.accepted_student?.residant_gov?.name_en || '',
-  //       locale === 'ar'
-  //         ? v?.accepted_student?.major?.name_ar || ''
-  //         : v?.accepted_student?.major?.name_en || '',
-  //       v?.accepted_student?.score || '',
-  //       locale === 'ar'
-  //         ? v?.accepted_student?.gender?.name_ar || ''
-  //         : v?.accepted_student?.gender?.name_en || '',
-  //       locale === 'ar'
-  //         ? v?.accepted_student?.religion?.name_ar || ''
-  //         : v?.accepted_student?.religion?.name_en || '',
-  //       locale === 'ar'
-  //         ? v?.accepted_student?.high_school_certificate?.name_ar || ''
-  //         : v?.accepted_student?.high_school_certificate?.name_en || '',
-  //       locale === 'ar'
-  //         ? `${v?.choice_one?.university?.name_ar ? `${v?.choice_one?.university?.name_ar} / ${v?.choice_one?.name_ar}` : ''}`
-  //         : `${v?.choice_one?.university?.name_en ? `${v?.choice_one?.university?.name_en} / ${v?.choice_one?.name_en}` : ''}`,
-  //       locale === 'ar'
-  //         ? `${v?.choice_two?.university?.name_ar ? `${v?.choice_two?.university?.name_ar} / ${v?.choice_two?.name_ar}` : ''}`
-  //         : `${v?.choice_two?.university?.name_en ? `${v?.choice_two?.university?.name_en} / ${v?.choice_two?.name_en}` : ''}`,
-  //       locale === 'ar'
-  //         ? `${v?.choice_three?.university?.name_ar ? `${v?.choice_three?.university?.name_ar} / ${v?.choice_three?.name_ar}` : ''}`
-  //         : `${v?.choice_three?.university?.name_en ? `${v?.choice_three?.university?.name_en} / ${v?.choice_three?.name_en}` : ''}`,
-  //       locale === 'ar'
-  //         ? `${v?.choice_four?.university?.name_ar ? `${v?.choice_four?.university?.name_ar} / ${v?.choice_four?.name_ar}` : ''}`
-  //         : `${v?.choice_four?.university?.name_en ? `${v?.choice_four?.university?.name_en} / ${v?.choice_four?.name_en}` : ''}`,
+  const typeingTimeout = useRef(null);
 
-  //       locale === 'ar'
-  //         ? `${v?.new_major?.name_ar ? `${v?.new_major?.university?.name_ar} / ${v?.new_major?.name_ar}` : ''}`
-  //         : `${v?.new_major?.university?.name_en ? `${v?.new_major?.university?.name_en} / ${v?.new_major?.name_en}` : ''}`
-  //     ]);
-  //   });
-  //   return parsedData;
-  // };
+  const parseData = data => {
+    const parsedData = [];
+    data.map(v => {
+      parsedData.push([
+        `${v?.university_name} : ${v?.name_en}` || '',
+        v?.total_in_sum || 0,
+        v?.total_out_sum || 0,
+        v?.total_seats_seat || 0,
+        v?.total_seats_seat - (v?.total_out_sum - v?.total_in_sum) || 0
+      ]);
+    });
+    setRows(parsedData);
+    return parsedData;
+  };
 
-  // const fetchWrongChoiceData = async () => {
-  //   const response = await getWrongChoice(
-  //     (currentPage - 1) * pageSize,
-  //     pageSize
-  //   );
-  //   let parsedData = [];
-  //   if (response === null) {
-  //     toast.error(t('somethingWentWring'));
-  //   } else {
-  //     const { status, responseBody } = response;
-  //     if (status === 401) {
-  //       return signOut({ callbackUrl: '/login' });
-  //     }
-  //     if (status === 200) {
-  //       setLoading(false);
-  //       const { results } = responseBody;
-  //       parsedData = parseData(results);
-  //       setTotalCount(responseBody.count);
-  //       setPageSize(parsedData.length);
-  //       setRows(parsedData);
-  //     } else if (status === 403) {
-  //       toast.error(t('youDoNotHavePermission'));
-  //     } else {
-  //       toast.error(t('contactAdmin'));
-  //     }
-  //   }
-  //   return { parsedData };
-  // };
+  const fetchInOutReport = async currentYear => {
+    const response = await getInOutReport(
+      currentYear,
+      (currentPage - 1) * pageSize,
+      pageSize
+    );
+    let parsedData = [];
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+    } else {
+      const { status, responseBody } = response;
+      if (status === 401) {
+        return signOut();
+      }
+      if (status === 200) {
+        setLoading(false);
+        const { results } = responseBody;
+        parsedData = parseData(results);
+        setTotalCount(responseBody.count);
+        setPageSize(100);
+        setRows(parsedData);
+        setLoading(false);
+      } else if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+        setLoading(false);
+      } else {
+        toast.error(t('contactAdmin'));
+        setLoading(false);
+      }
+    }
+    return { parsedData };
+  };
 
-  // useEffect(() => {
-  //   fetchWrongChoiceData();
-  // }, [currentPage]);
+  const handleSearch = e => {
+    const year = parseInt(e.target.value);
+    clearTimeout(typeingTimeout.current);
+    typeingTimeout.current = setTimeout(() => {
+      setLoading(true);
+      fetchInOutReport(year);
+    }, 500);
+  };
 
-  // const createBlob = async blob => {
-  //   return await new Promise(resolve => {
-  //     const url = window.URL.createObjectURL(blob);
-  //     const link = document.createElement('a');
-  //     link.href = url;
-  //     link.download = 'objected students.xlsx';
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
-  //     window.URL.revokeObjectURL(url);
-  //     resolve();
-  //   });
-  // };
+  useEffect(() => {
+    const currentYear = new Date().getFullYear();
+    fetchInOutReport(currentYear);
+  }, [currentPage]);
 
-  // const handleExportExcel = async () => {
-  //   const response = await wrongChoiceExportExcel();
-  //   if (response.status === 401) {
-  //     signOut();
-  //     return;
-  //   } else if (response.status === 200) {
-  //     await createBlob(response.blob);
-  //     setLoading(false);
-  //   } else {
-  //     setLoading(false);
-  //     toast.error(t('contactAdmin'));
-  //   }
-  // };
+  const createBlob = async blob => {
+    return await new Promise(resolve => {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'objected students.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      resolve();
+    });
+  };
+
+  const handleExportExcel = async () => {
+    const response = await exportExeclInOutReport();
+    if (response.status === 401) {
+      signOut();
+      return;
+    } else if (response.status === 200) {
+      await createBlob(response.blob);
+      setLoading(false);
+    } else {
+      setLoading(false);
+      toast.error(t('contactAdmin'));
+    }
+  };
+
   return (
     <>
-      {/* {loading ? (
-        <div className="h-[92vh] flex justify-center items-center">
-          <LoadingOverlay w={'160px'} h={'160px'} />
+      {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
+      <div className="grid grid-cols-12 p-5 gap-4">
+        <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
+          <span>
+            <Image src="/home.png" width={25} height={25} alt="logo" />
+          </span>
+          <span className="px-2">{t('inboundAndOutboundReport')}</span>
         </div>
-      ) : ( */}
-      <>
-        <div className="grid grid-cols-12 p-5 gap-4">
-          <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
-            <span>
-              <Image src="/home.png" width={25} height={25} alt="logo" />
-            </span>
-            <span className="px-2">{t('inboundAndOutboundReport')}</span>
-          </div>
-          <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-            <div className="flex flex-row gap-3 justify-end">
-              <button
-                className="text-center  bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
-                onClick={() => {
-                  setLoading(true);
-                  handleExportExcel();
-                }}
-              >
-                {t('exportToExcel')}
-              </button>
-            </div>
-            <Table
-              rows={rows}
-              columns={[
-                t('nationalNumber'),
-                t('studentName'),
-                t('originGovernorate'),
-                t('secondaryBranch'),
-                t('certificateType'),
-                t('residenceGovernorate'),
-                t('studentGPA'),
-                t('acceptedUniversity'),
-                t('acceptedSpecialization'),
-                t('firstOption'),
-                t('secondOption'),
-                t('thirdOption'),
-                t('fourthOption')
-              ]}
+        <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
+          <div className="flex flex-row gap-3 justify-end">
+            <input
+              type="search"
+              placeholder={t('searchByYear')}
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center"
+              onChange={e => {
+                handleSearch(e);
+              }}
             />
-            <Pagination
-              totalCount={totalCount}
-              pageSize={pageSize}
-              currentPage={currentPage}
-              onPageChange={setCurrentPage}
-            />
+            <Button
+              btnType="button"
+              className="text-center  bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
+              onClick={() => {
+                setLoading(true);
+                handleExportExcel();
+              }}
+            >
+              {t('exportToExcel')}
+            </Button>
           </div>
+          <Table
+            rows={rows}
+            columns={[
+              t('major'),
+              t('inbound'),
+              t('outbound'),
+              t('total'),
+              t('remainingSeats')
+            ]}
+          />
+          <Pagination
+            totalCount={totalCount}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+          />
         </div>
-        <ToastContainer
-          position="top-center"
-          autoClose={5000}
-          hideProgressBar={false}
-          newestOnTop={false}
-          closeOnClick
-          rtl={locale === 'ar'}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-          theme="light"
-        />
-      </>
-      {/* )} */}
+      </div>
+      <ToastContainer
+        position="top-center"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={locale === 'ar'}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
     </>
   );
 };

@@ -244,5 +244,8 @@
   "detailsForYear": "Details For Year",
   "view": "View",
   "chooseDraft": "Choose Draft",
-  "sendSMS": "SMS Send Successfully"
+  "sendSMS": "SMS Send Successfully",
+  "inbound": "Inbound",
+  "outbound": "Outbound",
+  "remainingSeats": "Remaining seats"
 }

@@ -246,5 +246,8 @@
   "detailsForYear": "تفاصيل سنة",
   "view": "عرض",
   "chooseDraft": "إختر نموذج",
-  "sendSMS": "تمت عملية الارسال"
+  "sendSMS": "تمت عملية الارسال",
+  "inbound": "الداخل",
+  "outbound": "الخارج",
+  "remainingSeats": "المقاعد المتبقية"
 }
