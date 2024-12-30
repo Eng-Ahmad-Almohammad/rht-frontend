@@ -4,7 +4,7 @@ import Tab from '@/app/_components/tab/tab';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
-import ObjectedTransfers from './objected-transfers';
+import ObjectedTransfers from './SystemUser';
 
 const ProcessingTransfers = () => {
   const { t } = useTranslation(['translation']);
