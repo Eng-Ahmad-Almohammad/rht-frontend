@@ -1,137 +1,214 @@
-'use client';
-import React, { useEffect, useState } from 'react';
+import { getObjectedStudentsType } from '@/lib/actions';
+import { useEffect, useState } from 'react';
 import Table from '@/app/_components/tables/Table';
-import { toast } from 'react-toastify';
-import { useTranslation } from 'react-i18next';
-import { getManuallyAddedObjectedStudent } from '@/lib/actions';
-import 'react-toastify/dist/ReactToastify.css';
-import { signOut } from 'next-auth/react';
 import Pagination from '@/app/_components/Pagination';
+import Button from '@/app/_components/button';
+import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
+import { toast, ToastContainer } from 'react-toastify';
+import { signOut } from 'next-auth/react';
 
-const ObjectedStudents = () => {
-  const [users, setUsers] = useState([]);
-  const { t } = useTranslation(['translation']);
-  // eslint-disable-next-line no-unused-vars
-  const [loading, setLoading] = useState(true);
-  const { i18n } = useTranslation();
+const ObjectedTransfers = ({ certificate_type }) => {
+  const { t, i18n } = useTranslation(['translation']);
   const locale = i18n.language;
-  const [totalCount, setTotalCount] = useState(0);
-  const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
-  const parseData = data => {
-    const parsedData = [];
-    data.map(v => {
-      parsedData.push([
-        // eslint-disable-next-line react/jsx-key
+  const [dataCount, setDataCount] = useState();
+  const [parsedData, setParsedData] = useState();
+  const [pageSize, setPageSize] = useState(100);
+  const [loading, setLoading] = useState(false);
+  const [filters, setFilters] = useState({
+    national_number: ''
+  });
+  const [debouncedValue, setDebouncedValue] = useState(filters);
 
-        v?.accepted_student?.national_number,
+  const parseData = async (data, locale) => {
+    const parsedData = [];
+    await data.map(v => {
+      parsedData.push([
+        v.accepted_student.national_number || '',
         locale === 'ar'
-          ? v?.accepted_student?.full_name_ar
-          : v?.accepted_student?.full_name_en,
+          ? v?.accepted_student?.full_name_ar || ''
+          : v?.accepted_student?.full_name_en || '',
         locale === 'ar'
-          ? v?.accepted_student?.original_gov?.name_ar
-          : v?.accepted_student?.original_gov?.name_en,
-        v?.accepted_student?.phone_number,
+          ? v?.accepted_student?.gender?.name_ar || ''
+          : v?.accepted_student?.gender?.name_en || '',
         locale === 'ar'
-          ? v?.accepted_student?.residant_gov?.name_ar
-          : v?.accepted_student?.residant_gov?.name_en,
+          ? v?.accepted_student?.religion?.name_ar || ''
+          : v?.accepted_student?.religion?.name_en || '',
         locale === 'ar'
-          ? v?.accepted_student?.high_school_certificate?.name_ar
-          : v?.accepted_student?.high_school_certificate?.name_en,
-        v?.accepted_student?.score,
+          ? v?.accepted_student?.certificate_type?.name_ar || ''
+          : v?.accepted_student?.certificate_type?.name_en || '',
         locale === 'ar'
-          ? v?.accepted_student?.university?.name_ar
-          : v?.accepted_student?.university?.name_en,
+          ? v?.accepted_student?.original_gov?.name_ar || ''
+          : v?.accepted_student?.original_gov?.name_en || '',
         locale === 'ar'
-          ? v?.accepted_student?.major?.name_ar
-          : v?.accepted_student?.major?.name_en,
+          ? v?.accepted_student?.residant_gov?.name_ar || ''
+          : v?.accepted_student?.residant_gov?.name_en || '',
+        v?.accepted_student?.score || '',
         locale === 'ar'
-          ? `${v?.choice_one?.university?.name_ar} / ${v?.choice_one?.name_ar}`
-          : `${v?.choice_one?.university?.name_en} / ${v?.choice_one?.name_en}`,
+          ? v?.accepted_student?.high_school_certificate?.name_ar || ''
+          : v?.accepted_student?.high_school_certificate?.name_en || '',
         locale === 'ar'
-          ? `${v?.choice_two?.university?.name_ar} / ${v?.choice_two?.name_ar}`
-          : `${v?.choice_two?.university?.name_en} / ${v?.choice_two?.name_en}`,
+          ? v?.accepted_student?.university?.name_ar || ''
+          : v?.accepted_student?.university?.name_en || '',
         locale === 'ar'
-          ? `${v?.choice_three?.university?.name_ar} / ${v?.choice_three?.name_ar}`
-          : `${v?.choice_three?.university?.name_en} / ${v?.choice_three?.name_en}`,
-        locale === 'ar'
-          ? `${v?.choice_four?.university?.name_ar} / ${v?.choice_four?.name_ar}`
-          : `${v?.choice_four?.university?.name_en} / ${v?.choice_four?.name_en}`
+          ? v?.accepted_student?.major?.name_ar || ''
+          : v?.accepted_student?.major?.name_en || '',
+        v.choice_one
+          ? locale === 'ar'
+            ? `${v?.choice_one?.university?.name_ar} / ${v?.choice_one?.name_ar}`
+            : `${v?.choice_one?.university?.name_en} / ${v?.choice_one?.name_en}`
+          : '',
+        v.choice_two
+          ? locale === 'ar'
+            ? `${v?.choice_two?.university?.name_ar} / ${v?.choice_two?.name_ar}`
+            : `${v?.choice_two?.university?.name_en} / ${v?.choice_two?.name_en}`
+          : '',
+        v.choice_three
+          ? locale === 'ar'
+            ? `${v?.choice_three?.university?.name_ar} / ${v?.choice_three?.name_ar}`
+            : `${v?.choice_three?.university?.name_en} / ${v?.choice_three?.name_en}`
+          : '',
+        v.choice_four
+          ? locale === 'ar'
+            ? `${v?.choice_four?.university?.name_ar} / ${v?.choice_four?.name_ar}`
+            : `${v?.choice_four?.university?.name_en} / ${v?.choice_four?.name_en}`
+          : ''
       ]);
     });
     return parsedData;
   };
 
-  // eslint-disable-next-line require-await
-  const fetchUserData = async () => {
-    const response = await getManuallyAddedObjectedStudent(
+  const getObjectedStudents = async certificate_type => {
+    const responseData = await getObjectedStudentsType(
+      certificate_type,
       (currentPage - 1) * pageSize,
-      pageSize
+      pageSize,
+      filters
     );
-    let parsedData = [];
-    if (response === null) {
-      toast.error(t('somethingWentWring'));
+    if (responseData.status === 401) {
+      signOut();
+      return;
+    } else if (responseData.status === 200) {
+      setDataCount(responseData.responseBody.count);
+      const parsedData = await parseData(
+        responseData.responseBody.results,
+        locale
+      );
+      setParsedData(parsedData);
+      setPageSize(100);
+      setLoading(false);
     } else {
-      const { status, responseBody } = response;
-      if (status === 401) {
-        return signOut({ callbackUrl: '/login' });
-      }
-      if (status === 200) {
-        setLoading(false);
-        const { results } = responseBody;
-        parsedData = parseData(results);
-        setTotalCount(responseBody.count);
-        setPageSize(parsedData.length);
-        setUsers(parsedData);
-      } else if (status === 403) {
-        toast.error(t('youDoNotHavePermission'));
-      } else {
-        toast.error(t('contactAdmin'));
-      }
+      setLoading(false);
+      toast.error(t('contactAdmin'));
     }
-    return { parsedData };
   };
 
   useEffect(() => {
-    fetchUserData();
-  }, [currentPage]);
+    const handler = setTimeout(() => {
+      setDebouncedValue(filters);
+      setCurrentPage(1);
+    }, 1000);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters]);
+
+  useEffect(() => {
+    setLoading(true);
+    getObjectedStudents(certificate_type);
+    if (debouncedValue) {
+      getObjectedStudents(certificate_type);
+    }
+  }, [certificate_type, currentPage, debouncedValue]);
+
+  if (!parsedData) {
+    return <LoadingOverlay w={'160px'} h={'160px'} />;
+  }
 
   return (
     <>
       {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
-      <>
-        <div className="grid grid-cols-12 p-5 gap-4">
-          <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
+      {parsedData ? (
+        <>
+          <div className="grid grid-cols-12 ">
+            <input
+              type="search"
+              placeholder={t('searchByNationalNumber')}
+              className="border border-primary-darkGreen rounded-md p-2 w-full col-span-10 h-12 my-4"
+              onChange={e => setFilters({ national_number: e.target.value })}
+            />
+          </div>
+          <div className="text-sm">
             <Table
-              rows={users}
+              rows={parsedData}
               columns={[
                 t('nationalNumber'),
                 t('studentName'),
+                t('gender'),
+                t('religion'),
+                t('certificateType'),
                 t('originGovernorate'),
-                t('phoneNumber'),
                 t('residenceGovernorate'),
-                t('secondaryBranch'),
                 t('studentGPA'),
+                t('secondaryBranch'),
                 t('acceptedUniversity'),
                 t('acceptedSpecialization'),
                 t('firstOption'),
                 t('secondOption'),
                 t('thirdOption'),
-                t('fourthOption')
+                t('forthOption')
               ]}
             />
             <Pagination
-              totalCount={totalCount}
+              totalCount={dataCount}
               pageSize={pageSize}
               currentPage={currentPage}
               onPageChange={setCurrentPage}
             />
           </div>
-        </div>
-      </>
+        </>
+      ) : (
+        <>
+          <Button disabled>{t('startTransfers')}</Button>
+          <div className="text-sm">
+            <Table
+              rows={{}}
+              columns={[
+                t('nationalNumber'),
+                t('studentName'),
+                t('gender'),
+                t('religion'),
+                t('certificateType'),
+                t('originGovernorate'),
+                t('residenceGovernorate'),
+                t('studentGPA'),
+                t('secondaryBranch'),
+                t('acceptedUniversity'),
+                t('acceptedSpecialization'),
+                t('firstOption'),
+                t('secondOption'),
+                t('thirdOption'),
+                t('forthOption')
+              ]}
+            />
+          </div>
+        </>
+      )}
+      <ToastContainer
+        position="top-center"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
     </>
   );
 };
 
-export default ObjectedStudents;
+export default ObjectedTransfers;
