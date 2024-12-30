@@ -21,6 +21,9 @@ const Page = () => {
   const [pageSize, setPageSize] = useState(100);
   const [currentPage, setCurrentPage] = useState(1);
   const [rows, setRows] = useState();
+  const [filter, setFilter] = useState({
+    year: ''
+  });
   const typeingTimeout = useRef(null);
 
   const parseData = data => {
@@ -38,9 +41,9 @@ const Page = () => {
     return parsedData;
   };
 
-  const fetchInOutReport = async currentYear => {
+  const fetchInOutReport = async () => {
     const response = await getInOutReport(
-      currentYear,
+      filter.year,
       (currentPage - 1) * pageSize,
       pageSize
     );
@@ -72,17 +75,20 @@ const Page = () => {
   };
 
   const handleSearch = e => {
-    const year = parseInt(e.target.value);
+    filter['year'] = parseInt(e.target.value);
     clearTimeout(typeingTimeout.current);
     typeingTimeout.current = setTimeout(() => {
       setLoading(true);
-      fetchInOutReport(year);
+      fetchInOutReport();
     }, 500);
   };
 
   useEffect(() => {
-    const currentYear = new Date().getFullYear();
-    fetchInOutReport(currentYear);
+    if (filter['year'] === '' && filter['year'].trim() === '') {
+      const currentYear = new Date().getFullYear();
+      filter['year'] = currentYear;
+    }
+    fetchInOutReport();
   }, [currentPage]);
 
   const createBlob = async blob => {
@@ -100,7 +106,18 @@ const Page = () => {
   };
 
   const handleExportExcel = async () => {
-    const response = await exportExeclInOutReport();
+    let filters = '?';
+    Object.keys(filter).map((item, index) => {
+      if (filter[item] !== '' && String(filter[item]).trim() !== '') {
+        if (index === 0) {
+          filters += `${item}=${filter[item]}`;
+        } else {
+          filters += `&${item}=${filter[item]}`;
+        }
+      }
+    });
+    setFilter(filter);
+    const response = await exportExeclInOutReport(filters);
     if (response.status === 401) {
       signOut();
       return;

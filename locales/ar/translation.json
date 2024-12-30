@@ -249,5 +249,9 @@
   "sendSMS": "تمت عملية الارسال",
   "inbound": "الداخل",
   "outbound": "الخارج",
-  "remainingSeats": "المقاعد المتبقية"
+  "remainingSeats": "المقاعد المتبقية",
+  "searchByYear": "البحث بالسنة",
+  "transferStatus": "حالة المناقلة",
+  "searchByObjected": "البحث على المعترضين",
+  "searchBySonOfMartyr": "البحث على ابناء الشهداء"
 }
