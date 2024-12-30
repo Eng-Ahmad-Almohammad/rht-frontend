@@ -34,7 +34,7 @@ const ViewRecord = ({ id }) => {
       {
         name: t('results'),
         certificate_type: 5,
-        componant: <FinalList key={4} certificate_type={4} />
+        componant: <FinalList key={4} certificate_type={4} id={id} />
       }
     ]);
   }, []);
