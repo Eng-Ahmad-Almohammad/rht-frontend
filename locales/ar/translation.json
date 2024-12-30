@@ -237,5 +237,12 @@
   "systemOpen": "النظام مفتوح مرة أخرى",
   "addNote": "أرجو إدخال الملاحظات",
   "minimumGPA": "أدنى معدل",
-  "major": "التخصص"
+  "major": "التخصص",
+  "year": "السنة",
+  "usersTransfers": "المستخدمين",
+  "transferSettings": "اعدادت المناقلة",
+  "certificateLists": "قوائم الشهادات",
+  "results": "النتائج",
+  "detailsForYear": "تفاصيل سنة",
+  "view": "عرض"
 }

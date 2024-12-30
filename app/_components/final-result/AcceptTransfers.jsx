@@ -7,7 +7,7 @@ import LoadingOverlay from '@/app/_components/loading-overlay';
 import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
 
-const AcceptTransfers = ({ certificate_type }) => {
+const AcceptTransfers = ({ certificate_type, id }) => {
   const { t, i18n } = useTranslation(['translation']);
   const locale = i18n.language;
   const [currentPage, setCurrentPage] = useState(1);
@@ -56,7 +56,8 @@ const AcceptTransfers = ({ certificate_type }) => {
       (currentPage - 1) * pageSize,
       pageSize,
       filters,
-      locale
+      locale,
+      id
     );
     if (response === null) {
       toast.error(t('somethingWentWring'));
