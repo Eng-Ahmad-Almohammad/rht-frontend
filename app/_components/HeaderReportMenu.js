@@ -8,11 +8,20 @@ const DropDownReports = () => {
   const { t } = useTranslation('translation');
 
   const pageName = [
-    { name: t('inquiryReport'), href: '#' },
-    { name: t('minimumAcceptanceRateReport'), href: '#' },
-    { name: t('inboundAndOutboundReport'), href: '#' },
-    { name: t('finalResultsReport'), href: '#' },
-    { name: t('studentsContiguousRateReport'), href: '#' }
+    { name: t('inquiryReport'), href: '/reports/inquiry-report' },
+    {
+      name: t('minimumAcceptanceRateReport'),
+      href: '/reports/minimum-acceptance-rate-report'
+    },
+    {
+      name: t('inboundAndOutboundReport'),
+      href: '/reports/inbound-and-outbound-report'
+    },
+    { name: t('finalResultsReport'), href: '/reports/final-results-report' },
+    {
+      name: t('studentsContiguousRateReport'),
+      href: '/reports/students-contiguous-rate-report'
+    }
   ];
 
   return (

@@ -172,10 +172,10 @@
   "deleteObjectedStudent": "Delete Objected Student",
   "deleteObjectedStudentMessage": "Are you sure you want to delete the objected student",
   "studentIsDeleted": "Student is deleted successfully",
-  "badChoiceList": "Bad Choice List",
+  "badChoiceList": "Wrong Choice List",
   "acceptableOption": "Acceptable Option",
   "process": "process",
-  "handlingBadChoice": "Handling Bad Choice",
+  "handlingBadChoice": "Handling Wrong Choice",
   "newMajor": "New Major",
   "settingsHaveBeenSavedSuccessfully": "Settings Have Been Saved Successfully",
   "templateCode": "Template Code",
@@ -207,7 +207,6 @@
   "unassignedMajors": "The unassigned majors:",
   "addGroup": "+ Add Group",
   "groupsUpdated": "Groups have been updated",
-  "major": "Major",
   "groupIsEmpty": "Group cannot be empty",
   "noChanges": "No Changes To Save",
   "majorDetails": "Major Details",
@@ -234,5 +233,7 @@
   "rejectHeighEduction": "The rejection has been done",
   "finalApproval": "Transfer result has been approved for this year",
   "systemOpen": "System is open again",
-  "addNote": "Please add your notes"
+  "addNote": "Please add your notes",
+  "minimumGPA": "Minimum GPA",
+  "major": "Major"
 }

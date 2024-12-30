@@ -209,7 +209,6 @@
   "unassignedMajors": "قائمة التخصصات غير المُعينة",
   "addGroup": " + إضافة مجموعة",
   "groupsUpdated": "تم تحديث المجموعات",
-  "major": "التخصص",
   "groupIsEmpty": "لا يمكن للمجموعة أن تكون فارغة",
   "noChanges": "لا يوجد تغيرات للحفظ",
   "majorDetails": "معلومات التخصص",
@@ -236,5 +235,7 @@
   "rejectHeighEduction": "تم الرفض بنجاح",
   "finalApproval": "تم اعتماد المناقلة لهذه السنة",
   "systemOpen": "النظام مفتوح مرة أخرى",
-  "addNote": "أرجو إدخال الملاحظات"
+  "addNote": "أرجو إدخال الملاحظات",
+  "minimumGPA": "أدنى معدل",
+  "major": "التخصص"
 }
