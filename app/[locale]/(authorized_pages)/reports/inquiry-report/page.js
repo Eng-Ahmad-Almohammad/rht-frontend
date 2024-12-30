@@ -67,7 +67,7 @@ const Page = () => {
         locale === 'ar'
           ? `${v?.objection?.choice_four?.university?.name_ar ? `${v?.objection?.choice_four?.university?.name_ar} / ${v?.objection?.choice_four?.name_ar}` : ''}`
           : `${v?.objection?.choice_four?.university?.name_en ? `${v?.objection?.choice_four?.university?.name_en} / ${v?.objection?.choice_four?.name_en}` : ''}`,
-        v?.application_status
+        v?.objection?.transfer_result_display
       ]);
     });
     return parsedData;
