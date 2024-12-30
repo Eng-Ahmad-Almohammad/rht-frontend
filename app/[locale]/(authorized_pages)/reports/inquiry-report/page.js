@@ -67,6 +67,11 @@ const Page = () => {
         locale === 'ar'
           ? `${v?.objection?.choice_four?.university?.name_ar ? `${v?.objection?.choice_four?.university?.name_ar} / ${v?.objection?.choice_four?.name_ar}` : ''}`
           : `${v?.objection?.choice_four?.university?.name_en ? `${v?.objection?.choice_four?.university?.name_en} / ${v?.objection?.choice_four?.name_en}` : ''}`,
+        v?.objection?.new_major
+          ? locale === 'ar'
+            ? `${v?.objection?.new_major?.university?.name_ar || ''} / ${v?.objection?.new_major?.name_ar || ''}`
+            : `${v?.objection?.new_major?.university?.name_en || ''} / ${v?.objection?.new_major?.name_en || ''}`
+          : '',
         v?.objection?.transfer_result_display
       ]);
     });
@@ -139,7 +144,7 @@ const Page = () => {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'objected students.xlsx';
+      link.download = 'Inquiry report.xlsx';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -160,7 +165,7 @@ const Page = () => {
       }
     });
     setFilter(filter);
-    const response = await exportExeclInquiryReport(filters);
+    const response = await exportExeclInquiryReport(filters, locale);
     if (response.status === 401) {
       signOut();
       return;
@@ -184,11 +189,11 @@ const Page = () => {
           <span className="px-2">{t('inquiryReport')}</span>
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-          <div className="flex flex-row gap-3 justify-end">
+          <div className="grid grid-cols-12 gap-2">
             <input
               type="search"
               placeholder={t('searchByNationalNumber')}
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-3"
               onChange={e => {
                 handleSearch(e, 'national_number');
               }}
@@ -196,7 +201,7 @@ const Page = () => {
             <input
               type="search"
               placeholder={t('searchByYear')}
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-4 col-span-3"
               onChange={e => {
                 handleSearch(e, 'year');
               }}
@@ -204,7 +209,7 @@ const Page = () => {
             <select
               id="searchByObjected"
               name="searchByObjected"
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-7 col-span-2"
               defaultValue=""
               onChange={e => {
                 handleSearch(e, 'only_objected');
@@ -217,7 +222,7 @@ const Page = () => {
             <select
               id="searchBySonOfMartyr"
               name="searchBySonOfMartyr"
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-9 col-span-2"
               defaultValue=""
               onChange={e => {
                 handleSearch(e, 'only_son_of_martyr');
@@ -228,7 +233,7 @@ const Page = () => {
               <option value="true">{t('yes')}</option>
             </select>
             <Button
-              className="text-center  bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
+              className="flex justify-center items-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md h-[42px] hover:bg-primary-hoverDarkGreen col-start-11 col-span-2"
               onClick={() => {
                 setLoading(true);
                 handleExportExcel();
@@ -253,6 +258,7 @@ const Page = () => {
               t('secondOption'),
               t('thirdOption'),
               t('fourthOption'),
+              t('acceptableOption'),
               t('transferStatus')
             ]}
           />
