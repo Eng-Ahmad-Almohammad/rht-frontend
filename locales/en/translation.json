@@ -242,5 +242,7 @@
   "certificateLists": "Certificate Lists",
   "results": "Results",
   "detailsForYear": "Details For Year",
-  "view": "View"
+  "view": "View",
+  "chooseDraft": "Choose Draft",
+  "sendSMS": "SMS Send Successfully"
 }

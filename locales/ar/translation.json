@@ -244,5 +244,7 @@
   "certificateLists": "قوائم الشهادات",
   "results": "النتائج",
   "detailsForYear": "تفاصيل سنة",
-  "view": "عرض"
+  "view": "عرض",
+  "chooseDraft": "إختر نموذج",
+  "sendSMS": "تمت عملية الارسال"
 }

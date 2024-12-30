@@ -238,9 +238,9 @@ const FinalList = () => {
             {t('exportToExcel')}
           </Button>
           {(userPermissions.includes('6') || isAdmin) &&
-          isTransferDone &&
-          !isFirstApprove &&
-          !isFinalApproval ? (
+            isTransferDone &&
+            !isFirstApprove &&
+            !isFinalApproval ? (
             <Button onClick={handleAcceptTransfer}>
               {t('acceptTransfers')}
             </Button>
@@ -248,9 +248,9 @@ const FinalList = () => {
             ''
           )}
           {userPermissions.includes('12') &&
-          isFirstApprove &&
-          !heighEductionApproval &&
-          !isFinalApproval ? (
+            isFirstApprove &&
+            !heighEductionApproval &&
+            !isFinalApproval ? (
             <>
               <Button onClick={handleHighEductionAccept}>
                 {t('higherEductionAcceptTransfers')}
@@ -267,15 +267,20 @@ const FinalList = () => {
           )}
 
           {(userPermissions.includes('6') || isAdmin) &&
-          heighEductionApproval &&
-          !isFinalApproval ? (
+            heighEductionApproval &&
+            !isFinalApproval ? (
             <Button onClick={handleFinalApproval}>{t('finalAccept')}</Button>
           ) : (
             ''
           )}
 
-          {/* 
-        <Button>{t('sendOtherMessages')}</Button> */}
+          {(userPermissions.includes('6') || isAdmin) && true ? (
+            <Button btnType="link" url="/other-message">
+              {t('sendOtherMessages')}
+            </Button>
+          ) : (
+            ''
+          )}
           <Tab tabs={data} />
         </div>
         {show && (
