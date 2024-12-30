@@ -244,5 +244,14 @@
   "certificateLists": "قوائم الشهادات",
   "results": "النتائج",
   "detailsForYear": "تفاصيل سنة",
-  "view": "عرض"
+  "view": "عرض",
+  "chooseDraft": "إختر نموذج",
+  "sendSMS": "تمت عملية الارسال",
+  "inbound": "الداخل",
+  "outbound": "الخارج",
+  "remainingSeats": "المقاعد المتبقية",
+  "searchByYear": "البحث بالسنة",
+  "transferStatus": "حالة المناقلة",
+  "searchByObjected": "البحث على المعترضين",
+  "searchBySonOfMartyr": "البحث على ابناء الشهداء"
 }

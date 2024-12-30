@@ -242,5 +242,14 @@
   "certificateLists": "Certificate Lists",
   "results": "Results",
   "detailsForYear": "Details For Year",
-  "view": "View"
+  "view": "View",
+  "chooseDraft": "Choose Draft",
+  "sendSMS": "SMS Send Successfully",
+  "inbound": "Inbound",
+  "outbound": "Outbound",
+  "remainingSeats": "Remaining seats",
+  "searchByYear": "Search By Year",
+  "transferStatus": "Transfer Status",
+  "searchByObjected": "Search By Objected",
+  "searchBySonOfMartyr": "Search By Son Of Martyr"
 }

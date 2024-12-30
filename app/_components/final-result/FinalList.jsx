@@ -274,8 +274,13 @@ const FinalList = () => {
             ''
           )}
 
-          {/* 
-        <Button>{t('sendOtherMessages')}</Button> */}
+          {(userPermissions.includes('6') || isAdmin) && isFinalApproval ? (
+            <Button btnType="link" url="/other-message">
+              {t('sendOtherMessages')}
+            </Button>
+          ) : (
+            ''
+          )}
           <Tab tabs={data} />
         </div>
         {show && (
