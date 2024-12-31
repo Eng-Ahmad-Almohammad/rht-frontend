@@ -12,7 +12,7 @@ import { signOut } from 'next-auth/react';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 
 import { addNewSmsTemplate, getSMSTokens } from '@/lib/actions';
-import ConfirmSaveSms from './ConfirmSaveSms';
+import ConfirmSaveCreateSms from './ConfirmSaveCreateSms';
 
 const Notification = () => {
   const { t, i18n } = useTranslation(['translation']);
@@ -24,10 +24,14 @@ const Notification = () => {
   const [blockSubmit, setBlockSubmit] = useState(false);
   const router = useRouter();
   const [confirmSaveSmsModal, setConfirmSaveSmsModal] = useState(false);
-
-  const [template, setTemplate] = useState('');
+  const [refreshSms, setRefreshSms] = useState(false);
+  const [templateData, setTemplateData] = useState({
+    template_code: '',
+    template_text: '',
+    subject: ''
+  });
   const textareaRef = useRef(null);
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(true);
 
   const [tokens, setTokens] = useState([]);
 
@@ -39,24 +43,24 @@ const Notification = () => {
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
 
-    const newValue =
-      template.substring(0, start) +
-      `${' ' + token + ' '}` +
-      template.substring(end);
+    // Insert token into the current template text
+    const newTemplateText =
+      templateData.template_text.substring(0, start) +
+      ` ${token} ` +
+      templateData.template_text.substring(end);
 
-    setTemplate(newValue);
+    // Update the state
+    setTemplateData(prev => ({
+      ...prev,
+      template_text: newTemplateText
+    }));
 
-    // Move cursor to the end of the inserted token
+    // Adjust cursor position after insertion
     setTimeout(() => {
       textarea.selectionStart = textarea.selectionEnd =
         start + token.length + 2;
       textarea.focus();
     }, 0);
-  };
-
-  // Function to handle text area changes
-  const handleTemplateChange = e => {
-    setTemplate(e.target.value);
   };
 
   async function fetchSMSTokens() {
@@ -84,28 +88,13 @@ const Notification = () => {
     }
     return { response };
   }
-
-  async function handleNotification(e) {
-    if (active) {
-      setConfirmSaveSmsModal(true);
-    } else e.preventDefault();
+  const handleAddSMS = async () => {
     setFormErrors([]);
     setLoadingBTN(true);
     setBlockSubmit(true);
     setLoading(true);
 
-    const templateCode = e.target.templateCode.value;
-    const templateSubject = e.target.templateSubject.value;
-    const templateText = e.target.templateText.value;
-    const is_default = e.target.is_default.value;
-
-    const validatedFields = tranValidation.safeParse({
-      templateCode: templateCode,
-      templateSubject: templateSubject,
-      templateText: templateText,
-      is_default: is_default
-    });
-
+    const validatedFields = tranValidation.safeParse(templateData);
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
       setLoadingBTN(false);
@@ -114,13 +103,8 @@ const Notification = () => {
     } else {
       setLoading(true);
       setFormErrors([]);
-      const templateBody = {
-        template_code: templateCode,
-        subject: templateSubject,
-        template_text: templateText,
-        is_default: is_default
-      };
-      const response = await addNewSmsTemplate(templateBody);
+      const templateBody = templateData;
+      const response = await addNewSmsTemplate(templateBody, locale);
       if (response === null) {
         toast.error(t('failedToFetchTemplate'));
       } else {
@@ -134,8 +118,10 @@ const Notification = () => {
             router.push('/settings/notifications');
           }, 3000);
         } else if (status === 400) {
+          setLoading(false);
           setFormErrors(responseBody);
           setBlockSubmit(false);
+          setLoadingBTN(false);
         } else if (status === 403) {
           toast.error(t('youDoNotHavePermission'));
         } else {
@@ -143,8 +129,28 @@ const Notification = () => {
         }
       }
     }
-    return { validatedFields };
+    return null;
+  };
+
+  function handleNotification(e) {
+    e.preventDefault();
+    if (active) {
+      setConfirmSaveSmsModal(true);
+    } else {
+      handleAddSMS(e);
+    }
   }
+  const handleChange = (e, inputName) => {
+    if (inputName === 'is_default') {
+      setActive(!active);
+    }
+
+    setTemplateData(prev => ({
+      ...prev,
+      [inputName]: e.target.value
+    }));
+  };
+
   useEffect(() => {
     fetchSMSTokens();
   }, []);
@@ -174,35 +180,37 @@ const Notification = () => {
                 <div className="col-span-1 px-3 mb-4">
                   <label
                     className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="templateCode"
+                    htmlFor="template_code"
                   >
                     {t('templateCode')}
                     <span className="text-red-500">*</span>
                   </label>
                   <input
                     className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="templateCode"
+                    id="template_code"
                     type="text"
-                    name="templateCode"
+                    name="template_code"
+                    onChange={e => handleChange(e, 'template_code')}
                   />
-                  <FormErrorField error={formErrors?.templateCode} />
+                  <FormErrorField error={formErrors?.template_code} />
                 </div>
 
                 <div className="col-span-2 px-3 mb-4">
                   <label
                     className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="templateSubject"
+                    htmlFor="subject"
                   >
                     {t('templateSubject')}
                     <span className="text-red-500">*</span>
                   </label>
                   <input
                     className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="templateSubject"
+                    id="subject"
                     type="text"
-                    name="templateSubject"
+                    name="subject"
+                    onChange={e => handleChange(e, 'subject')}
                   />
-                  <FormErrorField error={formErrors?.templateSubject} />
+                  <FormErrorField error={formErrors?.subject} />
                 </div>
 
                 <div className="col-span-3 px-3 mb-4">
@@ -220,7 +228,7 @@ const Notification = () => {
                         name="is_default"
                         value="true"
                         checked={active === true}
-                        onChange={() => setActive(true)}
+                        onChange={e => handleChange(e, 'is_default')}
                         className="form-radio text-primary-darkGreen"
                       />
                       <span className="ml-2 text-gray-700 px-2">
@@ -233,13 +241,12 @@ const Notification = () => {
                         name="is_default"
                         value="false"
                         checked={active === false}
-                        onChange={() => setActive(false)}
+                        onChange={e => handleChange(e, 'is_default')}
                         className="form-radio text-primary-darkGreen"
                       />
                       <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
                     </label>
                   </div>
-                  <FormErrorField error={formErrors?.is_default} />
                 </div>
 
                 <div className="col-span-4 px-3 mb-4">
@@ -265,15 +272,15 @@ const Notification = () => {
                   </div>
                   <label
                     className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="templateText"
+                    htmlFor="template_text"
                   >
                     {t('templateText')} <span className="text-red-500">*</span>
                   </label>
                   <textarea
-                    name="templateText"
+                    name="template_text"
                     ref={textareaRef}
-                    value={template}
-                    onChange={handleTemplateChange}
+                    value={templateData.template_text}
+                    onChange={e => handleChange(e, 'template_text')}
                     rows="5"
                     cols="50"
                     style={{
@@ -285,7 +292,7 @@ const Notification = () => {
                     }}
                   />
 
-                  <FormErrorField error={formErrors?.templateText} />
+                  <FormErrorField error={formErrors?.template_text} />
                 </div>
               </form>
 
@@ -311,11 +318,15 @@ const Notification = () => {
         </div>
       </div>
       {confirmSaveSmsModal && (
-        <ConfirmSaveSms
+        <ConfirmSaveCreateSms
+          refreshSms={refreshSms}
+          setRefreshSms={setRefreshSms}
           confirmSaveSmsModal={confirmSaveSmsModal}
           setConfirmSaveSmsModal={setConfirmSaveSmsModal}
+          onConfirm={e => handleAddSMS(e)}
         />
       )}
+
       <ToastContainer
         position="top-center"
         autoClose={3000}

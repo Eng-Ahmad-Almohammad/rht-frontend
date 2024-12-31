@@ -75,7 +75,8 @@ const Page = () => {
             {parseTextWithTokens(v?.template_text || '')}
           </span>
         ],
-        v?.is_active ? t('active') : t('notActive')
+        v?.is_active ? t('active') : t('notActive'),
+        v?.is_default ? t('yes') : t('no')
       ]);
     });
     return parsedData;
@@ -138,7 +139,8 @@ const Page = () => {
                 t('templateCode'),
                 t('templateSubject'),
                 t('templateText'),
-                t('templateStatus')
+                t('templateStatus'),
+                t('templateDefault')
               ]}
             />
           </div>
