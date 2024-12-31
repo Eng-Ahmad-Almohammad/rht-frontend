@@ -20,6 +20,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
   const [verifyLoading, setVerifyLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [disableResend, setDisableResend] = useState(false);
+  const [countdown, setCountdown] = useState(0);
   const { t, i18n } = useTranslation(['translation']);
   const router = useRouter();
 
@@ -30,10 +31,12 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
     setResendLoading(false);
     setDisableResend(false);
   };
+
   const handleClose = () => {
     resetState();
     onClose();
   };
+
   useEffect(() => {
     if (isOpen) {
       document.body.classList.add('overflow-hidden');
@@ -41,8 +44,25 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
       document.body.classList.remove('overflow-hidden');
     }
 
+    setDisableResend(true);
+    setCountdown(30);
+
+    const interval = setInterval(() => {
+      setCountdown(prev => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          setDisableResend(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
     // Clean up in case component unmounts
-    return () => document.body.classList.remove('overflow-hidden');
+    return () => {
+      clearInterval(interval);
+      document.body.classList.remove('overflow-hidden');
+    };
   }, [isOpen]);
 
   const handleVerify = async e => {
@@ -154,12 +174,16 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
                 <button
                   disabled={disableResend}
                   onClick={handleResendOTP}
-                  className={`w-full sm:w-auto px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium ${resendLoading || disableResend ? 'cursor-not-allowed' : ''}`}
+                  className={`w-full sm:w-auto px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium ${resendLoading || disableResend ? 'cursor-not-allowed bg-gray-600 hover:bg-gray-600' : ''}`}
                 >
                   {resendLoading ? (
                     <LoadingProcess width={50} height={25} />
                   ) : (
-                    t('resend')
+                    <span>
+                      {disableResend
+                        ? `${t('resend')} (${countdown})`
+                        : t('resend')}
+                    </span>
                   )}
                 </button>
               </div>

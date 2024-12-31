@@ -53,16 +53,16 @@ const LandingPage = ({ user }) => {
           </div>
         </div>
       </div>
-      <div className="w-full text-primary-darkGreen overflow-hidden">
+      <div className="w-full text-primary-darkGreen overflow-hidden content-center h-[34vh]">
         <h2
           data-aos="fade-right"
           data-aos-delay="100"
           data-aos-duration="1000"
-          className="text-6xl font-bold mt-14 drop-shadow-lg"
+          className="text-6xl font-bold mt-14 drop-shadow-lg p-5"
         >
           {t('landingWelcome')}
         </h2>
-        <h2
+        {/* <h2
           data-aos="fade-right"
           data-aos-delay="200"
           data-aos-duration="1000"
@@ -77,7 +77,7 @@ const LandingPage = ({ user }) => {
           className="text-6xl font-bold drop-shadow-lg h-[68px]"
         >
           {t('landingMsg')}
-        </h2>
+        </h2> */}
       </div>
     </div>
   );

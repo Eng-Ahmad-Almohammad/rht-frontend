@@ -106,7 +106,7 @@ const AdminChangePassword = ({ id }) => {
               </label>
               <div className="relative">
                 <input
-                  className="appearance-none block w-full bg-white text-primary-darkGreen border border-gray-300 rounded py-3 px-4 leading-tight focus:outline-none focus:ring focus:border-primary focus:ring-opacity-50"
+                  className="cursor-pointer appearance-none block w-full bg-white text-primary-darkGreen border border-gray-300 rounded py-3 px-4 leading-tight focus:outline-none focus:ring focus:border-primary focus:ring-opacity-50"
                   id="password"
                   type={passwordToggle ? 'password' : 'text'}
                   name="password"
@@ -133,7 +133,7 @@ const AdminChangePassword = ({ id }) => {
               </label>
               <div className="relative">
                 <input
-                  className="appearance-none block w-full bg-white text-primary-darkGreen border border-gray-300 rounded py-3 px-4 leading-tight focus:outline-none focus:ring focus:border-primary focus:ring-opacity-50"
+                  className="cursor-pointer appearance-none block w-full bg-white text-primary-darkGreen border border-gray-300 rounded py-3 px-4 leading-tight focus:outline-none focus:ring focus:border-primary focus:ring-opacity-50"
                   id="confirmPassword"
                   type={passwordToggle ? 'password' : 'text'}
                   name="confirmPassword"
