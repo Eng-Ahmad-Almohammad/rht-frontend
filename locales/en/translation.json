@@ -251,5 +251,6 @@
   "searchByYear": "Search By Year",
   "transferStatus": "Transfer Status",
   "searchByObjected": "Search By Objected",
-  "searchBySonOfMartyr": "Search By Son Of Martyr"
+  "searchBySonOfMartyr": "Search By Son Of Martyr",
+  "templateIsDefault": "Template Default"
 }

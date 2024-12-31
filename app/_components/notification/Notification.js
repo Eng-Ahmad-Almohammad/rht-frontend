@@ -12,6 +12,7 @@ import { signOut } from 'next-auth/react';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 
 import { addNewSmsTemplate, getSMSTokens } from '@/lib/actions';
+import ConfirmSaveSms from './ConfirmSaveSms';
 
 const Notification = () => {
   const { t, i18n } = useTranslation(['translation']);
@@ -22,9 +23,11 @@ const Notification = () => {
   const [loadingBTN, setLoadingBTN] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
   const router = useRouter();
+  const [confirmSaveSmsModal, setConfirmSaveSmsModal] = useState(false);
 
   const [template, setTemplate] = useState('');
   const textareaRef = useRef(null);
+  const [active, setActive] = useState(false);
 
   const [tokens, setTokens] = useState([]);
 
@@ -83,7 +86,9 @@ const Notification = () => {
   }
 
   async function handleNotification(e) {
-    e.preventDefault();
+    if (active) {
+      setConfirmSaveSmsModal(true);
+    } else e.preventDefault();
     setFormErrors([]);
     setLoadingBTN(true);
     setBlockSubmit(true);
@@ -92,11 +97,13 @@ const Notification = () => {
     const templateCode = e.target.templateCode.value;
     const templateSubject = e.target.templateSubject.value;
     const templateText = e.target.templateText.value;
+    const is_default = e.target.is_default.value;
 
     const validatedFields = tranValidation.safeParse({
       templateCode: templateCode,
       templateSubject: templateSubject,
-      templateText: templateText
+      templateText: templateText,
+      is_default: is_default
     });
 
     if (!validatedFields.success) {
@@ -110,7 +117,8 @@ const Notification = () => {
       const templateBody = {
         template_code: templateCode,
         subject: templateSubject,
-        template_text: templateText
+        template_text: templateText,
+        is_default: is_default
       };
       const response = await addNewSmsTemplate(templateBody);
       if (response === null) {
@@ -197,6 +205,43 @@ const Notification = () => {
                   <FormErrorField error={formErrors?.templateSubject} />
                 </div>
 
+                <div className="col-span-3 px-3 mb-4">
+                  <label
+                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="templateIsDefault"
+                  >
+                    {t('templateIsDefault')}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <div className="flex items-center space-x-4">
+                    <label className="inline-flex items-center">
+                      <input
+                        type="radio"
+                        name="is_default"
+                        value="true"
+                        checked={active === true}
+                        onChange={() => setActive(true)}
+                        className="form-radio text-primary-darkGreen"
+                      />
+                      <span className="ml-2 text-gray-700 px-2">
+                        {t('yes')}
+                      </span>
+                    </label>
+                    <label className="inline-flex items-center px-2">
+                      <input
+                        type="radio"
+                        name="is_default"
+                        value="false"
+                        checked={active === false}
+                        onChange={() => setActive(false)}
+                        className="form-radio text-primary-darkGreen"
+                      />
+                      <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
+                    </label>
+                  </div>
+                  <FormErrorField error={formErrors?.is_default} />
+                </div>
+
                 <div className="col-span-4 px-3 mb-4">
                   <div style={{ marginBottom: '10px' }}>
                     {tokens.map(token => (
@@ -265,6 +310,12 @@ const Notification = () => {
           )}
         </div>
       </div>
+      {confirmSaveSmsModal && (
+        <ConfirmSaveSms
+          confirmSaveSmsModal={confirmSaveSmsModal}
+          setConfirmSaveSmsModal={setConfirmSaveSmsModal}
+        />
+      )}
       <ToastContainer
         position="top-center"
         autoClose={3000}

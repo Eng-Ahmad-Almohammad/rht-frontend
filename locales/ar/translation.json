@@ -253,5 +253,6 @@
   "searchByYear": "البحث بالسنة",
   "transferStatus": "حالة المناقلة",
   "searchByObjected": "البحث على المعترضين",
-  "searchBySonOfMartyr": "البحث على ابناء الشهداء"
+  "searchBySonOfMartyr": "البحث على ابناء الشهداء",
+  "templateIsDefault": "نموذج افتراضي"
 }
