@@ -48,7 +48,7 @@ const Header = ({ locale, session }) => {
 
         {/* Desktop Navigation */}
         <div className="hidden lg:flex items-center gap-12 w-8/12 ">
-          {(session.user.permissions.includes('1') || session.user.isAdmin) && (
+          {session.user.isAdmin && (
             <Link
               href="/users"
               className="text-base hover:text-secondary-darkGold"
