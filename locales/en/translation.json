@@ -265,5 +265,7 @@
   "minimumAcceptanceRate": "Minimum Acceptance Rate",
   "AcceptType": "Accept Type",
   "RejectionReason": "Rejection Reason",
-  "honorableStudentStatus": "Honorable Students' Status"
+  "honorableStudentStatus": "Honorable Students' Status",
+  "activeUsers": "Active Users",
+  "inActiveUsers": "InActive Users"
 }
