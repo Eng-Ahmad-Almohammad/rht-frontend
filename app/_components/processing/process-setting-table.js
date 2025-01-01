@@ -326,7 +326,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
             );
           })}
           <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
-            {t('total')}
+            {t('totalSeatsSum')}
           </li>
         </ul>
         <ul

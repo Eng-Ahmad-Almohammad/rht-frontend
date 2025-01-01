@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import Pagination from '@/app/_components/Pagination';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import Button from '@/app/_components/button';
+import RejectMessage from './reject-message';
 
 const AcceptedStudents = () => {
   const { t, i18n } = useTranslation(['translation']);
@@ -20,6 +21,8 @@ const AcceptedStudents = () => {
   const [syncData, setSyncData] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [pageSize, setPageSize] = useState(100);
+  const [openModal, setOpenModal] = useState(false);
+  const [rejectionMessage, setRejectionMessage] = useState();
   const [currentPage, setCurrentPage] = useState(1);
   const [rows, setRows] = useState(1);
   const [filters, setFilters] = useState({
@@ -29,30 +32,52 @@ const AcceptedStudents = () => {
   });
   const [debouncedValue, setDebouncedValue] = useState(filters);
 
+  const locale = i18n.language;
+
+  const handleShowModal = rejectMessage => {
+    setRejectionMessage(rejectMessage);
+    setOpenModal(true);
+  };
+
   const parseData = data => {
     return data.map(v => {
       return [
         v?.national_number,
-        i18n.language === 'ar' ? v?.full_name_ar : v?.full_name_en,
-        i18n.language === 'ar'
+        locale === 'ar' ? v?.full_name_ar : v?.full_name_en,
+        locale === 'ar'
           ? v?.certificate_type?.name_ar
           : v?.certificate_type?.name_en,
-        i18n.language === 'ar'
-          ? v?.original_gov?.name_ar
-          : v?.original_gov?.name_en,
-        i18n.language === 'ar'
-          ? v?.residant_gov?.name_ar
-          : v?.residant_gov?.name_en,
+        locale === 'ar' ? v?.original_gov?.name_ar : v?.original_gov?.name_en,
+        locale === 'ar' ? v?.residant_gov?.name_ar : v?.residant_gov?.name_en,
 
         v?.score === 'None' ? '' : v.score,
-        i18n.language === 'ar'
-          ? v?.university?.name_ar
-          : v?.university?.name_en,
-        i18n.language === 'ar' ? v?.major?.name_ar : v?.major?.name_en,
-        i18n.language === 'ar' ? v?.gender?.name_ar : v?.gender?.name_en,
-        i18n.language === 'ar' ? v?.religion?.name_ar : v?.religion?.name_en,
+        locale === 'ar'
+          ? v?.application_status === 'مقبول'
+            ? v?.application_status
+            : [
+                <p
+                  key={v?.id}
+                  className="text-red-500 hover:underline cursor-pointer"
+                  onClick={() => handleShowModal(v?.reject_reason)}
+                >
+                  {v?.application_status}
+                </p>
+              ]
+          : v?.application_status === 'accepte'
+            ? v?.application_status
+            : [
+                <p
+                  key={v?.id}
+                  className="text-red-500 hover:underline cursor-pointer"
+                  onClick={() => handleShowModal(v?.reject_reason)}
+                >
+                  {v?.application_status}
+                </p>
+              ],
+        locale === 'ar' ? v?.gender?.name_ar : v?.gender?.name_en,
+        locale === 'ar' ? v?.religion?.name_ar : v?.religion?.name_en,
         v?.beneficiary,
-        i18n.language === 'ar'
+        locale === 'ar'
           ? v?.high_school_certificate?.name_ar
           : v?.high_school_certificate?.name_en,
         v?.phone_number
@@ -168,6 +193,11 @@ const AcceptedStudents = () => {
     <>
       {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
       <div className="grid grid-cols-12 p-5 gap-4">
+        <RejectMessage
+          setOpenModal={setOpenModal}
+          openModal={openModal}
+          data={rejectionMessage}
+        />
         <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
           <span>
             <Image src="/home.png" width={25} height={25} alt="logo" />
@@ -207,8 +237,7 @@ const AcceptedStudents = () => {
               t('originGovernorate'),
               t('residenceGovernorate'),
               t('studentGPA'),
-              t('acceptedUniversity'),
-              t('acceptedSpecialization'),
+              t('honorableStudentStatus'),
               t('gender'),
               t('religion'),
               t('beneficiaryEntity'),

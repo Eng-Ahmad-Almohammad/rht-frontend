@@ -77,6 +77,7 @@ const Page = () => {
         locale === 'ar'
           ? v?.accepted_student?.major?.name_ar
           : v?.accepted_student?.major?.name_en,
+        v?.accept_type,
         locale === 'ar'
           ? `${v?.choice_one?.university?.name_ar} / ${v?.choice_one?.name_ar}`
           : `${v?.choice_one?.university?.name_en} / ${v?.choice_one?.name_en}`,
@@ -158,6 +159,7 @@ const Page = () => {
                 t('studentGPA'),
                 t('acceptedUniversity'),
                 t('acceptedSpecialization'),
+                t('AcceptType'),
                 t('firstOption'),
                 t('secondOption'),
                 t('thirdOption'),

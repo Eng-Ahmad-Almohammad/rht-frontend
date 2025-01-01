@@ -259,5 +259,10 @@
   "defaultNotification": "Are you sure you want to add this template as default?",
   "notificationTemplateHasBeenEditedSuccessfully": "Editing this notification as default will disable all default notifications.",
   "defaultEditNotification": "Are you sure you want to Edit this template as default?",
-  "mustStartWith77Or78Or79": "The phone number must start with 77, 78, or 79."
+  "mustStartWith77Or78Or79": "The phone number must start with 77, 78, or 79.",
+  "totalSeatsSum": "Total Seats",
+  "minimumAcceptanceRate": "Minimum Acceptance Rate",
+  "AcceptType": "Accept Type",
+  "RejectionReason": "Rejection Reason",
+  "honorableStudentStatus": "Honorable Students' Status"
 }
