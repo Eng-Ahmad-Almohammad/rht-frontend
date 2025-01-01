@@ -4,7 +4,11 @@ import React, { useEffect, useState } from 'react';
 import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
 import FormErrorField from '@/app/_components/FormErrorField';
-import { updateUserSchema } from '@/lib/zod';
+import {
+  updateUserSchema,
+  fullNameArSchema,
+  fullNameEnSchema
+} from '@/lib/zod';
 import { useTranslation } from 'react-i18next';
 import {
   GetCurrentUserData,
@@ -18,6 +22,9 @@ import { useRouter } from 'next/navigation';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import Button from '@/app/_components/button';
 import { signOut } from 'next-auth/react';
+// import { Tooltip as ReactTooltip } from 'react-tooltip';
+import Tooltip from '@/app/_components/Tooltip';
+
 /* eslint-disable camelcase */
 
 const EditUser = ({ id }) => {
@@ -200,7 +207,22 @@ const EditUser = ({ id }) => {
     }));
     setSelectedPermissions(updatedPermissions.map(perm => perm.id));
   };
+  const handleInputChange = e => {
+    const { name, value } = e.target;
+    let schema;
+    if (name === 'full_name_en') {
+      schema = fullNameEnSchema(t);
+    } else if (name === 'full_name_ar') {
+      schema = fullNameArSchema(t);
+    }
 
+    const result = schema?.safeParse(value);
+
+    setFormErrors(prev => ({
+      ...prev,
+      [name]: result?.error?.errors[0]?.message
+    }));
+  };
   return (
     <>
       <ToastContainer
@@ -233,58 +255,21 @@ const EditUser = ({ id }) => {
               <div className="col-span-1 px-3 mb-4">
                 <label
                   className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="username"
-                >
-                  {t('username')}
-                  <span className="text-red-500">*</span>
-                </label>
-                <input
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  id="username"
-                  type="text"
-                  name="username"
-                  defaultValue={data.username}
-                />
-                <FormErrorField error={formErrors?.username} />
-              </div>
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="full_name_ar"
-                >
-                  {t('userNameAr')} <span className="text-red-500">*</span>
-                </label>
-                <input
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  id="full_name_ar"
-                  type="text"
-                  name="full_name_ar"
-                  defaultValue={data.full_name_ar}
-                />
-                <FormErrorField error={formErrors?.full_name_ar} />
-              </div>
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="full_name_en"
-                >
-                  {t('userNameEn')} <span className="text-red-500">*</span>
-                </label>
-                <input
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  id="full_name_en"
-                  type="text"
-                  name="full_name_en"
-                  defaultValue={data.full_name_en}
-                />
-                <FormErrorField error={formErrors?.full_name_en} />
-              </div>
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
                   htmlFor="military_rank"
                 >
-                  {t('militaryRank')} <span className="text-red-500">*</span>
+                  <span className="flex flex-row gap-1 items-center">
+                    {t('militaryRank')}{' '}
+                    <span className="text-red-500"> * </span>
+                    <Tooltip
+                      id="my-tooltip-4"
+                      place="bottom"
+                      content={[
+                        locale === 'ar'
+                          ? 'يجب اختيار رتبة عسكرية'
+                          : 'You must select a military rank.'
+                      ]}
+                    />
+                  </span>
                 </label>
                 <select
                   id="military_rank"
@@ -306,9 +291,110 @@ const EditUser = ({ id }) => {
               <div className="col-span-1 px-3 mb-4">
                 <label
                   className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="username"
+                >
+                  <span className="flex flex-row gap-1 items-center">
+                    {t('username')} <span className="text-red-500"> * </span>
+                    <Tooltip
+                      id="my-tooltip-1"
+                      place="bottom"
+                      content={[
+                        locale === 'ar'
+                          ? 'يجب إضافة ثلاثة أحرف على الأقل .'
+                          : 'At least three characters must be added.',
+                        locale === 'ar'
+                          ? 'يُسمح فقط بالأحرف، وعلامات الاقتباس، والشرطات السفلية، والواصلات، والنقاط، دون مسافات.'
+                          : 'Only letters, quotation marks, underscores, hyphens, and periods are allowed, no spaces.'
+                      ]}
+                    />
+                  </span>
+                </label>
+                <input
+                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="username"
+                  type="text"
+                  name="username"
+                  defaultValue={data.username}
+                />
+                <FormErrorField error={formErrors?.username} />
+              </div>
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="full_name_ar"
+                >
+                  <span className="flex flex-row gap-1 items-center">
+                    {t('userNameAr')} <span className="text-red-500"> * </span>
+                    <Tooltip
+                      id="my-tooltip-2"
+                      place="bottom"
+                      content={[
+                        locale === 'ar'
+                          ? 'يجب أن يكون الحقل باللغة العربية .'
+                          : 'The field must be in Arabic.'
+                      ]}
+                    />
+                  </span>
+                </label>
+                <input
+                  onChange={handleInputChange}
+                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="full_name_ar"
+                  type="text"
+                  name="full_name_ar"
+                  defaultValue={data.full_name_ar}
+                />
+                <FormErrorField error={formErrors?.full_name_ar} />
+              </div>
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="full_name_en"
+                >
+                  <span className="flex flex-row gap-1 items-center">
+                    {t('userNameEn')} <span className="text-red-500"> * </span>
+                    <Tooltip
+                      id="my-tooltip-3"
+                      place="bottom"
+                      content={[
+                        locale === 'ar'
+                          ? 'يجب أن يكون الحقل باللغة الإنجليزية'
+                          : 'The field must be in English.'
+                      ]}
+                    />
+                  </span>
+                </label>
+                <input
+                  onChange={handleInputChange}
+                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="full_name_en"
+                  type="text"
+                  name="full_name_en"
+                  defaultValue={data.full_name_en}
+                />
+                <FormErrorField error={formErrors?.full_name_en} />
+              </div>
+
+              <div className="col-span-1 px-3 mb-4">
+                <label
+                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
                   htmlFor="phone_number"
                 >
-                  {t('phoneNumber')} <span className="text-red-500">*</span>
+                  <span className="flex flex-row gap-1 items-center">
+                    {t('phoneNumber')} <span className="text-red-500"> * </span>
+                    <Tooltip
+                      id="my-tooltip-5"
+                      place="bottom"
+                      content={[
+                        locale === 'ar'
+                          ? 'هذا الحقل يجب ان يكون 9 ارقام'
+                          : 'This field must be 9 digits.',
+                        locale === 'ar'
+                          ? 'يجب أن يبدأ رقم الهاتف بـ 77 أو 78 أو 79.'
+                          : 'The phone number must start with 77, 78, or 79.'
+                      ]}
+                    />
+                  </span>
                 </label>
                 <input
                   className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
@@ -324,7 +410,21 @@ const EditUser = ({ id }) => {
                   className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                   htmlFor="email"
                 >
-                  {t('email')}
+                  <span className="flex flex-row gap-1 items-center">
+                    {t('email')} <span className="text-red-500"> * </span>
+                    <Tooltip
+                      id="my-tooltip-6"
+                      place="bottom"
+                      content={[
+                        locale === 'ar'
+                          ? 'أدخل عنوان بريد إلكتروني صحيح. تجنب المسافات أو الأحرف الخاصة.'
+                          : 'Enter a valid email address. Avoid spaces or special characters.',
+                        locale === 'ar'
+                          ? 'يرجى إدخال عنوان بريد إلكتروني صالح (مثل name@example.com).'
+                          : 'Please enter a valid email address (e.g., name@example.com).'
+                      ]}
+                    />
+                  </span>
                 </label>
                 <input
                   className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
@@ -340,7 +440,25 @@ const EditUser = ({ id }) => {
                   className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                   htmlFor="isAdmin"
                 >
-                  {t('isAdmin')} <span className="text-red-500">*</span>
+                  <span className="flex flex-row gap-1 items-center">
+                    {t('isAdmin')}
+                    <span className="text-red-500"> * </span>
+                    <Tooltip
+                      id="my-tooltip-8"
+                      place="bottom"
+                      content={[
+                        locale === 'ar'
+                          ? 'اختر نعم إذا كان يجب أن يكون لهذا المستخدم صلاحيات المسؤول.'
+                          : 'Select Yes if this user should have admin privileges.',
+                        locale === 'ar'
+                          ? 'المسؤولون يمكنهم إدارة المستخدمين والإعدادات. اختر لا للمستخدمين العاديين.'
+                          : 'Admins can manage users and settings. Choose No for regular users.',
+                        locale === 'ar'
+                          ? 'منح صلاحيات المسؤول فقط للمستخدمين الموثوقين.'
+                          : 'Grant admin access only to trusted users.'
+                      ]}
+                    />
+                  </span>
                 </label>
                 <div className="flex items-center space-x-4">
                   <label className="inline-flex items-center">
@@ -373,7 +491,25 @@ const EditUser = ({ id }) => {
                   className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                   htmlFor="isActive"
                 >
-                  {t('isActive')} <span className="text-red-500">*</span>
+                  <span className="flex flex-row gap-1 items-center">
+                    {t('isActive')}
+                    <span className="text-red-500"> * </span>
+                    <Tooltip
+                      id="my-tooltip-9"
+                      place="bottom"
+                      content={[
+                        locale === 'ar'
+                          ? 'اختر نعم لتحديد المستخدم كنشط أو لا لتعطيله.'
+                          : 'Select Yes to mark the user as active or No to deactivate them.',
+                        locale === 'ar'
+                          ? 'المستخدمون النشطون لديهم وصول إلى حساباتهم. يتم تقييد المستخدمين غير النشطين.'
+                          : 'Active users have access to their accounts. Inactive users are restricted.',
+                        locale === 'ar'
+                          ? 'استخدم هذا الخيار للتحكم في حالة حساب المستخدم.'
+                          : 'Use this option to control the users account status.'
+                      ]}
+                    />
+                  </span>
                 </label>
                 <div className="flex items-center space-x-4">
                   <label className="inline-flex items-center">
@@ -412,7 +548,19 @@ const EditUser = ({ id }) => {
                     className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="permission"
                   >
-                    {t('permission')} <span className="text-red-500">*</span>
+                    <span className="flex flex-row gap-1 items-center">
+                      {t('permission')}
+                      <span className="text-red-500"> * </span>
+                      <Tooltip
+                        id="my-tooltip-7"
+                        place="top"
+                        content={[
+                          locale === 'ar'
+                            ? 'يمكنك اختيار أذونات متعددة حسب الحاجة.'
+                            : 'You can choose multiple permissions as required'
+                        ]}
+                      />
+                    </span>
                   </label>
                   <Select
                     name="permission"
@@ -435,11 +583,6 @@ const EditUser = ({ id }) => {
                   )}
                 </div>
               )}
-              <div className="col-span-1 px-2 mb-4 flex items-end">
-                <Button btnType="link" url={`/user/${id}/change_password`}>
-                  {t('changePassword')}
-                </Button>
-              </div>
             </form>
             <div className="w-full flex flex-row justify-between">
               <Button

@@ -32,11 +32,11 @@ const Tab = ({ tabs, confirm = false }) => {
           <h2
             key={index}
             onClick={() => handelTabClick(index)}
-            className="flex-1 text-center cursor-pointer hover:bg-secondary-gray rounded-sm"
+            className="flex-1 text-center cursor-pointer hover:bg-secondary-gray rounded-sm text-xl font-bold"
           >
             {item.name}
             {activeTab === index && (
-              <div className="w-full h-1 bg-[darkGreen] rounded-sm" />
+              <div className="w-full h-1 bg-[darkGreen] rounded-sm " />
             )}
           </h2>
         ))}

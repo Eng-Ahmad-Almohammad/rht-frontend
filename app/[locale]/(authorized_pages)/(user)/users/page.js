@@ -43,13 +43,7 @@ const Page = () => {
                   : `${p.name_en + '   '}`
               )
             : '',
-        is_active: v.is_active
-          ? locale === 'ar'
-            ? 'نعم'
-            : 'Yes'
-          : locale === 'ar'
-            ? 'لا'
-            : 'No',
+
         action: [
           <Button
             btnType="link"
@@ -149,7 +143,6 @@ const Page = () => {
               t('phoneNumber'),
               t('email'),
               t('permission'),
-              t('isActive'),
               ''
             ]}
           />
