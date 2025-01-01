@@ -166,6 +166,7 @@
   "failedToFetchUniversitiesData": "Failed To Fetch Universities Data",
   "failedToFetchMajorsData": "Failed To Fetch Majors Data",
   "studentNotFound": "Student not found",
+  "studentIsAlreadyObjected": "This student has already been added to the objection list.",
   "objectedHasBeenAddedSuccessfully": "Objected student has been added successfully.",
   "objectedHasBeenUpdatedSuccessfully": "Objected student has been updated successfully.",
   "delete": "Delete",

@@ -10,6 +10,7 @@ import {
   addObjectedStudent,
   getAcceptedStudentByNationalId,
   getMajors,
+  getObjectedStudentsByNationalNumber,
   getUniversities
 } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
@@ -105,28 +106,47 @@ const CreateNewObjectedStudent = () => {
   const handleGetStudentInfo = async studentId => {
     setStudentData({});
     if (studentId) {
-      const response = await getAcceptedStudentByNationalId(studentId);
-      if (response === null) {
-        toast.error(t('somethingWentWring'));
-      } else {
+      const [acceptedResponse, objectedResponse] = await Promise.all([
+        getObjectedStudentsByNationalNumber(studentId, locale),
+        getAcceptedStudentByNationalId(studentId)
+      ]);
+
+      // Combine responses into an array for unified processing
+      const responses = [acceptedResponse, objectedResponse];
+
+      // Iterate over responses and handle them
+      responses.forEach((response, index) => {
+        if (response === null) {
+          toast.error(t('somethingWentWring'));
+          return;
+        }
+
         const { status, responseBody } = response;
+
         if (status === 401) {
+          // eslint-disable-next-line consistent-return
           return signOut({ callbackUrl: '/login' });
         }
+
         if (status === 200) {
-          if (responseBody.count === 0) {
-            toast.warn(t('studentNotFound'));
-          } else {
-            setStudentData(responseBody.results[0]);
+          if (index === 0) {
+            if (responseBody.count !== 0) {
+              toast.warn(t('studentIsAlreadyObjected'));
+            }
+          }
+          if (index === 1) {
+            if (responseBody.count === 0) {
+              toast.warn(t('studentNotFound'));
+            } else {
+              setStudentData(responseBody.results[0]);
+            }
           }
         } else if (status === 403) {
           toast.error(t('youDoNotHavePermission'));
-        } else if (status === 404) {
-          toast.warn(t('studentNotFound'));
         } else {
           toast.error(t('contactAdmin'));
         }
-      }
+      });
     } else {
       setDisabledUniversity(true);
     }
