@@ -182,6 +182,7 @@
   "templateSubject": "Template Subject",
   "templateText": "Template Text",
   "templateStatus": "Template Status",
+  "templateDefault": "templateDefault",
   "addNotification": "Add Notification",
   "failedToFetchTemplate": "Failed To Fetch Templates",
   "templateHasBeenAddedSuccessfully": "Template has been added successfully",
@@ -251,5 +252,10 @@
   "searchByYear": "Search By Year",
   "transferStatus": "Transfer Status",
   "searchByObjected": "Search By Objected",
-  "searchBySonOfMartyr": "Search By Son Of Martyr"
+  "searchBySonOfMartyr": "Search By Son Of Martyr",
+  "templateIsDefault": "Template Default",
+  "notificationTemplateHasBeenCreatedSuccessfully": "Adding this notification as default will disable all default notifications.",
+  "defaultNotification": "Are you sure you want to add this template as default?",
+  "notificationTemplateHasBeenEditedSuccessfully": "Editing this notification as default will disable all default notifications.",
+  "defaultEditNotification": "Are you sure you want to Edit this template as default?"
 }

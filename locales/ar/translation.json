@@ -182,6 +182,7 @@
   "templateSubject": "الفئة المستهدفة",
   "templateText": "نص الرسالة",
   "templateStatus": "حاله النموذج",
+  "templateDefault": "نموذج افتراضي",
   "addNotification": "إضافة رسائل وإشعارات",
   "effective": "فعال",
   "ineffective": "غير فعال",
@@ -253,5 +254,10 @@
   "searchByYear": "البحث بالسنة",
   "transferStatus": "حالة المناقلة",
   "searchByObjected": "البحث على المعترضين",
-  "searchBySonOfMartyr": "البحث على ابناء الشهداء"
+  "searchBySonOfMartyr": "البحث على ابناء الشهداء",
+  "templateIsDefault": "نموذج افتراضي",
+  "notificationTemplateHasBeenCreatedSuccessfully": "باضافة هذا الإشعار كافتراضي سوف يتم الغاء جميع الاشعارات الافتراضية",
+  "defaultNotification": "هل أنت متأكد أنك تريد اضافة هذا النموذج كافتراضي",
+  "defaultEditNotification": "هل أنت متأكد أنك تريد حفظ هذا النموذج كافتراضي",
+  "notificationTemplateHasBeenEditedSuccessfully": "بحفظ هذا الإشعار كافتراضي سوف يتم الغاء جميع الاشعارات الافتراضية"
 }

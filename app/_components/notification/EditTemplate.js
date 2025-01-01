@@ -15,6 +15,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import LoadingOverlay from '@/app/_components/loading-overlay';
+import ConfirmSaveEditSms from './ConfirmSaveEditSms';
 
 const HandleEdit = ({ id }) => {
   const { t } = useTranslation(['translation']);
@@ -22,15 +23,24 @@ const HandleEdit = ({ id }) => {
   const locale = i18n.language;
   const tranValidation = updateNotificationSchema(t);
   const [active, setActive] = useState(true);
+  const [isDefault, setIsDefault] = useState(true);
   const [formErrors, setFormErrors] = useState([]);
   const [data, setData] = useState({});
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [loadingBTN, setLoadingBTN] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
-  const [template, setTemplate] = useState('');
   const textareaRef = useRef(null);
   const [tokens, setTokens] = useState([]);
+  const [confirmSaveSmsModal, setConfirmSaveSmsModal] = useState(false);
+  const [refreshSms, setRefreshSms] = useState(false);
+  const [templateData, setTemplateData] = useState({
+    template_code: '',
+    template_text: '',
+    subject: '',
+    is_active: false,
+    is_default: false
+  });
 
   const disabledFieldsClasses =
     'cursor-not-allowed mb-3 block w-full bg-gray-100 text-gray-500 border border-gray-300 rounded-md py-2 px-3 shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400';
@@ -47,8 +57,14 @@ const HandleEdit = ({ id }) => {
       }
       if (status === 200) {
         setData(responseBody);
-        setTemplate(responseBody.template_text);
         setActive(responseBody.is_active);
+        setIsDefault(responseBody.is_default);
+        setTemplateData(prev => ({
+          ...prev,
+          template_code: responseBody.template_code,
+          template_text: responseBody.template_text,
+          subject: responseBody.subject
+        }));
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
       } else {
@@ -57,38 +73,22 @@ const HandleEdit = ({ id }) => {
     }
     setLoading(false);
   }
-
-  async function handleTemplateEdit(e) {
-    e.preventDefault();
+  const handleEditSMS = async () => {
     setFormErrors([]);
     setLoadingBTN(true);
     setBlockSubmit(true);
     setLoading(true);
-    const template_code = e.target.template_code.value;
-    const subject = e.target.subject.value;
-    const is_active = e.target.is_active.value;
-    const template_text = e.target.template_text.value;
-    const validatedFields = tranValidation.safeParse({
-      subject: subject,
-      template_code: template_code,
-      template_text: template_text,
-      is_active: is_active
-    });
 
+    const validatedFields = tranValidation.safeParse(templateData);
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
       setLoadingBTN(false);
       setBlockSubmit(false);
       setLoading(false);
     } else {
-      setLoading(true);
       setFormErrors([]);
-      const template = {
-        subject: subject,
-        template_code: template_code,
-        template_text: template_text,
-        is_active: is_active
-      };
+      setLoading(true);
+      const template = templateData;
       const response = await updateSMSTemplate(id, template);
       if (response === null) {
         toast.error(t('failedToFetchTemplate'));
@@ -113,7 +113,7 @@ const HandleEdit = ({ id }) => {
       }
     }
     return { validatedFields };
-  }
+  };
 
   // Function to insert a token at the current cursor position
   const handleTokenClick = token => {
@@ -121,23 +121,26 @@ const HandleEdit = ({ id }) => {
     if (!textarea) return;
 
     const start = textarea.selectionStart;
-
     const end = textarea.selectionEnd;
 
-    const newValue =
-      template.substring(0, start) + token + template.substring(end);
-    setTemplate(newValue);
+    // Insert token into the current template text
+    const newTemplateText =
+      templateData.template_text.substring(0, start) +
+      ` ${token} ` +
+      templateData.template_text.substring(end);
 
-    // Move cursor to the end of the inserted token
+    // Update the state
+    setTemplateData(prev => ({
+      ...prev,
+      template_text: newTemplateText
+    }));
+
+    // Adjust cursor position after insertion
     setTimeout(() => {
-      textarea.selectionStart = textarea.selectionEnd = start + token.length;
+      textarea.selectionStart = textarea.selectionEnd =
+        start + token.length + 2;
       textarea.focus();
     }, 0);
-  };
-
-  // Function to handle text area changes
-  const handleTemplateChange = e => {
-    setTemplate(e.target.value);
   };
 
   // eslint-disable-next-line consistent-return
@@ -171,6 +174,29 @@ const HandleEdit = ({ id }) => {
     fetchSMSTokens();
   }, []);
 
+  function handleTemplateEdit(e) {
+    e.preventDefault();
+    if (active) {
+      setConfirmSaveSmsModal(true);
+    } else {
+      handleEditSMS(e);
+    }
+  }
+
+  const handleChange = (e, inputName) => {
+    if (inputName === 'is_default') {
+      setIsDefault(!isDefault);
+    }
+
+    if (inputName === 'is_active') {
+      setActive(!active);
+    }
+
+    setTemplateData(prev => ({
+      ...prev,
+      [inputName]: e.target.value
+    }));
+  };
   return (
     <>
       <div className="grid grid-cols-12 p-5 gap-4">
@@ -194,7 +220,7 @@ const HandleEdit = ({ id }) => {
               >
                 <div className="col-span-1 px-3 mb-4">
                   <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="templateCode"
                   >
                     {t('templateCode')}
@@ -212,59 +238,99 @@ const HandleEdit = ({ id }) => {
 
                 <div className="col-span-2 px-3 mb-4">
                   <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                    className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="templateSubject"
                   >
                     {t('templateSubject')}
                     <span className="text-red-500">*</span>
                   </label>
                   <input
+                    onChange={e => handleChange(e, 'subject')}
                     defaultValue={data.subject}
                     className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="templateSubject"
+                    id="subject"
                     type="text"
                     name="subject"
                   />
                   <FormErrorField error={formErrors?.subject} />
                 </div>
 
-                <div className="col-span-3 px-3 mb-4">
-                  <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="templateStatus"
-                  >
-                    {t('templateStatus')}
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <div className="flex items-center space-x-4">
-                    <label className="inline-flex items-center">
-                      <input
-                        type="radio"
-                        name="is_active"
-                        value="true"
-                        checked={active === true}
-                        onChange={() => setActive(true)}
-                        className="form-radio text-primary-darkGreen"
-                      />
-                      <span className="ml-2 text-gray-700 px-2">
-                        {t('active')}
-                      </span>
+                <div className="grid grid-cols-2 gap-4 col-span-2">
+                  <div className="px-3 mb-4">
+                    <label
+                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                      htmlFor="templateStatus"
+                    >
+                      {t('templateStatus')}
+                      <span className="text-red-500">*</span>
                     </label>
-                    <label className="inline-flex items-center px-2">
-                      <input
-                        type="radio"
-                        name="is_active"
-                        value="false"
-                        checked={active === false}
-                        onChange={() => setActive(false)}
-                        className="form-radio text-primary-darkGreen"
-                      />
-                      <span className="ml-2 text-gray-700 px-2">
-                        {t('notActive')}
-                      </span>
-                    </label>
+                    <div className="flex items-center space-x-4">
+                      <label className="inline-flex items-center">
+                        <input
+                          type="radio"
+                          name="is_active"
+                          value="true"
+                          checked={active === true}
+                          onChange={e => handleChange(e, 'is_active')}
+                          className="form-radio text-primary-darkGreen"
+                        />
+                        <span className="ml-2 text-gray-700 px-2">
+                          {t('active')}
+                        </span>
+                      </label>
+                      <label className="inline-flex items-center px-2">
+                        <input
+                          type="radio"
+                          name="is_active"
+                          value="false"
+                          checked={active === false}
+                          onChange={e => handleChange(e, 'is_active')}
+                          className="form-radio text-primary-darkGreen"
+                        />
+                        <span className="ml-2 text-gray-700 px-2">
+                          {t('notActive')}
+                        </span>
+                      </label>
+                    </div>
                   </div>
-                  <FormErrorField error={formErrors?.is_active} />
+
+                  <div className="px-3 mb-4">
+                    <label
+                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                      htmlFor="templateIsDefault"
+                    >
+                      {t('templateIsDefault')}
+                      <span className="text-red-500">*</span>
+                    </label>
+                    <div className="flex items-center space-x-4">
+                      <label className="inline-flex items-center">
+                        <input
+                          type="radio"
+                          name="is_default"
+                          value="true"
+                          checked={isDefault === true}
+                          onChange={e => handleChange(e, 'is_default')}
+                          className="form-radio text-primary-darkGreen"
+                        />
+                        <span className="ml-2 text-gray-700 px-2">
+                          {t('yes')}
+                        </span>
+                      </label>
+                      <label className="inline-flex items-center px-2">
+                        <input
+                          type="radio"
+                          name="is_default"
+                          value="false"
+                          checked={isDefault === false}
+                          onChange={e => handleChange(e, 'is_default')}
+                          className="form-radio text-primary-darkGreen"
+                        />
+                        <span className="ml-2 text-gray-700 px-2">
+                          {t('no')}
+                        </span>
+                      </label>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="col-span-4 px-3 mb-4">
@@ -297,8 +363,8 @@ const HandleEdit = ({ id }) => {
                   <textarea
                     name="template_text"
                     ref={textareaRef}
-                    value={template}
-                    onChange={handleTemplateChange}
+                    value={templateData.template_text}
+                    onChange={e => handleChange(e, 'template_text')}
                     rows="5"
                     cols="50"
                     style={{
@@ -335,6 +401,15 @@ const HandleEdit = ({ id }) => {
           )}
         </div>
       </div>
+      {confirmSaveSmsModal && (
+        <ConfirmSaveEditSms
+          refreshSms={refreshSms}
+          setRefreshSms={setRefreshSms}
+          confirmSaveSmsModal={confirmSaveSmsModal}
+          setConfirmSaveSmsModal={setConfirmSaveSmsModal}
+          onConfirm={e => handleEditSMS(e)}
+        />
+      )}
       <ToastContainer
         position="top-center"
         autoClose={3000}
