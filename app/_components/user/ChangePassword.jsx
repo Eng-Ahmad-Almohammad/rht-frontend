@@ -97,7 +97,7 @@ const ChangePassword = () => {
               {t('newPassword')} <span className="text-red-500">*</span>
             </label>
             <input
-              className="appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+              className="cursor-pointer appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
               id="password"
               type="password"
               name="password"
@@ -114,7 +114,7 @@ const ChangePassword = () => {
               {t('confirmPassword')} <span className="text-red-500">*</span>
             </label>
             <input
-              className="appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+              className="cursor-pointer appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
               id="confirmPassword"
               type="password"
               name="confirmPassword"
@@ -137,7 +137,7 @@ const ChangePassword = () => {
                   name="verifiedBy"
                   value="phone_number"
                   defaultChecked
-                  className="form-radio text-primary-darkGreen"
+                  className="cursor-pointer form-radio text-primary-darkGreen"
                 />
                 <span className="ml-2 px-2 text-gray-700">
                   {t('phoneNumber')}
@@ -148,7 +148,7 @@ const ChangePassword = () => {
                   type="radio"
                   name="verifiedBy"
                   value="email"
-                  className="form-radio text-primary-darkGreen"
+                  className="cursor-pointer form-radio text-primary-darkGreen"
                 />
                 <span className="ml-2 px-2 text-gray-700">{t('email')}</span>
               </label>

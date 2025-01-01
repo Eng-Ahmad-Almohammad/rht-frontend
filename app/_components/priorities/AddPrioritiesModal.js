@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Dialog,
   DialogBackdrop,
@@ -37,6 +37,8 @@ const AddPrioritiesModal = ({
   const [blockSubmit, setBlockSubmit] = useState(false);
   const tranValidation = createPrioritiesSchema(t);
   const [priorityNumberValidation, setPriorityNumberValidation] = useState([]);
+  const [priorityObject, setPriorityObject] = useState({});
+  const typing = useRef();
 
   const locale = i18n.language;
 
@@ -64,6 +66,31 @@ const AddPrioritiesModal = ({
     }
     setLoading(false);
   }
+
+  const handlePriorityChange = (index, priority) => {
+    priorityObject[index] = parseInt(priority);
+    const selected = [...selectedUniversities];
+    selected[index].priority = Number(priority);
+    setSelectedUniversities(selected);
+  };
+
+  const handleOnInput = (e, i) => {
+    const sanitizedValue = e.target.value.replace(/\D/g, '');
+    clearTimeout(typing.current);
+    typing.current = setTimeout(() => {
+      const parsedValue = parseInt(sanitizedValue, 10);
+      const isValueInObject = Object.values(priorityObject).some(
+        value => value === parsedValue
+      );
+      if (parseInt(sanitizedValue) !== 0 && !isValueInObject) {
+        e.target.value = sanitizedValue;
+        handlePriorityChange(i, e.target.value);
+      } else {
+        e.target.value = '';
+        handlePriorityChange(i, e.target.value);
+      }
+    }, '500');
+  };
 
   async function FetchDataUniversities() {
     setLoading(true);
@@ -93,10 +120,16 @@ const AddPrioritiesModal = ({
   const handleCheck = id => {
     const foundIndex = unselectedUniversities.findIndex(obj => obj.id === id);
     const foundObject = unselectedUniversities.splice(foundIndex, 1)[0];
+    let priorityCount = 1;
+
+    while (Object.values(priorityObject).includes(priorityCount)) {
+      priorityCount++;
+    }
     const newSelected = [
-      { ...foundObject, priority: 0 },
-      ...selectedUniversities
+      ...selectedUniversities,
+      { ...foundObject, priority: priorityCount }
     ];
+    priorityObject[newSelected.length - 1] = priorityCount;
     setSelectedUniversities(newSelected);
   };
 
@@ -107,13 +140,12 @@ const AddPrioritiesModal = ({
       { ...foundObject, priority: null },
       ...unselectedUniversities
     ];
+    const newPriorityObject = {};
+    selectedUniversities.map((item, index) => {
+      newPriorityObject[index] = item.priority;
+    });
+    setPriorityObject(newPriorityObject);
     setUnselectedUniversities(newUnselected);
-  };
-
-  const handlePriorityChange = (index, priority) => {
-    const selected = [...selectedUniversities];
-    selected[index].priority = Number(priority);
-    setSelectedUniversities(selected);
   };
 
   useEffect(() => {
@@ -266,16 +298,7 @@ const AddPrioritiesModal = ({
                               locale === 'ar' ? 'رقم الأولوية' : 'Priority'
                             }
                             defaultValue={un.priority}
-                            onChange={e =>
-                              handlePriorityChange(i, e.target.value)
-                            }
-                            onInput={e => {
-                              // Ensure only integers are entered
-                              e.target.value = e.target.value.replace(
-                                /\D/g,
-                                ''
-                              );
-                            }}
+                            onInput={e => handleOnInput(e, i)}
                           />
                         </li>
                       </div>

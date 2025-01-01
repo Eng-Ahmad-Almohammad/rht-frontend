@@ -40,10 +40,8 @@ const Avatar = ({ t }) => {
       as="div"
       className={`relative inline-block text-left ${locale === 'en' ? 'ml-auto' : 'mr-auto'}`}
     >
-      <MenuButton className="inline-flex  min-h-10 justify-center w-11 rounded-full bg-secondary-gray p-3 text-sm font-semibold text-black ">
-        {locale === 'ar'
-          ? response?.responseBody?.full_name_ar?.charAt(0)
-          : response?.responseBody?.full_name_en?.charAt(0)}
+      <MenuButton className="inline-flex  min-h-10 justify-center w-11 h-11 rounded-full  p-3 text-sm font-semibold text-black hover:bg-secondary-gray/20">
+        <Image src={'/user.webp'} fill alt="user" />
       </MenuButton>
       <MenuItems
         transition
