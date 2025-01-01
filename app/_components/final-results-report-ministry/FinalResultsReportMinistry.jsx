@@ -21,31 +21,12 @@ const FinalResultsReportMinistry = ({ certificate_type }) => {
   });
   const [debouncedValue, setDebouncedValue] = useState(filters);
 
-  const parseData = async (data, locale) => {
+  const parseData = async data => {
     const parsedData = [];
     await data.map(v => {
       parsedData.push([
-        locale === 'ar'
-          ? v?.accepted_student?.original_gov?.name_ar || ''
-          : v?.accepted_student?.original_gov?.name_en || '',
         v.accepted_student.national_number || '',
-        locale === 'ar'
-          ? v?.accepted_student?.full_name_ar || ''
-          : v?.accepted_student?.full_name_en || '',
-        locale === 'ar'
-          ? v?.accepted_student?.certificate_type?.name_ar || ''
-          : v?.accepted_student?.certificate_type?.name_en || '',
-        locale === 'ar'
-          ? v?.accepted_student?.residant_gov?.name_ar || ''
-          : v?.accepted_student?.residant_gov?.name_en || '',
-        v?.accepted_student?.score,
-
-        v.new_major
-          ? locale === 'ar'
-            ? `${v?.new_major?.university?.name_ar || ''} / ${v?.new_major?.name_ar || ''}`
-            : `${v?.new_major?.university?.name_en || ''} / ${v?.new_major?.name_en || ''}`
-          : '',
-        v?.transfer_result_display || ''
+        v.university.code || ''
       ]);
     });
     return parsedData;
@@ -125,7 +106,10 @@ const FinalResultsReportMinistry = ({ certificate_type }) => {
             }
           />
         </div>
-        <Table rows={parsedData} columns={[t('nationalNumber')]} />
+        <Table
+          rows={parsedData}
+          columns={[t('nationalNumber'), t('majorCode')]}
+        />
 
         <Pagination
           totalCount={dataCount}
