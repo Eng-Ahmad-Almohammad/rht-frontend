@@ -62,8 +62,8 @@ const EditUser = ({ id }) => {
       } else {
         toast.error(t('contactAdmin'));
       }
+      setLoading(false);
     }
-    setLoading(false);
   }
   // eslint-disable-next-line space-before-function-paren
   async function GetPermissionsData() {
@@ -83,8 +83,8 @@ const EditUser = ({ id }) => {
       } else {
         toast.error(t('contactAdmin'));
       }
+      setLoading(false);
     }
-    setLoading(false);
   }
   async function FetchUserData() {
     setLoading(true);
@@ -105,8 +105,8 @@ const EditUser = ({ id }) => {
       } else {
         toast.error(t('contactAdmin'));
       }
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   useEffect(() => {

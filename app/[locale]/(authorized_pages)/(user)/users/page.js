@@ -38,11 +38,11 @@ const Page = () => {
         permissions:
           v.permissions.length > 0
             ? v.permissions.map(p =>
-                locale === 'ar'
-                  ? `${p.name_ar + '   /  '}`
-                  : `${p.name_en + '   '}`
+                locale === 'ar' ? `${p.name_ar}` : `${p.name_en}`
               )
-            : '',
+            : locale === 'ar'
+              ? 'مسؤول النظام'
+              : 'System Admin',
 
         action: [
           <Button
