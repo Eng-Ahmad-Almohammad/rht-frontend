@@ -116,7 +116,7 @@
   "failedToUpdateUser": "فشل في تحديث المستخدم",
   "failedToUpdatePassword": "فشل في تحديث كلمة المرور",
   "passwordHasBeenUpdatedSuccessfully": "تم تحديث كلمة المرور بنجاح.",
-  "phoneNumberStartWith": "يجب على رقم الهاتف أن يبدأ 77,78,79",
+  "phoneNumberStartWith": "يجب على رقم الهاتف أن يبدأ 77,78,79 أو أن يحتوي فقط على أرقام",
   "yourDataWasUpdated": "تم تحديث معلوماتك الشخصية",
   "recovery": "استرجاع",
   "noData": "لا توجد معلومات",

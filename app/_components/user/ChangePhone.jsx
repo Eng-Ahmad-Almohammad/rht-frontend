@@ -195,7 +195,7 @@ const ChangePhone = ({ isOpen, onClose, isPhoneNumber, update, setUpdate }) => {
                   disabled={sendOTP}
                   id={isPhoneNumber ? 'phoneNumber' : 'email'}
                   name={isPhoneNumber ? 'phoneNumber' : 'email'}
-                  type={isPhoneNumber ? 'text' : 'email'}
+                  type={isPhoneNumber ? 'number' : 'email'}
                   value={isPhoneNumber ? phoneNumber : email}
                   onChange={e =>
                     isPhoneNumber

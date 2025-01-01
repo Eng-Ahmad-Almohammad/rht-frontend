@@ -154,7 +154,7 @@
   "priorityHasBeenDeletedSuccessfully": "Priority has been deleted successfully",
   "failedToDeletePriority": "Failed to delete Priority",
   "confirmationDelete": "Are you sure you want to delete priority?",
-  "At least one priority number must be selected": "At least one priority number must be selected",
+  "atLeastOnePriorityNumberMustBeSelected": "At least one priority must be selected",
   "priorityNumbersMustNotContainDuplicates": "Priority numbers must not contain duplicates",
   "priorityMustBeAtLeast1": "Priority must be at least 1",
   "fourthOption": "Fourth Option",
