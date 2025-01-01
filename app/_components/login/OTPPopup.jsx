@@ -174,7 +174,7 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
                 <button
                   disabled={disableResend}
                   onClick={handleResendOTP}
-                  className={`w-full sm:w-auto px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium ${resendLoading || disableResend ? 'cursor-not-allowed bg-gray-600 hover:bg-gray-600' : ''}`}
+                  className={`w-full sm:w-auto px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium ${resendLoading || disableResend ? 'cursor-not-allowed !bg-gray-600 hover:!bg-gray-600' : ''}`}
                 >
                   {resendLoading ? (
                     <LoadingProcess width={50} height={25} />
