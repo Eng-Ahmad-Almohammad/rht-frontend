@@ -109,6 +109,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         {
           path: '/reports',
           requiredPermissions: ['10']
+        },
+        {
+          path: '/report',
+          requiredPermissions: ['12']
         }
       ];
 
