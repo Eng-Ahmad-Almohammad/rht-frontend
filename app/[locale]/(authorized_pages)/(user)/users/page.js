@@ -38,18 +38,12 @@ const Page = () => {
         permissions:
           v.permissions.length > 0
             ? v.permissions.map(p =>
-                locale === 'ar'
-                  ? `${p.name_ar + '   /  '}`
-                  : `${p.name_en + '   '}`
+                locale === 'ar' ? `${p.name_ar}` : `${p.name_en}`
               )
-            : '',
-        is_active: v.is_active
-          ? locale === 'ar'
-            ? 'نعم'
-            : 'Yes'
-          : locale === 'ar'
-            ? 'لا'
-            : 'No',
+            : locale === 'ar'
+              ? 'مسؤول النظام'
+              : 'System Admin',
+
         action: [
           <Button
             btnType="link"
@@ -149,7 +143,6 @@ const Page = () => {
               t('phoneNumber'),
               t('email'),
               t('permission'),
-              t('isActive'),
               ''
             ]}
           />

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import DropDownSettings from '@/app/_components/HeaderSettingsMenu';
 import DropDownReports from '@/app/_components/HeaderReportMenu';
 import { useTranslation } from 'react-i18next';
+import DropDownReportsMinistry from './HeaderReportMenuMinistry';
 
 const Header = ({ locale, session }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -112,6 +113,10 @@ const Header = ({ locale, session }) => {
           )}
           {(session.user.permissions.includes('10') ||
             session.user.isAdmin) && <DropDownReports />}
+
+          {session.user.permissions.includes('12') && (
+            <DropDownReportsMinistry />
+          )}
         </div>
 
         <Avatar t={t} locale={locale} />

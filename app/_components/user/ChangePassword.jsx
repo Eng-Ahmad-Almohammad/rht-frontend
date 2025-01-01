@@ -17,6 +17,8 @@ const ChangePassword = () => {
   const [showOTP, setShowOTP] = useState(false);
   const [password, setPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [passwordToggle, setPasswordToggle] = useState(true);
+  const [confirmPasswordToggle, setConfirmPasswordToggle] = useState(true);
 
   const [formErrors, setFormErrors] = useState([]);
   const setUserSession = async () => {
@@ -96,12 +98,22 @@ const ChangePassword = () => {
             >
               {t('newPassword')} <span className="text-red-500">*</span>
             </label>
-            <input
-              className="cursor-pointer appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-              id="password"
-              type="password"
-              name="password"
-            />
+            <div className="flex items-center mt-1 border bg-white border-gray-300 rounded p-2">
+              <input
+                type={passwordToggle ? 'password' : 'text'}
+                id="password"
+                name="password"
+                className="appearance-none block w-full bg-white text-primary-darkGreen  border-gray-200  py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+              />
+              <Image
+                src={passwordToggle ? '/hide.png' : '/view.png'}
+                width={25}
+                height={25}
+                alt="passwordToggle visibility"
+                onClick={() => setPasswordToggle(!passwordToggle)}
+                className="cursor-pointer ml-2"
+              />
+            </div>
             <FormErrorField error={formErrors?.password} />
           </div>
 
@@ -113,12 +125,22 @@ const ChangePassword = () => {
             >
               {t('confirmPassword')} <span className="text-red-500">*</span>
             </label>
-            <input
-              className="cursor-pointer appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-              id="confirmPassword"
-              type="password"
-              name="confirmPassword"
-            />
+            <div className="flex items-center mt-1 border bg-white border-gray-300 rounded p-2">
+              <input
+                type={confirmPasswordToggle ? 'password' : 'text'}
+                id="confirmPassword"
+                name="confirmPassword"
+                className="appearance-none block w-full bg-white text-primary-darkGreen  border-gray-200 py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+              />
+              <Image
+                src={confirmPasswordToggle ? '/hide.png' : '/view.png'}
+                width={25}
+                height={25}
+                alt="confirmPasswordToggle visibility"
+                onClick={() => setConfirmPasswordToggle(!confirmPasswordToggle)}
+                className="cursor-pointer ml-2"
+              />
+            </div>
             <FormErrorField error={formErrors?.confirmPassword} />
           </div>
 
@@ -169,7 +191,7 @@ const ChangePassword = () => {
             type="submit"
             className="flex justify-center text-center bg-primary-darkGreen  w-full sm:w-[85px] text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
           >
-            {loading ? <LoadingProcess width={25} height={25} /> : t('save')}
+            {loading ? <LoadingProcess width={25} height={25} /> : t('confirm')}
           </button>
         </div>
       </div>

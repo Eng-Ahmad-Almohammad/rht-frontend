@@ -259,5 +259,6 @@
   "notificationTemplateHasBeenCreatedSuccessfully": "باضافة هذا الإشعار كافتراضي سوف يتم الغاء جميع الاشعارات الافتراضية",
   "defaultNotification": "هل أنت متأكد أنك تريد اضافة هذا النموذج كافتراضي",
   "defaultEditNotification": "هل أنت متأكد أنك تريد حفظ هذا النموذج كافتراضي",
-  "notificationTemplateHasBeenEditedSuccessfully": "بحفظ هذا الإشعار كافتراضي سوف يتم الغاء جميع الاشعارات الافتراضية"
+  "notificationTemplateHasBeenEditedSuccessfully": "بحفظ هذا الإشعار كافتراضي سوف يتم الغاء جميع الاشعارات الافتراضية",
+  "mustStartWith77Or78Or79": "يجب أن يبدأ رقم الهاتف بـ 77 أو 78 أو 79."
 }
