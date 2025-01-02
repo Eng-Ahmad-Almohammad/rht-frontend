@@ -22,6 +22,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
   const [loading, setLoading] = useState(false);
   const [majorDetails, setMajorDetails] = useState(false);
   const [hasLocalChanges, setHasLocalChanges] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(null);
   const typingTimeout = useRef(null);
 
   useNavigationWarning(hasLocalChanges);
@@ -108,6 +109,31 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
     return toast.success(t('noChanges'));
   };
 
+  const handleSearch = e => {
+    if (highlightedIndex || highlightedIndex === 0) {
+      const ElementTemp = document.querySelector(
+        `[tabindex="${highlightedIndex}"]`
+      );
+      ElementTemp.classList.remove('bg-amber-300');
+    }
+    clearTimeout(typingTimeout.current);
+    typingTimeout.current = setTimeout(() => {
+      universities.map((item, index) => {
+        if (item.major_code === e.target.value) {
+          const inputElement = document.querySelector(`[tabindex="${index}"]`);
+          if (inputElement) {
+            inputElement.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+            });
+            inputElement.classList.add('bg-amber-300');
+            setHighlightedIndex(index);
+          }
+        }
+      });
+    }, 500);
+  };
+
   useEffect(() => {
     if (!universities) {
       getUniversities();
@@ -121,13 +147,23 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
   return (
     <>
       {loading && <LoadingOverlay w="160px" h="160px" />}
+      <div className="my-2 sticky top-0 z-10">
+        <input
+          type="search"
+          placeholder={t('majorCode')}
+          className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-3"
+          onChange={e => {
+            handleSearch(e);
+          }}
+        />
+      </div>
       <div className="w-full border border-gray-300 ">
         <ProcessSettingMajor
           setOpenModal={setOpenModal}
           openModal={openModal}
           data={majorDetails}
         />
-        <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-0 z-10">
+        <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-10 z-10">
           <li className="w-[50%] text-center  border-r border-gray-300 break-words p-2">
             {t('majors')}
           </li>
@@ -137,19 +173,24 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
         </ul>
         {universities.map((universityKey, index) => {
           return (
-            <ul key={`un-${index}`} className="flex border-b border-gray-300">
+            <ul
+              tabIndex={index}
+              key={`un-${index}`}
+              className="flex border-b border-gray-300"
+            >
               {Object.keys(universityKey).map((cell, cellIndex) => {
                 return (
                   cell !== 'major_id' &&
                   cell !== 'university_name' &&
-                  (cellIndex === 1 || cellIndex === 2) && (
+                  cell !== 'major_code' &&
+                  (cellIndex === 2 || cellIndex === 3) && (
                     <li
                       key={`cell-${cellIndex}`}
                       className={`${
-                        cellIndex === 1 ? 'w-[50%]' : 'flex-1'
+                        cellIndex === 2 ? 'w-[50%]' : 'flex-1'
                       } relative border-r border-gray-300 break-words p-2 flex items-center`}
                     >
-                      {cellIndex === 1 ? (
+                      {cellIndex === 2 ? (
                         <ul>
                           <li
                             className="hover:underline cursor-pointer hover:text-black/60"

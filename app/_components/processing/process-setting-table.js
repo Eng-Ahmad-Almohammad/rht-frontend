@@ -29,6 +29,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const typingTimeout = useRef(null);
   const calculating = useRef(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(null);
 
   useNavigationWarning(hasLocalChanges);
 
@@ -54,7 +55,8 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
             key !== 'totalseats' &&
             key !== 'major_id' &&
             key !== 'major_name_ar' &&
-            key !== 'university_name'
+            key !== 'university_name' &&
+            key !== 'major_code'
           ) {
             totalSeatsTemp += major[key];
           }
@@ -133,7 +135,8 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
           key !== 'totalseats' &&
           key !== 'major_id' &&
           key !== 'major_name_ar' &&
-          key !== 'university_name'
+          key !== 'university_name' &&
+          key !== 'major_code'
         ) {
           totalSeatsTemp += major[key];
         }
@@ -174,7 +177,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
           return {
             rate,
             value: flooredValue,
-            fractional: (rate.rate * universities[index][gover]) % 1
+            fractional: ((rate.rate * universities[index][gover]) / 100) % 1
           };
         });
         const difference = universities[index][gover] - flooredSum;
@@ -227,7 +230,8 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
               key !== 'totalseats' &&
               key !== 'major_id' &&
               key !== 'major_name_ar' &&
-              key !== 'university_name'
+              key !== 'university_name' &&
+              key !== 'major_code'
             ) {
               totalSeatsTemp += item[key];
             }
@@ -275,6 +279,31 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
     return toast.success(t('noChanges'));
   };
 
+  const handleSearch = e => {
+    if (highlightedIndex || highlightedIndex === 0) {
+      const ElementTemp = document.querySelector(
+        `[tabindex="${highlightedIndex}"]`
+      );
+      ElementTemp.classList.remove('bg-amber-300');
+    }
+    clearTimeout(typingTimeout.current);
+    typingTimeout.current = setTimeout(() => {
+      universities.map((item, index) => {
+        if (item.major_code === e.target.value) {
+          const inputElement = document.querySelector(`[tabindex="${index}"]`);
+          if (inputElement) {
+            inputElement.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+            });
+            inputElement.classList.add('bg-amber-300');
+            setHighlightedIndex(index);
+          }
+        }
+      });
+    }, 500);
+  };
+
   useEffect(() => {
     setError(false);
     if (!totalSeats) {
@@ -303,13 +332,23 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
   return (
     <>
       {loading && <LoadingOverlay w="160px" h="160px" />}
-      <div className="w-full border border-gray-300 ">
+      <div className="my-2 sticky top-0 z-10">
+        <input
+          type="search"
+          placeholder={t('majorCode')}
+          className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-3"
+          onChange={e => {
+            handleSearch(e);
+          }}
+        />
+      </div>
+      <div className="w-full border border-gray-300">
         <ProcessSettingMajor
           setOpenModal={setOpenModal}
           openModal={openModal}
           data={majorDetails}
         />
-        <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-0 z-10">
+        <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-10 z-10">
           <li className="w-[24vw] text-center  border-r border-gray-300 break-words p-2">
             {t('majors')}
           </li>
@@ -330,7 +369,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
           </li>
         </ul>
         <ul
-          className={`flex border-b border-gray-300 sticky top-16 z-10 transition-colors duration-300 ${
+          className={`flex border-b border-gray-300 sticky top-24 z-10 transition-colors duration-300 ${
             isScrolled ? 'bg-gray-200' : 'bg-transparent'
           }`}
         >
@@ -388,20 +427,22 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
           }
           return (
             <ul
+              tabIndex={index}
               key={`un-${index}`}
               className={`flex border-b border-gray-300 ${totalSeats[index] !== universityKey.totalseats && !calculating.current ? 'bg-red-300' : ''}`}
             >
               {Object.keys(universityKey).map((cell, cellIndex) => {
                 return (
                   cell !== 'major_id' &&
-                  cell !== 'university_name' && (
+                  cell !== 'university_name' &&
+                  cell !== 'major_code' && (
                     <li
                       key={`cell-${cellIndex}`}
                       className={`${
-                        cellIndex === 1 ? 'w-[24vw]' : 'flex-1'
+                        cellIndex === 2 ? 'w-[24vw]' : 'flex-1'
                       } relative border-r border-gray-300 break-words p-2 flex items-center`}
                     >
-                      {cellIndex === 1 ? (
+                      {cellIndex === 2 ? (
                         <ul>
                           <li
                             className="hover:underline cursor-pointer hover:text-black/60"
@@ -413,7 +454,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
                             {universityKey[cell]}
                           </li>
                         </ul>
-                      ) : cellIndex === 2 ? (
+                      ) : cellIndex === 3 ? (
                         <input
                           disabled={totalRate !== 100}
                           dir="ltr"
@@ -437,14 +478,14 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
                           max="1000"
                           type="number"
                           onWheel={handleWheel}
-                          disabled={cellIndex === 15 || totalRate !== 100}
+                          disabled={cellIndex === 16 || totalRate !== 100}
                           onFocus={e => e.target.select()}
                           onChange={e => {
                             handleChange(e, index, cell);
                           }}
                           value={universityKey[cell]}
                           key={`cell-${cellIndex}`}
-                          className={`w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer ltr ${cellIndex === 15 ? ' cursor-not-allowed bg-secondary-gray border-gray-400' : ''} disabled:border-2 disabled:border-gray-400 disabled:cursor-not-allowed disabled:bg-secondary-gray`}
+                          className={`w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer ltr ${cellIndex === 16 ? ' cursor-not-allowed bg-secondary-gray border-gray-400' : ''} disabled:border-2 disabled:border-gray-400 disabled:cursor-not-allowed disabled:bg-secondary-gray`}
                         />
                       )}
                     </li>
