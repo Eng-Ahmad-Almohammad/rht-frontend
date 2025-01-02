@@ -32,7 +32,8 @@ const Page = () => {
       parsedData.push([
         `${v?.university_name} : ${v?.name_en}` || '',
         v?.total_in_sum || 0,
-        v?.total_out_sum || 0
+        v?.total_out_sum || 0,
+        v?.total_in_sum - v?.total_out_sum || 0
       ]);
     });
     setRows(parsedData);
@@ -161,7 +162,12 @@ const Page = () => {
           </div>
           <Table
             rows={rows}
-            columns={[t('major'), t('inbound'), t('outbound')]}
+            columns={[
+              t('major'),
+              t('inbound'),
+              t('outbound'),
+              t('inbound') + '  -  ' + t('outbound')
+            ]}
           />
           <Pagination
             totalCount={totalCount}

@@ -7,14 +7,16 @@ import FormErrorField from '@/app/_components/FormErrorField';
 import {
   updateUserSchema,
   fullNameArSchema,
-  fullNameEnSchema
+  fullNameEnSchema,
+  military_rank
 } from '@/lib/zod';
 import { useTranslation } from 'react-i18next';
 import {
   GetCurrentUserData,
   GetPermissions,
   GetRanks,
-  updateUser
+  updateUser,
+  validateUniqueness
 } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -25,8 +27,6 @@ import { signOut } from 'next-auth/react';
 // import { Tooltip as ReactTooltip } from 'react-tooltip';
 import Tooltip from '@/app/_components/Tooltip';
 
-/* eslint-disable camelcase */
-
 const EditUser = ({ id }) => {
   const { t } = useTranslation(['translation']);
   const { i18n } = useTranslation();
@@ -36,13 +36,23 @@ const EditUser = ({ id }) => {
   const [ranks, setRanks] = useState([]);
   const [permissions, setPermissions] = useState([]);
   const [selectedPermissions, setSelectedPermissions] = useState([]);
-  const [formErrors, setFormErrors] = useState([]);
+  const [formErrors, setFormErrors] = useState({
+    username: null,
+    phone_number: null,
+    email: null
+  });
   const [data, setData] = useState({});
   const [isAdmin, setIsAdmin] = useState(null);
   const animatedComponents = makeAnimated();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
+  // eslint-disable-next-line no-unused-vars
+  const [filters, setFilters] = useState([]);
+  const [debouncedValue, setDebouncedValue] = useState(filters);
+  const [emailValue, setEmailValue] = useState('');
+  const [userNameValue, setUserNameValue] = useState('');
+  const [phoneValue, setPhoneValue] = useState('');
   // eslint-disable-next-line space-before-function-paren
   async function GetRanksData() {
     setLoading(true);
@@ -98,6 +108,9 @@ const EditUser = ({ id }) => {
       }
       if (status === 200) {
         setData(responseBody);
+        setPhoneValue(responseBody.phone_number);
+        setUserNameValue(responseBody.username);
+        setEmailValue(responseBody.email);
         setIsAdmin(responseBody.is_admin);
         setActive(responseBody.is_active);
       } else if (status === 403) {
@@ -115,6 +128,17 @@ const EditUser = ({ id }) => {
     FetchUserData();
   }, []);
 
+  useEffect(() => {
+    if (formErrors) {
+      const fieldErrors = Object.values(formErrors).filter(Boolean);
+      if (fieldErrors.length > 0) {
+        setBlockSubmit(true);
+      } else {
+        setBlockSubmit(false);
+      }
+    }
+  }, [formErrors]);
+
   // eslint-disable-next-line space-before-function-paren
   async function EditUser(e) {
     setFormErrors([]);
@@ -130,6 +154,7 @@ const EditUser = ({ id }) => {
     const isActive = e.target.isActive.value;
     const permissions = selectedPermissions;
     const phone_number = e.target.phone_number.value;
+
     const validatedFields = tranValidation.safeParse({
       military_rank: military_rank,
       username: username,
@@ -176,8 +201,17 @@ const EditUser = ({ id }) => {
           }, 3000);
         } else if (status === 400) {
           setFormErrors(responseBody);
-          setBlockSubmit(false);
-          setLoading(false);
+          if (
+            responseBody.username ||
+            responseBody.phone_number ||
+            responseBody.email
+          ) {
+            setBlockSubmit(true);
+            setLoading(false);
+          } else {
+            setLoading(false);
+            setBlockSubmit(false);
+          }
         } else if (status === 403) {
           toast.error(t('youDoNotHavePermission'));
           setLoading(false);
@@ -193,7 +227,100 @@ const EditUser = ({ id }) => {
     value: perm.id,
     label: locale === 'en' ? perm.name_en : perm.name_ar
   }));
-
+  async function fetchValidateUniqueness(field, value) {
+    const requestBody = {
+      [field]: value
+    };
+    if (field === 'username') {
+      if (value === userNameValue) {
+        setFormErrors(pre => ({ ...pre, username: null }));
+        return null;
+      } else {
+        const response = await validateUniqueness(requestBody, locale);
+        if (response === null) {
+          toast.error(t('failedToFetchPermissionsData'));
+        } else {
+          const { status, responseBody } = response;
+          if (status === 401) {
+            return toast.error(t('failedToFetchPermissionsData'));
+          } else if (status === 400) {
+            setFormErrors(pre => ({
+              ...pre,
+              username: responseBody.username[0]
+            }));
+          } else if (status === 200) {
+            setFormErrors(pre => ({
+              ...pre,
+              username: null
+            }));
+          } else if (status === 403) {
+            toast.error(t('youDoNotHavePermission'));
+          } else {
+            toast.error(t('contactAdmin'));
+          }
+        }
+      }
+    } else if (field === 'email') {
+      if (value === emailValue) {
+        setFormErrors(pre => ({ ...pre, email: null }));
+        return null;
+      } else {
+        const response = await validateUniqueness(requestBody, locale);
+        if (response === null) {
+          toast.error(t('failedToFetchPermissionsData'));
+        } else {
+          const { status, responseBody } = response;
+          if (status === 401) {
+            return toast.error(t('failedToFetchPermissionsData'));
+          } else if (status === 400) {
+            setFormErrors(pre => ({
+              ...pre,
+              email: responseBody.email[0]
+            }));
+          } else if (status === 200) {
+            setFormErrors(pre => ({
+              ...pre,
+              email: null
+            }));
+          } else if (status === 403) {
+            toast.error(t('youDoNotHavePermission'));
+          } else {
+            toast.error(t('contactAdmin'));
+          }
+        }
+      }
+    } else if (field === 'phone_number') {
+      if (value === phoneValue) {
+        setFormErrors(pre => ({ ...pre, phone_number: null }));
+        return null;
+      } else {
+        const response = await validateUniqueness(requestBody, locale);
+        if (response === null) {
+          toast.error(t('failedToFetchPermissionsData'));
+        } else {
+          const { status, responseBody } = response;
+          if (status === 401) {
+            return toast.error(t('failedToFetchPermissionsData'));
+          } else if (status === 400) {
+            setFormErrors(pre => ({
+              ...pre,
+              phone_number: responseBody.phone_number[0]
+            }));
+          } else if (status === 200) {
+            setFormErrors(pre => ({
+              ...pre,
+              phone_number: null
+            }));
+          } else if (status === 403) {
+            toast.error(t('youDoNotHavePermission'));
+          } else {
+            toast.error(t('contactAdmin'));
+          }
+        }
+      }
+    }
+    return requestBody;
+  }
   const handleChange = selected => {
     const updatedPermissions = selected?.map(option => ({
       id: option.value,
@@ -214,8 +341,9 @@ const EditUser = ({ id }) => {
       schema = fullNameEnSchema(t);
     } else if (name === 'full_name_ar') {
       schema = fullNameArSchema(t);
+    } else if (name === 'military_rank') {
+      schema = military_rank(t);
     }
-
     const result = schema?.safeParse(value);
 
     setFormErrors(prev => ({
@@ -223,6 +351,23 @@ const EditUser = ({ id }) => {
       [name]: result?.error?.errors[0]?.message
     }));
   };
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(filters);
+    }, 500);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters]);
+
+  useEffect(() => {
+    fetchValidateUniqueness();
+
+    if (debouncedValue) {
+      fetchValidateUniqueness();
+    }
+  }, [debouncedValue]);
+
   return (
     <>
       <ToastContainer
@@ -311,6 +456,9 @@ const EditUser = ({ id }) => {
                 </label>
                 <input
                   className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  onBlur={e =>
+                    fetchValidateUniqueness('username', e.target.value)
+                  }
                   id="username"
                   type="text"
                   name="username"
@@ -399,6 +547,9 @@ const EditUser = ({ id }) => {
                 <input
                   className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                   id="phone_number"
+                  onBlur={e =>
+                    fetchValidateUniqueness('phone_number', e.target.value)
+                  }
                   type="text"
                   name="phone_number"
                   defaultValue={data.phone_number}
@@ -429,6 +580,7 @@ const EditUser = ({ id }) => {
                 <input
                   className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                   id="email"
+                  onBlur={e => fetchValidateUniqueness('email', e.target.value)}
                   type="text"
                   name="email"
                   defaultValue={data.email}

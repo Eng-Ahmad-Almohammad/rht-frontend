@@ -267,5 +267,7 @@
   "minimumAcceptanceRate": "الحد الادنى لمعدلات القبول",
   "AcceptType": "نوع القبول",
   "RejectionReason": "سبب الرفض",
-  "honorableStudentStatus": "حالة طلب المكرمة"
+  "honorableStudentStatus": "حالة طلب المكرمة",
+  "activeUsers": "المستخدمين النشطين",
+  "inActiveUsers": "المستخدمين الغير نشطين"
 }
