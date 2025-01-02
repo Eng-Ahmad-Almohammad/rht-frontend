@@ -25,14 +25,14 @@ const Notification = () => {
   const router = useRouter();
   const [confirmSaveSmsModal, setConfirmSaveSmsModal] = useState(false);
   const [refreshSms, setRefreshSms] = useState(false);
+  const [active, setActive] = useState(true);
   const [templateData, setTemplateData] = useState({
     template_code: '',
     template_text: '',
-    subject: ''
+    subject: '',
+    is_default: active
   });
   const textareaRef = useRef(null);
-  const [active, setActive] = useState(true);
-
   const [tokens, setTokens] = useState([]);
 
   // Function to insert a token at the current cursor position
@@ -93,7 +93,6 @@ const Notification = () => {
     setLoadingBTN(true);
     setBlockSubmit(true);
     setLoading(true);
-
     const validatedFields = tranValidation.safeParse(templateData);
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
@@ -119,7 +118,10 @@ const Notification = () => {
           }, 3000);
         } else if (status === 400) {
           setLoading(false);
-          setFormErrors(responseBody);
+          setFormErrors({
+            is_default: responseBody[0],
+            template_code: responseBody.template_code[0]
+          });
           setBlockSubmit(false);
           setLoadingBTN(false);
         } else if (status === 403) {
@@ -247,6 +249,7 @@ const Notification = () => {
                       <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
                     </label>
                   </div>
+                  <FormErrorField error={formErrors?.is_default} />
                 </div>
 
                 <div className="col-span-4 px-3 mb-4">
