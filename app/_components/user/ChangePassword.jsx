@@ -34,9 +34,11 @@ const ChangePassword = () => {
     setFormErrors([]);
     setLoading(true);
     const tranValidation = changePasswordSchema(t);
+
     const password = e.target.password.value;
     const confirmPassword = e.target.confirmPassword.value;
     const verifiedBy = e.target.verifiedBy.value;
+
     const validatedFields = tranValidation.safeParse({
       password: password,
       confirmPassword: confirmPassword

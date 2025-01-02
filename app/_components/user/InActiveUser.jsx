@@ -65,7 +65,8 @@ const InActiveUser = () => {
     const response = await getUsersData(
       (currentPage - 1) * pageSize,
       5,
-      filters
+      filters,
+      false
     );
     if (response === null) {
       setLoading(false);

@@ -7,10 +7,16 @@ import FormErrorField from '@/app/_components/FormErrorField';
 import {
   createUserSchema,
   fullNameArSchema,
-  fullNameEnSchema
+  fullNameEnSchema,
+  military_rank
 } from '@/lib/zod';
 import { useTranslation } from 'react-i18next';
-import { addNewUser, GetPermissions, GetRanks } from '@/lib/actions';
+import {
+  addNewUser,
+  GetPermissions,
+  GetRanks,
+  validateUniqueness
+} from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
@@ -28,14 +34,21 @@ const CreateNewUser = () => {
   const [ranks, setRanks] = useState([]);
   const [permissions, setPermissions] = useState([]);
   const [selectedPermissions, setSelectedPermissions] = useState([]);
-  const [formErrors, setFormErrors] = useState([]);
+  const [formErrors, setFormErrors] = useState({
+    username: null,
+    phone_number: null,
+    email: null
+  });
+
   const [isAdmin, setIsAdmin] = useState(true);
   const animatedComponents = makeAnimated();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [blockSubmit, setBlockSubmit] = useState(false);
+  // eslint-disable-next-line no-unused-vars
+  const [filters, setFilters] = useState([]);
+  const [debouncedValue, setDebouncedValue] = useState(filters);
 
-  // eslint-disable-next-line space-before-function-paren
   async function GetRanksData() {
     setLoading(true);
     const response = await GetRanks();
@@ -57,7 +70,6 @@ const CreateNewUser = () => {
     }
     setLoading(false);
   }
-  // eslint-disable-next-line space-before-function-paren
   async function GetPermissionsData() {
     setLoading(true);
     const response = await GetPermissions();
@@ -79,11 +91,95 @@ const CreateNewUser = () => {
     setLoading(false);
   }
 
+  async function fetchValidateUniqueness(field, value) {
+    const requestBody = {
+      [field]: value
+    };
+    if (field === 'username') {
+      const response = await validateUniqueness(requestBody, locale);
+      if (response === null) {
+        toast.error(t('failedToFetchPermissionsData'));
+      } else {
+        const { status, responseBody } = response;
+        if (status === 401) {
+          return toast.error(t('failedToFetchPermissionsData'));
+        } else if (status === 400) {
+          setFormErrors(pre => ({
+            ...pre,
+            username: responseBody.username[0]
+          }));
+        } else if (status === 200) {
+          setFormErrors(pre => ({
+            ...pre,
+            username: null
+          }));
+        } else if (status === 403) {
+          toast.error(t('youDoNotHavePermission'));
+        } else {
+          toast.error(t('contactAdmin'));
+        }
+      }
+    } else if (field === 'email') {
+      const response = await validateUniqueness(requestBody, locale);
+      if (response === null) {
+        toast.error(t('failedToFetchPermissionsData'));
+      } else {
+        const { status, responseBody } = response;
+        if (status === 401) {
+          return toast.error(t('failedToFetchPermissionsData'));
+        } else if (status === 400) {
+          setFormErrors(pre => ({
+            ...pre,
+            email: responseBody.email[0]
+          }));
+        } else if (status === 200) {
+          setFormErrors(pre => ({
+            ...pre,
+            email: null
+          }));
+        } else if (status === 403) {
+          toast.error(t('youDoNotHavePermission'));
+        } else {
+          toast.error(t('contactAdmin'));
+        }
+      }
+    } else if (field === 'phone_number') {
+      const response = await validateUniqueness(requestBody, locale);
+      if (response === null) {
+        toast.error(t('failedToFetchPermissionsData'));
+      } else {
+        const { status, responseBody } = response;
+        if (status === 401) {
+          return toast.error(t('failedToFetchPermissionsData'));
+        } else if (status === 400) {
+          setFormErrors(pre => ({
+            ...pre,
+            phone_number: responseBody.phone_number[0]
+          }));
+        } else if (status === 200) {
+          setFormErrors(pre => ({
+            ...pre,
+            phone_number: null
+          }));
+        } else if (status === 403) {
+          toast.error(t('youDoNotHavePermission'));
+        } else {
+          toast.error(t('contactAdmin'));
+        }
+      }
+    }
+    return requestBody;
+  }
   useEffect(() => {
-    GetRanksData();
-    GetPermissionsData();
-  }, []);
-
+    if (formErrors) {
+      const fieldErrors = Object.values(formErrors).filter(Boolean);
+      if (fieldErrors.length > 0) {
+        setBlockSubmit(true);
+      } else {
+        setBlockSubmit(false);
+      }
+    }
+  }, [formErrors]);
   // eslint-disable-next-line space-before-function-paren
   async function CreateUser(e) {
     setFormErrors([]);
@@ -95,8 +191,6 @@ const CreateNewUser = () => {
     const full_name_en = e.target.full_name_en.value;
     const military_rank = e.target.military_rank.value;
     const email = e.target.email.value;
-    const password = e.target.password.value;
-    const confirmPassword = e.target.confirmPassword.value;
     const isAdmin = e.target.isAdmin.value;
     const permissions = selectedPermissions;
     const phone_number = e.target.phone_number.value;
@@ -107,21 +201,18 @@ const CreateNewUser = () => {
       full_name_ar: full_name_ar,
       full_name_en: full_name_en,
       email: email,
-      password: password,
-      confirmPassword: confirmPassword,
       isAdmin: isAdmin,
       permission: permissions,
       phone_number: phone_number
     });
+
     if (!validatedFields.success) {
-      setFormErrors(validatedFields.error.flatten().fieldErrors);
-      setLoading(false);
-      setBlockSubmit(false);
+      const fieldErrors = validatedFields.error.flatten().fieldErrors;
+      setFormErrors(fieldErrors);
     } else {
       setFormErrors([]);
       const user = {
         username: username,
-        password: password,
         full_name_ar: full_name_ar,
         full_name_en: full_name_en,
         phone_number: phone_number,
@@ -137,7 +228,6 @@ const CreateNewUser = () => {
       } else {
         const { status, responseBody } = response;
         if (status === 401) {
-          // return signOut({ callbackUrl: '/login' });
           setLoading(false);
           return signOut();
         }
@@ -149,8 +239,17 @@ const CreateNewUser = () => {
           }, 3000);
         } else if (status === 400) {
           setFormErrors(responseBody);
-          setBlockSubmit(false);
-          setLoading(false);
+          if (
+            responseBody.username ||
+            responseBody.phone_number ||
+            responseBody.email
+          ) {
+            setBlockSubmit(true);
+            setLoading(false);
+          } else {
+            setLoading(false);
+            setBlockSubmit(false);
+          }
         } else if (status === 403) {
           toast.error(t('youDoNotHavePermission'));
           setLoading(false);
@@ -162,17 +261,19 @@ const CreateNewUser = () => {
     }
   }
 
-  const options = permissions.map(perm => ({
-    value: perm.id,
-    label: locale === 'en' ? perm.name_en : perm.name_ar
-  }));
-
   const handleChange = selected => {
     // Ensure selectedPermissions is always an array of strings
     setSelectedPermissions(
       selected ? selected.map(option => option.value) : []
     );
   };
+  const options =
+    permissions?.length > 0
+      ? permissions.map(perm => ({
+          value: perm?.id,
+          label: locale === 'en' ? perm?.name_en : perm?.name_ar
+        }))
+      : [];
 
   const handleInputChange = e => {
     const { name, value } = e.target;
@@ -181,6 +282,8 @@ const CreateNewUser = () => {
       schema = fullNameEnSchema(t);
     } else if (name === 'full_name_ar') {
       schema = fullNameArSchema(t);
+    } else if (name === 'military_rank') {
+      schema = military_rank(t);
     }
 
     const result = schema?.safeParse(value);
@@ -190,6 +293,28 @@ const CreateNewUser = () => {
       [name]: result?.error?.errors[0]?.message
     }));
   };
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(filters);
+    }, 500);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters]);
+
+  useEffect(() => {
+    fetchValidateUniqueness();
+
+    if (debouncedValue) {
+      fetchValidateUniqueness();
+    }
+  }, [debouncedValue]);
+
+  useEffect(() => {
+    GetRanksData();
+    GetPermissionsData();
+  }, []);
 
   return (
     <>
@@ -240,6 +365,7 @@ const CreateNewUser = () => {
                   </span>
                 </label>
                 <select
+                  onChange={handleInputChange}
                   id="military_rank"
                   name="military_rank"
                   className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
@@ -280,6 +406,9 @@ const CreateNewUser = () => {
                 </label>
                 <input
                   className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  onChange={e =>
+                    fetchValidateUniqueness('username', e.target.value)
+                  }
                   id="username"
                   type="text"
                   name="username"
@@ -307,6 +436,7 @@ const CreateNewUser = () => {
                   </span>
                 </label>
                 <input
+                  onChange={handleInputChange}
                   className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                   id="full_name_ar"
                   type="text"
@@ -367,6 +497,9 @@ const CreateNewUser = () => {
                 </label>
                 <input
                   className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  onChange={e =>
+                    fetchValidateUniqueness('phone_number', e.target.value)
+                  }
                   id="phone_number"
                   type="text"
                   name="phone_number"
@@ -396,76 +529,14 @@ const CreateNewUser = () => {
                 </label>
                 <input
                   className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  onChange={e =>
+                    fetchValidateUniqueness('email', e.target.value)
+                  }
                   id="email"
                   type="text"
                   name="email"
                 />
                 <FormErrorField error={formErrors?.email} />
-              </div>
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="password"
-                >
-                  <span className="flex flex-row gap-1 items-center">
-                    {t('password')} <span className="text-red-500"> * </span>
-                    <Tooltip
-                      id="my-tooltip-6"
-                      place="bottom"
-                      content={[
-                        locale === 'ar'
-                          ? 'يجب أن يتكون كلمة المرور من 8 أحرف على الأقل.'
-                          : 'Your password must be at least 8 characters long.',
-                        locale === 'ar'
-                          ? 'لأمان أفضل، استخدم مزيجاً من الحروف الكبيرة والصغيرة، والأرقام، والرموز.'
-                          : 'For better security, include a mix of uppercase, lowercase, numbers, and symbols.',
-                        locale === 'ar'
-                          ? 'تأكد من أن كلمة المرور فريدة وليست سهلة التخمين.'
-                          : 'Make sure your password is unique and not easily guessable.'
-                      ]}
-                    />
-                  </span>
-                </label>
-                <input
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  id="password"
-                  type="password"
-                  name="password"
-                />
-                <FormErrorField error={formErrors?.password} />
-              </div>
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="confirmPassword"
-                >
-                  <span className="flex flex-row gap-1 items-center">
-                    {t('confirmPassword')}
-                    <span className="text-red-500"> * </span>
-                    <Tooltip
-                      id="my-tooltip-7"
-                      place="bottom"
-                      content={[
-                        locale === 'ar'
-                          ? 'تحقق من كلمة المرور للتأكد من عدم وجود أخطاء.'
-                          : 'Double-check your password to avoid any mistakes.',
-                        locale === 'ar'
-                          ? 'يجب أن تتطابق كلمة المرور مع تأكيدها تماماً.'
-                          : 'Your password and confirmation must match exactly.',
-                        locale === 'ar'
-                          ? 'يرجى إدخال نفس كلمة المرور أعلاه للتأكيد.'
-                          : 'Please enter the same password as above to confirm.'
-                      ]}
-                    />
-                  </span>
-                </label>
-                <input
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  id="confirmPassword"
-                  type="Password"
-                  name="confirmPassword"
-                />
-                <FormErrorField error={formErrors?.confirmPassword} />
               </div>
               <div className="col-span-1 px-3 mb-4">
                 <label
