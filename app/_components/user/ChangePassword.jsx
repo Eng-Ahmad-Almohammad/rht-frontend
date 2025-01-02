@@ -47,14 +47,15 @@ const ChangePassword = () => {
     } else {
       const response = await UpdateProfile(
         {
-          is_phone_number: verifiedBy === 'phone_number'
+          is_phone_number: verifiedBy === 'phone_number',
+          new_password: password
         },
         i18n.language
       );
       if (response === null) {
         toast.error(t('somethingWentWring'));
       } else {
-        const { status } = response;
+        const { status, responseBody } = response;
         if (status === 401) {
           signOut();
           return;
@@ -62,6 +63,8 @@ const ChangePassword = () => {
         if (status === 201) {
           setPassword(password);
           setShowOTP(true);
+        } else if (status === 400) {
+          setFormErrors(responseBody);
         } else {
           toast.error(t('contactAdmin'));
         }

@@ -167,6 +167,7 @@
   "failedToFetchMajorsData": "Failed To Fetch Majors Data",
   "studentNotFound": "Student not found",
   "studentIsAlreadyObjected": "This student has already been added to the objection list.",
+  "studentIsNotAccepted": "The student is not accepted in the honorable system",
   "objectedHasBeenAddedSuccessfully": "Objected student has been added successfully.",
   "objectedHasBeenUpdatedSuccessfully": "Objected student has been updated successfully.",
   "delete": "Delete",

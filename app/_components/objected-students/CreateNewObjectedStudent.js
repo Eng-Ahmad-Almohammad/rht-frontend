@@ -106,13 +106,13 @@ const CreateNewObjectedStudent = () => {
   const handleGetStudentInfo = async studentId => {
     setStudentData({});
     if (studentId) {
-      const [acceptedResponse, objectedResponse] = await Promise.all([
+      const [objectedResponse, acceptedResponse] = await Promise.all([
         getObjectedStudentsByNationalNumber(studentId, locale),
         getAcceptedStudentByNationalId(studentId)
       ]);
 
       // Combine responses into an array for unified processing
-      const responses = [acceptedResponse, objectedResponse];
+      const responses = [objectedResponse, acceptedResponse];
 
       // Iterate over responses and handle them
       responses.forEach((response, index) => {
@@ -137,6 +137,10 @@ const CreateNewObjectedStudent = () => {
           if (index === 1) {
             if (responseBody.count === 0) {
               toast.warn(t('studentNotFound'));
+            } else if (
+              responseBody.results[0].application_status === 'reject'
+            ) {
+              toast.warn(t('studentIsNotAccepted'));
             } else {
               setStudentData(responseBody.results[0]);
             }
