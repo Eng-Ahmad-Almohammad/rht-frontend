@@ -168,6 +168,7 @@
   "failedToFetchMajorsData": "فشل في جلب بيانات التخصصات الرئيسية",
   "studentNotFound": "لم يتم إيجاد الطالب",
   "studentIsAlreadyObjected": "الطالب لديه طلب اعتراض مسبق.",
+  "studentIsNotAccepted": "الطالب ليس مقبول في المكرمة",
   "objectedHasBeenAddedSuccessfully": "تم إضافة المعترض بنجاح.",
   "deleteObjectedStudent": "حذف طالب معترض",
   "deleteObjectedStudentMessage": "هل أنت متأكن من عملية حذف الطالب المعترض",
