@@ -25,13 +25,12 @@ const FinalResultsReportMinistry = ({ certificate_type }) => {
     const parsedData = [];
     await data.map(v => {
       parsedData.push([
-        v.accepted_student.national_number || '',
-        v.university.code || ''
+        v?.accepted_student?.national_number || '',
+        v?.new_major_code || ''
       ]);
     });
     return parsedData;
   };
-
   const getResults = async certificate_type => {
     const response = await getStudentResultByCertificateType(
       certificate_type,
@@ -40,6 +39,7 @@ const FinalResultsReportMinistry = ({ certificate_type }) => {
       filters,
       locale
     );
+
     if (response === null) {
       toast.error(t('somethingWentWring'));
     } else {
