@@ -209,6 +209,8 @@ const CreateNewUser = () => {
     if (!validatedFields.success) {
       const fieldErrors = validatedFields.error.flatten().fieldErrors;
       setFormErrors(fieldErrors);
+      setLoading(false);
+      setBlockSubmit(false);
     } else {
       setFormErrors([]);
       const user = {
