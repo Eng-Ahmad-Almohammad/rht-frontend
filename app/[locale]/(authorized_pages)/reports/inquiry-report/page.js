@@ -11,6 +11,7 @@ import { signOut } from 'next-auth/react';
 import Pagination from '@/app/_components/Pagination';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import Button from '@/app/_components/button';
+import RejectMessage from '@/app/_components/accepted-students/reject-message';
 
 const Page = () => {
   const { t } = useTranslation(['translation']);
@@ -21,6 +22,8 @@ const Page = () => {
   const [pageSize, setPageSize] = useState(100);
   const [currentPage, setCurrentPage] = useState(1);
   const [rows, setRows] = useState();
+  const [openModal, setOpenModal] = useState(false);
+  const [rejectionMessage, setRejectionMessage] = useState();
   const [refresh, setRefresh] = useState(false);
   const [filter, setFilter] = useState({
     year: '',
@@ -31,6 +34,11 @@ const Page = () => {
     offset: (currentPage - 1) * pageSize
   });
   const typeingTimeout = useRef(null);
+
+  const handleShowModal = rejectMessage => {
+    setRejectionMessage(rejectMessage);
+    setOpenModal(true);
+  };
 
   const parseData = data => {
     const parsedData = [];
@@ -55,23 +63,34 @@ const Page = () => {
           ? v?.university?.name_ar || ''
           : v?.university?.name_en || '',
         locale === 'ar' ? v?.major?.name_ar || '' : v?.major?.name_en || '',
-        locale === 'ar'
-          ? `${v?.objection?.choice_one?.university?.name_ar ? `${v?.objection?.choice_one?.university?.name_ar} / ${v?.objection?.choice_one?.name_ar}` : ''}`
-          : `${v?.objection?.choice_one?.university?.name_en ? `${v?.objection?.choice_one?.university?.name_en} / ${v?.objection?.choice_one?.name_en}` : ''}`,
-        locale === 'ar'
-          ? `${v?.objection?.choice_two?.university?.name_ar ? `${v?.objection?.choice_two?.university?.name_ar} / ${v?.objection?.choice_two?.name_ar}` : ''}`
-          : `${v?.objection?.choice_two?.university?.name_en ? `${v?.objection?.choice_two?.university?.name_en} / ${v?.objection?.choice_two?.name_en}` : ''}`,
-        locale === 'ar'
-          ? `${v?.objection?.choice_three?.university?.name_ar ? `${v?.objection?.choice_three?.university?.name_ar} / ${v?.objection?.choice_three?.name_ar}` : ''}`
-          : `${v?.objection?.choice_three?.university?.name_en ? `${v?.objection?.choice_three?.university?.name_en} / ${v?.objection?.choice_three?.name_en}` : ''}`,
-        locale === 'ar'
-          ? `${v?.objection?.choice_four?.university?.name_ar ? `${v?.objection?.choice_four?.university?.name_ar} / ${v?.objection?.choice_four?.name_ar}` : ''}`
-          : `${v?.objection?.choice_four?.university?.name_en ? `${v?.objection?.choice_four?.university?.name_en} / ${v?.objection?.choice_four?.name_en}` : ''}`,
         v?.objection?.new_major
           ? locale === 'ar'
             ? `${v?.objection?.new_major?.university?.name_ar || ''} / ${v?.objection?.new_major?.name_ar || ''}`
             : `${v?.objection?.new_major?.university?.name_en || ''} / ${v?.objection?.new_major?.name_en || ''}`
           : '',
+        locale === 'ar'
+          ? v?.application_status === 'مقبول'
+            ? v?.application_status
+            : [
+                <p
+                  key={v?.id}
+                  className="text-red-500 hover:underline cursor-pointer"
+                  onClick={() => handleShowModal(v?.reject_reason)}
+                >
+                  {v?.application_status}
+                </p>
+              ]
+          : v?.application_status === 'accepte'
+            ? v?.application_status
+            : [
+                <p
+                  key={v?.id}
+                  className="text-red-500 hover:underline cursor-pointer"
+                  onClick={() => handleShowModal(v?.reject_reason)}
+                >
+                  {v?.application_status}
+                </p>
+              ],
         v?.objection?.transfer_result_display
       ]);
     });
@@ -182,6 +201,11 @@ const Page = () => {
     <>
       {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
       <div className="grid grid-cols-12 p-5 gap-4">
+        <RejectMessage
+          setOpenModal={setOpenModal}
+          openModal={openModal}
+          data={rejectionMessage}
+        />
         <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
           <span>
             <Image src="/home.png" width={25} height={25} alt="logo" />
@@ -254,11 +278,8 @@ const Page = () => {
               t('studentGPA'),
               t('acceptedUniversity'),
               t('acceptedSpecialization'),
-              t('firstOption'),
-              t('secondOption'),
-              t('thirdOption'),
-              t('fourthOption'),
               t('acceptableOption'),
+              t('honorableStudentStatus'),
               t('transferStatus')
             ]}
           />
