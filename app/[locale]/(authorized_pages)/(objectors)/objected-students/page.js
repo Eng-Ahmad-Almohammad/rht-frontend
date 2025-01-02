@@ -56,40 +56,48 @@ const Page = () => {
             />
           </div>
         ],
-        v?.accepted_student?.national_number,
+        v?.accepted_student?.national_number || '',
         locale === 'ar'
-          ? v?.accepted_student?.full_name_ar
-          : v?.accepted_student?.full_name_en,
+          ? v?.accepted_student?.full_name_ar || ''
+          : v?.accepted_student?.full_name_en || '',
         locale === 'ar'
-          ? v?.accepted_student?.original_gov?.name_ar
-          : v?.accepted_student?.original_gov?.name_en,
-        v?.accepted_student?.phone_number,
+          ? v?.accepted_student?.original_gov?.name_ar || ''
+          : v?.accepted_student?.original_gov?.name_en || '',
+        v?.accepted_student?.phone_number || '',
         locale === 'ar'
-          ? v?.accepted_student?.residant_gov?.name_ar
-          : v?.accepted_student?.residant_gov?.name_en,
+          ? v?.accepted_student?.residant_gov?.name_ar || ''
+          : v?.accepted_student?.residant_gov?.name_en || '',
         locale === 'ar'
-          ? v?.accepted_student?.high_school_certificate?.name_ar
-          : v?.accepted_student?.high_school_certificate?.name_en,
-        v?.accepted_student?.score,
+          ? v?.accepted_student?.high_school_certificate?.name_ar || ''
+          : v?.accepted_student?.high_school_certificate?.name_en || '',
+        v?.accepted_student?.score || '',
         locale === 'ar'
-          ? v?.accepted_student?.university?.name_ar
-          : v?.accepted_student?.university?.name_en,
+          ? v?.accepted_student?.university?.name_ar || ''
+          : v?.accepted_student?.university?.name_en || '',
         locale === 'ar'
-          ? v?.accepted_student?.major?.name_ar
-          : v?.accepted_student?.major?.name_en,
-        v?.accept_type,
-        locale === 'ar'
-          ? `${v?.choice_one?.university?.name_ar} / ${v?.choice_one?.name_ar}`
-          : `${v?.choice_one?.university?.name_en} / ${v?.choice_one?.name_en}`,
-        locale === 'ar'
-          ? `${v?.choice_two?.university?.name_ar} / ${v?.choice_two?.name_ar}`
-          : `${v?.choice_two?.university?.name_en} / ${v?.choice_two?.name_en}`,
-        locale === 'ar'
-          ? `${v?.choice_three?.university?.name_ar} / ${v?.choice_three?.name_ar}`
-          : `${v?.choice_three?.university?.name_en} / ${v?.choice_three?.name_en}`,
-        locale === 'ar'
-          ? `${v?.choice_four?.university?.name_ar} / ${v?.choice_four?.name_ar}`
-          : `${v?.choice_four?.university?.name_en} / ${v?.choice_four?.name_en}`
+          ? v?.accepted_student?.major?.name_ar || ''
+          : v?.accepted_student?.major?.name_en || '',
+        v?.accept_type || '',
+        v?.choice_one
+          ? locale === 'ar'
+            ? `${v?.choice_one?.university?.name_ar} / ${v?.choice_one?.name_ar}`
+            : `${v?.choice_one?.university?.name_en} / ${v?.choice_one?.name_en}`
+          : '',
+        v?.choice_two
+          ? locale === 'ar'
+            ? `${v?.choice_two?.university?.name_ar} / ${v?.choice_two?.name_ar}`
+            : `${v?.choice_two?.university?.name_en} / ${v?.choice_two?.name_en}`
+          : '',
+        v?.choice_three
+          ? locale === 'ar'
+            ? `${v?.choice_three?.university?.name_ar} / ${v?.choice_three?.name_ar}`
+            : `${v?.choice_three?.university?.name_en} / ${v?.choice_three?.name_en}`
+          : '',
+        v?.choice_four
+          ? locale === 'ar'
+            ? `${v?.choice_four?.university?.name_ar} / ${v?.choice_four?.name_ar}`
+            : `${v?.choice_four?.university?.name_en} / ${v?.choice_four?.name_en}`
+          : ''
       ]);
     });
     return parsedData;

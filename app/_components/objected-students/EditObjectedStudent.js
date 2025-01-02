@@ -33,11 +33,11 @@ const UpdateObjectedStudent = ({ id }) => {
   const [studentData, setStudentData] = useState();
   const [isDisabled, setIsDisabled] = useState(true);
 
-  const [firstMajor, setFirstMajor] = useState([]);
-  const [secondMajor, setSecondMajor] = useState([]);
-  const [thirdMajor, setThirdMajor] = useState([]);
-  const [fourthMajor, setFourthMajor] = useState([]);
-  const [acceptedMajor, setAcceptedMajor] = useState([]);
+  const [firstMajor, setFirstMajor] = useState();
+  const [secondMajor, setSecondMajor] = useState();
+  const [thirdMajor, setThirdMajor] = useState();
+  const [fourthMajor, setFourthMajor] = useState();
+  const [acceptedMajor, setAcceptedMajor] = useState();
 
   const [selectedFirstMajor, setSelectedFirstMajor] = useState('');
   const [selectedSecondMajor, setSelectedSecondMajor] = useState('');
@@ -77,6 +77,20 @@ const UpdateObjectedStudent = ({ id }) => {
   };
   // eslint-disable-next-line consistent-return
   const fetchMajorsData = async (university_id, uniqueKey, studentData) => {
+    if (university_id === '') {
+      if (uniqueKey === 'acceptedUniversity') {
+        setAcceptedMajor('');
+      } else if (uniqueKey === 'secondUniversity') {
+        setSecondMajor('');
+      } else if (uniqueKey === 'thirdUniversity') {
+        setThirdMajor('');
+      } else if (uniqueKey === 'fourthUniversity') {
+        setFourthMajor('');
+      }
+      setIsDisabled(true);
+      setLoading(false);
+      return;
+    }
     const response = await getMajors(
       university_id,
       studentData?.score,
@@ -89,6 +103,7 @@ const UpdateObjectedStudent = ({ id }) => {
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
+        // eslint-disable-next-line consistent-return
         return signOut({ callbackUrl: '/login' });
       } else if (status === 200) {
         if (uniqueKey === 'firstUniversity') {
@@ -116,8 +131,16 @@ const UpdateObjectedStudent = ({ id }) => {
 
   const parsData = async data => {
     setStudentData(data.accepted_student);
-    setSelectedAcceptedUniversity(data.accepted_student.university.id);
-    setSelectedAcceptedMajor(data.accepted_student.major.id);
+    if (data.accepted_student.university) {
+      setSelectedAcceptedUniversity(data.accepted_student.university.id);
+      setSelectedAcceptedMajor(data.accepted_student.major.id);
+      await fetchMajorsData(
+        data.accepted_student.university.id,
+        'acceptedUniversity',
+        data.accepted_student
+      );
+    }
+
     if (data.choice_one) {
       setSelectedFirstUniversity(data?.choice_one?.university?.id);
       setSelectedFirstMajor(data?.choice_one?.id);
@@ -154,12 +177,6 @@ const UpdateObjectedStudent = ({ id }) => {
         data.accepted_student
       );
     }
-
-    await fetchMajorsData(
-      data.accepted_student.university.id,
-      'acceptedUniversity',
-      data.accepted_student
-    );
   };
   // eslint-disable-next-line consistent-return
   const handleGetStudentInfo = async () => {
@@ -205,11 +222,7 @@ const UpdateObjectedStudent = ({ id }) => {
 
     const validatedFields = tranValidation.safeParse({
       national_number,
-      choice_one_id,
-      choice_two_id,
-      choice_three_id,
-      choice_four_id,
-      accepted_major_id
+      choice_one_id
     });
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
@@ -222,10 +235,10 @@ const UpdateObjectedStudent = ({ id }) => {
         id,
         {
           choice_one_id,
-          choice_two_id,
-          choice_three_id,
-          choice_four_id,
-          accepted_major_id
+          ...(choice_two_id && { choice_two_id }),
+          ...(choice_three_id && { choice_three_id }),
+          ...(choice_four_id && { choice_four_id }),
+          ...(accepted_major_id && { accepted_major_id })
         },
         locale
       );
@@ -481,8 +494,7 @@ const UpdateObjectedStudent = ({ id }) => {
                     className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="acceptedUniversity"
                   >
-                    {t('acceptedUniversity')}{' '}
-                    <span className="text-red-500">*</span>
+                    {t('acceptedUniversity')}
                   </label>
                   <select
                     id="acceptedUniversity"
@@ -501,9 +513,7 @@ const UpdateObjectedStudent = ({ id }) => {
                       );
                     }}
                   >
-                    <option value="" disabled>
-                      -- {t('selectUniversity')} --
-                    </option>
+                    <option value="">-- {t('selectUniversity')} --</option>
                     {universities.map((option, i) => (
                       <option key={option.id} value={option.id}>
                         {locale === 'en' ? option.name_en : option.name_ar}
@@ -520,9 +530,10 @@ const UpdateObjectedStudent = ({ id }) => {
                     <span className="text-transparent">*</span>
                   </label>
                   <select
+                    disabled={!acceptedMajor}
                     id="acceptedSpecialization"
                     name="acceptedSpecialization"
-                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    className={`${acceptedMajor ? 'w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm' : `${disabledFieldsClasses} h-[45px] `} `}
                     value={selectedAcceptedMajor || ''}
                     onChange={e => setSelectedAcceptedMajor(e.target.value)}
                   >
@@ -604,7 +615,7 @@ const UpdateObjectedStudent = ({ id }) => {
                     className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="secondUniversity"
                   >
-                    {t('secondOption')} <span className="text-red-500">*</span>
+                    {t('secondOption')}
                   </label>
                   <select
                     id="secondUniversity"
@@ -623,9 +634,7 @@ const UpdateObjectedStudent = ({ id }) => {
                       );
                     }}
                   >
-                    <option value="" disabled>
-                      -- {t('selectUniversity')} --
-                    </option>
+                    <option value="">-- {t('selectUniversity')} --</option>
                     {universities.map(option => (
                       <option key={option.id} value={option.id}>
                         {locale === 'en' ? option.name_en : option.name_ar}
@@ -641,10 +650,11 @@ const UpdateObjectedStudent = ({ id }) => {
                   >
                     <span className="text-transparent">*</span>
                   </label>
+
                   <select
                     id="secondMajor"
                     name="secondMajor"
-                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    className={`${secondMajor ? 'w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm' : `${disabledFieldsClasses} h-[45px] `} `}
                     value={selectedSecondMajor || ''}
                     onChange={e => setSelectedSecondMajor(e.target.value)}
                   >
@@ -665,7 +675,7 @@ const UpdateObjectedStudent = ({ id }) => {
                     className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="thirdUniversity"
                   >
-                    {t('thirdOption')} <span className="text-red-500">*</span>
+                    {t('thirdOption')}
                   </label>
                   <select
                     id="thirdUniversity"
@@ -684,9 +694,7 @@ const UpdateObjectedStudent = ({ id }) => {
                       );
                     }}
                   >
-                    <option value="" disabled>
-                      -- {t('selectUniversity')} --
-                    </option>
+                    <option value="">-- {t('selectUniversity')} --</option>
                     {universities.map(option => (
                       <option key={option.id} value={option.id}>
                         {locale === 'en' ? option.name_en : option.name_ar}
@@ -705,7 +713,7 @@ const UpdateObjectedStudent = ({ id }) => {
                   <select
                     id="thirdMajor"
                     name="thirdMajor"
-                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    className={`${thirdMajor ? 'w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm' : `${disabledFieldsClasses} h-[45px] `} `}
                     value={selectedThirdMajor || ''}
                     onChange={e => setSelectedThirdMajor(e.target.value)}
                   >
@@ -726,7 +734,7 @@ const UpdateObjectedStudent = ({ id }) => {
                     className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="fourthUniversity"
                   >
-                    {t('fourthOption')} <span className="text-red-500">*</span>
+                    {t('fourthOption')}
                   </label>
                   <select
                     id="fourthUniversity"
@@ -745,9 +753,7 @@ const UpdateObjectedStudent = ({ id }) => {
                       );
                     }}
                   >
-                    <option value="" disabled>
-                      -- {t('selectUniversity')} --
-                    </option>
+                    <option value="">-- {t('selectUniversity')} --</option>
                     {universities.map(option => (
                       <option key={option.id} value={option.id}>
                         {locale === 'en' ? option.name_en : option.name_ar}
@@ -766,7 +772,7 @@ const UpdateObjectedStudent = ({ id }) => {
                   <select
                     id="fourthMajor"
                     name="fourthMajor"
-                    className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                    className={`${fourthMajor ? 'w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm' : `${disabledFieldsClasses} h-[45px] `} `}
                     value={selectedFourthMajor || ''}
                     onChange={e => setSelectedFourthMajor(e.target.value)}
                   >

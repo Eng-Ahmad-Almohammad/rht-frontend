@@ -68,6 +68,19 @@ const CreateNewObjectedStudent = () => {
   };
   // eslint-disable-next-line consistent-return
   const fetchMajorsData = async (university_id, uniqueKey, studentData) => {
+    if (university_id === '') {
+      if (uniqueKey === 'acceptedUniversity') {
+        setAcceptedMajor('');
+      } else if (uniqueKey === 'secondUniversity') {
+        setSecondMajor('');
+      } else if (uniqueKey === 'thirdUniversity') {
+        setThirdMajor('');
+      } else if (uniqueKey === 'fourthUniversity') {
+        setFourthMajor('');
+      }
+      setLoading(false);
+      return;
+    }
     const response = await getMajors(
       university_id,
       studentData?.score,
@@ -80,6 +93,7 @@ const CreateNewObjectedStudent = () => {
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
+        // eslint-disable-next-line consistent-return
         return signOut({ callbackUrl: '/login' });
       } else if (status === 200) {
         if (uniqueKey === 'firstUniversity') {
@@ -115,23 +129,26 @@ const CreateNewObjectedStudent = () => {
       const responses = [objectedResponse, acceptedResponse];
 
       // Iterate over responses and handle them
-      responses.forEach((response, index) => {
+      for (let index = 0; index < responses.length; index++) {
+        const response = responses[index];
+
         if (response === null) {
           toast.error(t('somethingWentWring'));
-          return;
+          break;
         }
 
         const { status, responseBody } = response;
 
         if (status === 401) {
-          // eslint-disable-next-line consistent-return
-          return signOut({ callbackUrl: '/login' });
+          signOut({ callbackUrl: '/login' });
+          break;
         }
 
         if (status === 200) {
           if (index === 0) {
             if (responseBody.count !== 0) {
               toast.warn(t('studentIsAlreadyObjected'));
+              break;
             }
           }
           if (index === 1) {
@@ -143,16 +160,17 @@ const CreateNewObjectedStudent = () => {
               toast.warn(t('studentIsNotAccepted'));
             } else {
               setStudentData(responseBody.results[0]);
+              setDisabledUniversity(false);
             }
           }
         } else if (status === 403) {
           toast.error(t('youDoNotHavePermission'));
+          break;
         } else {
           toast.error(t('contactAdmin'));
+          break;
         }
-      });
-    } else {
-      setDisabledUniversity(true);
+      }
     }
     const selects = document.getElementsByTagName('select');
     for (const select of selects) {
@@ -185,11 +203,7 @@ const CreateNewObjectedStudent = () => {
 
     const validatedFields = tranValidation.safeParse({
       national_number,
-      choice_one_id,
-      choice_two_id,
-      choice_three_id,
-      choice_four_id,
-      accepted_major_id
+      choice_one_id
     });
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
@@ -202,10 +216,10 @@ const CreateNewObjectedStudent = () => {
         {
           national_number,
           choice_one_id,
-          choice_two_id,
-          choice_three_id,
-          choice_four_id,
-          accepted_major_id
+          ...(choice_two_id && { choice_two_id }),
+          ...(choice_three_id && { choice_three_id }),
+          ...(choice_four_id && { choice_four_id }),
+          ...(accepted_major_id && { accepted_major_id })
         },
         locale
       );
@@ -281,7 +295,6 @@ const CreateNewObjectedStudent = () => {
                     type="text"
                     name="nationalNumber"
                     onBlur={e => {
-                      setDisabledUniversity(false);
                       setLoading(true);
                       handleGetStudentInfo(e.target.value);
                     }}
@@ -465,7 +478,6 @@ const CreateNewObjectedStudent = () => {
                     htmlFor="acceptedUniversity"
                   >
                     {t('acceptedUniversity')}{' '}
-                    <span className="text-red-500">*</span>
                   </label>
                   <select
                     disabled={disabledUniversity}
@@ -482,9 +494,7 @@ const CreateNewObjectedStudent = () => {
                       );
                     }}
                   >
-                    <option value="" disabled>
-                      -- {t('selectUniversity')} --
-                    </option>
+                    <option value="">-- {t('selectUniversity')} --</option>
                     {universities.map((option, i) => (
                       <option key={option.id} value={option.id}>
                         {locale === 'en' ? option.name_en : option.name_ar}
@@ -508,9 +518,7 @@ const CreateNewObjectedStudent = () => {
                     defaultValue=""
                     onChange={e => setSelectedAcceptedMajor(e.target.value)}
                   >
-                    <option value="" disabled>
-                      -- {t('selectMajor')} --
-                    </option>
+                    <option value="">-- {t('selectMajor')} --</option>
                     {acceptedMajor &&
                       acceptedMajor.map(option => (
                         <option key={option.id} value={option.id}>
@@ -585,7 +593,7 @@ const CreateNewObjectedStudent = () => {
                     className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="secondUniversity"
                   >
-                    {t('secondOption')} <span className="text-red-500">*</span>
+                    {t('secondOption')}
                   </label>
                   <select
                     disabled={disabledUniversity}
@@ -602,9 +610,7 @@ const CreateNewObjectedStudent = () => {
                       );
                     }}
                   >
-                    <option value="" disabled>
-                      -- {t('selectUniversity')} --
-                    </option>
+                    <option value="">-- {t('selectUniversity')} --</option>
                     {universities.map(option => (
                       <option key={option.id} value={option.id}>
                         {locale === 'en' ? option.name_en : option.name_ar}
@@ -628,9 +634,7 @@ const CreateNewObjectedStudent = () => {
                     defaultValue=""
                     onChange={e => setSelectedSecondMajor(e.target.value)}
                   >
-                    <option value="" disabled>
-                      -- {t('selectMajor')} --
-                    </option>
+                    <option value="">-- {t('selectMajor')} --</option>
                     {secondMajor &&
                       secondMajor.map(option => (
                         <option key={option.id} value={option.id}>
@@ -645,7 +649,7 @@ const CreateNewObjectedStudent = () => {
                     className="block tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="thirdUniversity"
                   >
-                    {t('thirdOption')} <span className="text-red-500">*</span>
+                    {t('thirdOption')}
                   </label>
                   <select
                     disabled={disabledUniversity}
@@ -662,9 +666,7 @@ const CreateNewObjectedStudent = () => {
                       );
                     }}
                   >
-                    <option value="" disabled>
-                      -- {t('selectUniversity')} --
-                    </option>
+                    <option value="">-- {t('selectUniversity')} --</option>
                     {universities.map(option => (
                       <option key={option.id} value={option.id}>
                         {locale === 'en' ? option.name_en : option.name_ar}
@@ -688,9 +690,7 @@ const CreateNewObjectedStudent = () => {
                     defaultValue=""
                     onChange={e => setSelectedThirdMajor(e.target.value)}
                   >
-                    <option value="" disabled>
-                      -- {t('selectMajor')} --
-                    </option>
+                    <option value="">-- {t('selectMajor')} --</option>
                     {thirdMajor &&
                       thirdMajor.map(option => (
                         <option key={option.id} value={option.id}>
@@ -705,7 +705,7 @@ const CreateNewObjectedStudent = () => {
                     className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
                     htmlFor="fourthUniversity"
                   >
-                    {t('fourthOption')} <span className="text-red-500">*</span>
+                    {t('fourthOption')}
                   </label>
                   <select
                     disabled={disabledUniversity}
@@ -722,9 +722,7 @@ const CreateNewObjectedStudent = () => {
                       );
                     }}
                   >
-                    <option value="" disabled>
-                      -- {t('selectUniversity')} --
-                    </option>
+                    <option value="">-- {t('selectUniversity')} --</option>
                     {universities.map(option => (
                       <option key={option.id} value={option.id}>
                         {locale === 'en' ? option.name_en : option.name_ar}
@@ -748,9 +746,7 @@ const CreateNewObjectedStudent = () => {
                     defaultValue=""
                     onChange={e => setSelectedFourthMajor(e.target.value)}
                   >
-                    <option value="" disabled>
-                      -- {t('selectMajor')} --
-                    </option>
+                    <option value="">-- {t('selectMajor')} --</option>
                     {fourthMajor &&
                       fourthMajor.map(option => (
                         <option key={option.id} value={option.id}>
