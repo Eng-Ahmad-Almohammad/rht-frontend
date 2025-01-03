@@ -25,14 +25,14 @@ const Notification = () => {
   const router = useRouter();
   const [confirmSaveSmsModal, setConfirmSaveSmsModal] = useState(false);
   const [refreshSms, setRefreshSms] = useState(false);
+  const [active, setActive] = useState(true);
   const [templateData, setTemplateData] = useState({
     template_code: '',
     template_text: '',
-    subject: ''
+    subject: '',
+    is_default: active
   });
   const textareaRef = useRef(null);
-  const [active, setActive] = useState(true);
-
   const [tokens, setTokens] = useState([]);
 
   // Function to insert a token at the current cursor position
@@ -93,7 +93,6 @@ const Notification = () => {
     setLoadingBTN(true);
     setBlockSubmit(true);
     setLoading(true);
-
     const validatedFields = tranValidation.safeParse(templateData);
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
@@ -101,7 +100,7 @@ const Notification = () => {
       setBlockSubmit(false);
       setLoading(false);
     } else {
-      setLoading(true);
+      // setLoading(true);
       setFormErrors([]);
       const templateBody = templateData;
       const response = await addNewSmsTemplate(templateBody, locale);
@@ -119,7 +118,14 @@ const Notification = () => {
           }, 3000);
         } else if (status === 400) {
           setLoading(false);
-          setFormErrors(responseBody);
+          setFormErrors(pre => ({
+            ...pre,
+            template_code: responseBody.template_code
+              ? responseBody?.template_code[0]
+              : '',
+            is_default: responseBody[0]
+          }));
+
           setBlockSubmit(false);
           setLoadingBTN(false);
         } else if (status === 403) {
@@ -190,6 +196,7 @@ const Notification = () => {
                     id="template_code"
                     type="text"
                     name="template_code"
+                    value={templateData.template_code}
                     onChange={e => handleChange(e, 'template_code')}
                   />
                   <FormErrorField error={formErrors?.template_code} />
@@ -208,6 +215,7 @@ const Notification = () => {
                     id="subject"
                     type="text"
                     name="subject"
+                    value={templateData.subject}
                     onChange={e => handleChange(e, 'subject')}
                   />
                   <FormErrorField error={formErrors?.subject} />
@@ -247,6 +255,7 @@ const Notification = () => {
                       <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
                     </label>
                   </div>
+                  <FormErrorField error={formErrors?.is_default} />
                 </div>
 
                 <div className="col-span-4 px-3 mb-4">
