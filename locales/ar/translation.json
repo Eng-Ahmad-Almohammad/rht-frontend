@@ -269,5 +269,6 @@
   "RejectionReason": "سبب الرفض",
   "honorableStudentStatus": "حالة طلب المكرمة",
   "activeUsers": "المستخدمين النشطين",
-  "inActiveUsers": "المستخدمين الغير نشطين"
+  "inActiveUsers": "المستخدمين الغير نشطين",
+  "editNotification": "تعديل الإشعار"
 }

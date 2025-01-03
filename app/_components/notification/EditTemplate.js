@@ -38,8 +38,8 @@ const HandleEdit = ({ id }) => {
     template_code: '',
     template_text: '',
     subject: '',
-    is_active: false,
-    is_default: false
+    is_active: active,
+    is_default: isDefault
   });
 
   const disabledFieldsClasses =
@@ -63,7 +63,9 @@ const HandleEdit = ({ id }) => {
           ...prev,
           template_code: responseBody.template_code,
           template_text: responseBody.template_text,
-          subject: responseBody.subject
+          subject: responseBody.subject,
+          is_active: responseBody.is_active,
+          is_default: responseBody.is_default
         }));
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
@@ -103,8 +105,10 @@ const HandleEdit = ({ id }) => {
             router.push('/settings/notifications');
           }, 3000);
         } else if (status === 400) {
-          setFormErrors(responseBody);
+          toast.error(t(responseBody[0]));
           setBlockSubmit(false);
+          setLoadingBTN(false);
+          setLoading(false);
         } else if (status === 403) {
           toast.error(t('youDoNotHavePermission'));
         } else {
@@ -176,7 +180,7 @@ const HandleEdit = ({ id }) => {
 
   function handleTemplateEdit(e) {
     e.preventDefault();
-    if (active) {
+    if (isDefault) {
       setConfirmSaveSmsModal(true);
     } else {
       handleEditSMS(e);
@@ -185,17 +189,24 @@ const HandleEdit = ({ id }) => {
 
   const handleChange = (e, inputName) => {
     if (inputName === 'is_default') {
+      setTemplateData(prev => ({
+        ...prev,
+        is_default: !isDefault
+      }));
+
       setIsDefault(!isDefault);
-    }
-
-    if (inputName === 'is_active') {
+    } else if (inputName === 'is_active') {
+      setTemplateData(prev => ({
+        ...prev,
+        is_active: !active
+      }));
       setActive(!active);
+    } else {
+      setTemplateData(prev => ({
+        ...prev,
+        [inputName]: e.target.value
+      }));
     }
-
-    setTemplateData(prev => ({
-      ...prev,
-      [inputName]: e.target.value
-    }));
   };
   return (
     <>
@@ -204,7 +215,7 @@ const HandleEdit = ({ id }) => {
           <span>
             <Image src="/home.png" width={25} height={25} alt="logo" />
           </span>
-          <span className="px-2">{t('editUser')}</span>
+          <span className="px-2">{t('editNotification')}</span>
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-5">
           {loading === true ? (
@@ -269,7 +280,7 @@ const HandleEdit = ({ id }) => {
                         <input
                           type="radio"
                           name="is_active"
-                          value="true"
+                          value={active}
                           checked={active === true}
                           onChange={e => handleChange(e, 'is_active')}
                           className="form-radio text-primary-darkGreen"
@@ -282,7 +293,7 @@ const HandleEdit = ({ id }) => {
                         <input
                           type="radio"
                           name="is_active"
-                          value="false"
+                          value={active}
                           checked={active === false}
                           onChange={e => handleChange(e, 'is_active')}
                           className="form-radio text-primary-darkGreen"
@@ -307,7 +318,7 @@ const HandleEdit = ({ id }) => {
                         <input
                           type="radio"
                           name="is_default"
-                          value="true"
+                          value={isDefault}
                           checked={isDefault === true}
                           onChange={e => handleChange(e, 'is_default')}
                           className="form-radio text-primary-darkGreen"
@@ -320,7 +331,7 @@ const HandleEdit = ({ id }) => {
                         <input
                           type="radio"
                           name="is_default"
-                          value="false"
+                          value={isDefault}
                           checked={isDefault === false}
                           onChange={e => handleChange(e, 'is_default')}
                           className="form-radio text-primary-darkGreen"
