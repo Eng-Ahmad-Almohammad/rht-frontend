@@ -22,14 +22,18 @@ const LandingPage = ({ user }) => {
             data-aos-delay="100"
             className=" h-full relative content-center w-[300px]"
           >
-            <Image
-              src={`/ranks/${user.rankCode}.png`}
-              alt="Rank"
-              width={100}
-              height={100}
-              className="m-auto"
-              style={{ objectFit: 'contain' }}
-            />
+            {user.rankCode !== '01' ? (
+              <Image
+                src={`/ranks/${user.rankCode}.png`}
+                alt="Rank"
+                width={100}
+                height={100}
+                className="m-auto"
+                style={{ objectFit: 'contain' }}
+              />
+            ) : (
+              ''
+            )}
           </div>
           <div className="ml-6 flex-1">
             <h1 data-aos="fade-right" className="text-4xl font-bold p-4">

@@ -14,22 +14,22 @@ const MinimumRate = () => {
   useEffect(() => {
     setTabData([
       {
-        name: 'نظامي',
+        name: t('regular'),
         certificate_type: 1,
         componant: <MinimumRateTable key={'regular'} certificate_type={1} />
       },
       {
-        name: 'اجنبية',
+        name: t('foreign'),
         certificate_type: 3,
         componant: <MinimumRateTable key={'forign'} certificate_type={3} />
       },
       {
-        name: 'معيدين',
+        name: t('repeated'),
         certificate_type: 2,
         componant: <MinimumRateTable key={'TA'} certificate_type={2} />
       },
       {
-        name: 'داخلي',
+        name: t('internal'),
         certificate_type: 4,
         componant: <MinimumRateInnerTable key={'inner'} certificate_type={4} />
       }

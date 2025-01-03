@@ -51,29 +51,17 @@ const AcceptedStudents = () => {
         locale === 'ar' ? v?.residant_gov?.name_ar : v?.residant_gov?.name_en,
 
         v?.score === 'None' ? '' : v.score,
-        locale === 'ar'
-          ? v?.application_status === 'مقبول'
-            ? v?.application_status
-            : [
-                <p
-                  key={v?.id}
-                  className="text-red-500 hover:underline cursor-pointer"
-                  onClick={() => handleShowModal(v?.reject_reason)}
-                >
-                  {v?.application_status}
-                </p>
-              ]
-          : v?.application_status === 'accepte'
-            ? v?.application_status
-            : [
-                <p
-                  key={v?.id}
-                  className="text-red-500 hover:underline cursor-pointer"
-                  onClick={() => handleShowModal(v?.reject_reason)}
-                >
-                  {v?.application_status}
-                </p>
-              ],
+        v?.application_status === 'accepte'
+          ? v?.application_status_label
+          : [
+              <p
+                key={v?.id}
+                className="text-red-500 hover:underline cursor-pointer"
+                onClick={() => handleShowModal(v?.reject_reason)}
+              >
+                {v?.application_status_label}
+              </p>
+            ],
         locale === 'ar' ? v?.gender?.name_ar : v?.gender?.name_en,
         locale === 'ar' ? v?.religion?.name_ar : v?.religion?.name_en,
         v?.beneficiary,
@@ -89,7 +77,8 @@ const AcceptedStudents = () => {
     const response = await getAcceptedStudents(
       (currentPage - 1) * pageSize,
       100,
-      filters
+      filters,
+      locale
     );
     if (response === null) {
       toast.error(t('somethingWentWring'));

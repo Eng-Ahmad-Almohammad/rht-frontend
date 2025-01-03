@@ -15,7 +15,7 @@ const ProcessingSetting = () => {
   useEffect(() => {
     setTabData([
       {
-        name: 'نظامي',
+        name: t('regular'),
         certificate_type: 1,
         componant: (
           <ProcessSettingTable
@@ -26,7 +26,7 @@ const ProcessingSetting = () => {
         )
       },
       {
-        name: 'اجنبية',
+        name: t('foreign'),
         certificate_type: 3,
         componant: (
           <ProcessSettingTable
@@ -37,7 +37,7 @@ const ProcessingSetting = () => {
         )
       },
       {
-        name: 'معيدين',
+        name: t('repeated'),
         certificate_type: 2,
         componant: (
           <ProcessSettingTable
@@ -48,7 +48,7 @@ const ProcessingSetting = () => {
         )
       },
       {
-        name: 'داخلي',
+        name: t('internal'),
         certificate_type: 4,
         componant: (
           <ProcessSettingInnerTable
