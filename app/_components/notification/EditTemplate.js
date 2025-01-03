@@ -91,7 +91,7 @@ const HandleEdit = ({ id }) => {
       setFormErrors([]);
       setLoading(true);
       const template = templateData;
-      const response = await updateSMSTemplate(id, template);
+      const response = await updateSMSTemplate(id, template, locale);
       if (response === null) {
         toast.error(t('failedToFetchTemplate'));
       } else {
