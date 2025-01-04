@@ -113,6 +113,8 @@ const EditUser = ({ id }) => {
         setEmailValue(responseBody.email);
         setIsAdmin(responseBody.is_admin);
         setActive(responseBody.is_active);
+        const perms = responseBody.permissions.map(perm => perm.id);
+        setSelectedPermissions(perms);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
       } else {
@@ -333,6 +335,11 @@ const EditUser = ({ id }) => {
       permissions: updatedPermissions
     }));
     setSelectedPermissions(updatedPermissions.map(perm => perm.id));
+    setFormErrors(prevData => {
+      // eslint-disable-next-line no-unused-vars
+      const { permission, ...rest } = prevData;
+      return rest;
+    });
   };
   const handleInputChange = e => {
     const { name, value } = e.target;
@@ -720,7 +727,7 @@ const EditUser = ({ id }) => {
                     components={animatedComponents}
                     isMulti
                     options={options}
-                    placeholder={locale === 'en' ? 'Search' : 'بحث'}
+                    placeholder={t('permission')}
                     onChange={handleChange}
                     value={data.permissions?.map(permission => ({
                       value: permission.id,
