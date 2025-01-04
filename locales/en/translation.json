@@ -267,5 +267,6 @@
   "RejectionReason": "Rejection Reason",
   "honorableStudentStatus": "Honorable Students' Status",
   "activeUsers": "Active Users",
-  "inActiveUsers": "InActive Users"
+  "inActiveUsers": "InActive Users",
+  "editNotification": "Edit Notification"
 }
