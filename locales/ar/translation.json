@@ -43,7 +43,7 @@
   "successResetPassword": "تم إعادة تعيين كلمة المرور",
   "verificationCode": "رمز التحقق",
   "invalidOTP": "رمز التحقق غير صالح",
-  "prioritiesPageTitle": "الأولويات - المحافظات",
+  "prioritiesPageTitle": "الأولويات - الأقاليم",
   "priority": "الأولوية",
   "governorate": "المحافظة",
   "university": "الجامعة",
@@ -270,5 +270,6 @@
   "honorableStudentStatus": "حالة طلب المكرمة",
   "activeUsers": "المستخدمين النشطين",
   "inActiveUsers": "المستخدمين الغير نشطين",
-  "editNotification": "تعديل الإشعار"
+  "editNotification": "تعديل الإشعار",
+  "noStudentToTransfer": "لا يوجد طلاب لمناقلتهم"
 }

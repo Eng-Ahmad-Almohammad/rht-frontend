@@ -68,29 +68,17 @@ const Page = () => {
             ? `${v?.objection?.new_major?.university?.name_ar || ''} / ${v?.objection?.new_major?.name_ar || ''}`
             : `${v?.objection?.new_major?.university?.name_en || ''} / ${v?.objection?.new_major?.name_en || ''}`
           : '',
-        locale === 'ar'
-          ? v?.application_status === 'مقبول'
-            ? v?.application_status
-            : [
-                <p
-                  key={v?.id}
-                  className="text-red-500 hover:underline cursor-pointer"
-                  onClick={() => handleShowModal(v?.reject_reason)}
-                >
-                  {v?.application_status}
-                </p>
-              ]
-          : v?.application_status === 'accepte'
-            ? v?.application_status
-            : [
-                <p
-                  key={v?.id}
-                  className="text-red-500 hover:underline cursor-pointer"
-                  onClick={() => handleShowModal(v?.reject_reason)}
-                >
-                  {v?.application_status}
-                </p>
-              ],
+        v?.application_status === 'accepte'
+          ? v?.application_status_label
+          : [
+              <p
+                key={v?.id}
+                className="text-red-500 hover:underline cursor-pointer"
+                onClick={() => handleShowModal(v?.reject_reason)}
+              >
+                {v?.application_status_label}
+              </p>
+            ],
         v?.objection?.transfer_result_display
       ]);
     });

@@ -34,7 +34,8 @@ const Page = () => {
         v?.total_in_sum || 0,
         v?.total_out_sum || 0,
         v?.total_seats_seat || 0,
-        v?.total_seats_seat - v?.total_in_sum + v?.total_out_sum || 0
+        v?.total_seats_seat - v?.total_in_sum + v?.total_out_sum || 0,
+        v?.total_in_sum - v?.total_out_sum || 0
       ]);
     });
     setRows(parsedData);
@@ -168,7 +169,8 @@ const Page = () => {
               t('inbound'),
               t('outbound'),
               t('totalNumberSeats'),
-              t('remainingSeats')
+              t('remainingSeats'),
+              t('inbound') + '  -  ' + t('outbound')
             ]}
           />
           <Pagination

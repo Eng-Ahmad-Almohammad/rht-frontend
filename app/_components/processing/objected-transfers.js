@@ -54,6 +54,7 @@ const ObjectedTransfers = ({ certificate_type }) => {
         locale === 'ar'
           ? v?.accepted_student?.major?.name_ar || ''
           : v?.accepted_student?.major?.name_en || '',
+        v?.accept_type || '',
         v.choice_one
           ? locale === 'ar'
             ? `${v?.choice_one?.university?.name_ar} / ${v?.choice_one?.name_ar}`
@@ -122,6 +123,9 @@ const ObjectedTransfers = ({ certificate_type }) => {
       } else if (status === 200) {
         toast.success(t('tranferFinished'));
         setLoading(false);
+      } else if (status === 400) {
+        toast.error(t('noStudentToTransfer'));
+        setLoading(false);
       } else {
         toast.error(t('contactAdmin'));
         setLoading(false);
@@ -189,6 +193,7 @@ const ObjectedTransfers = ({ certificate_type }) => {
                 t('secondaryBranch'),
                 t('acceptedUniversity'),
                 t('acceptedSpecialization'),
+                t('AcceptType'),
                 t('firstOption'),
                 t('secondOption'),
                 t('thirdOption'),

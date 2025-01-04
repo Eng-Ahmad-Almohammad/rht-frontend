@@ -85,13 +85,15 @@ const ChangePhone = ({ isOpen, onClose, isPhoneNumber, update, setUpdate }) => {
       if (response === null) {
         toast.error(t('somethingWentWring'));
       } else {
-        const { status } = response;
+        const { status, responseBody } = response;
         if (status === 401) {
           signOut();
           return;
         }
         if (status === 201) {
           setSendOTP(true);
+        } else if (status === 400) {
+          setFormErrors(responseBody);
         } else {
           toast.error(t('contactAdmin'));
         }
@@ -217,9 +219,15 @@ const ChangePhone = ({ isOpen, onClose, isPhoneNumber, update, setUpdate }) => {
                 </button>
               </div>
               {isPhoneNumber ? (
-                <FormErrorField error={formErrors?.phoneNumber} />
+                <>
+                  <FormErrorField error={formErrors?.phoneNumber} />
+                  <FormErrorField error={formErrors?.new_phone_number} />
+                </>
               ) : (
-                <FormErrorField error={formErrors?.email} />
+                <>
+                  <FormErrorField error={formErrors?.email} />
+                  <FormErrorField error={formErrors?.new_email} />
+                </>
               )}
               {sendOTP ? (
                 <div className="mt-3">
