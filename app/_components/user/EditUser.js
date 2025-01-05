@@ -637,7 +637,10 @@ const EditUser = ({ id }) => {
                       name="isAdmin"
                       value="false"
                       checked={isAdmin === false}
-                      onChange={() => setIsAdmin(false)}
+                      onChange={() => {
+                        setSelectedPermissions([]);
+                        setIsAdmin(false);
+                      }}
                       className="form-radio text-primary-darkGreen"
                     />
                     <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
