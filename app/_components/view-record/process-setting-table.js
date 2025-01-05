@@ -5,7 +5,8 @@ import { GetProcessSettings } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
 
-const ProcessSettingTable = ({ certificate_type }) => {
+// eslint-disable-next-line no-unused-vars
+const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
   const { t } = useTranslation(['translation']);
   const [totalSeats, setTotalSeats] = useState();
   const [totalSeatsSum, setTotalSeatsSum] = useState(0);
@@ -13,11 +14,16 @@ const ProcessSettingTable = ({ certificate_type }) => {
   const [totalRate, setTotalRate] = useState(0);
   const [universities, setUniversities] = useState(0);
   const [governorates, setGovernorates] = useState(0);
-  const [refresh, setRefresh] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const typingTimeout = useRef(null);
+  const calculating = useRef(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(null);
+
+  const handleWheel = event => {
+    event.preventDefault();
+  };
 
   const calculateSeats = async universities => {
     let totalSeatsTemp = 0;
@@ -29,7 +35,8 @@ const ProcessSettingTable = ({ certificate_type }) => {
             key !== 'totalseats' &&
             key !== 'major_id' &&
             key !== 'major_name_ar' &&
-            key !== 'university_name'
+            key !== 'university_name' &&
+            key !== 'major_code'
           ) {
             totalSeatsTemp += major[key];
           }
@@ -39,6 +46,7 @@ const ProcessSettingTable = ({ certificate_type }) => {
       })
     );
     setTotalSeats(totalSeatsArray);
+    setLoading(false);
     return totalSeatsArray;
   };
 
@@ -69,7 +77,6 @@ const ProcessSettingTable = ({ certificate_type }) => {
   };
 
   const getUniversities = async () => {
-    setLoading(true);
     const response = await GetProcessSettings(certificate_type);
     if (response === null) {
       toast.error(t('somethingWentWring'));
@@ -90,118 +97,32 @@ const ProcessSettingTable = ({ certificate_type }) => {
       } else {
         toast.error(t('contactAdmin'));
       }
-      setLoading(false);
     }
   };
 
-  const handleChange = (e, index, field) => {
-    if (typingTimeout.current) {
-      clearTimeout(typingTimeout.current);
+  const handleSearch = e => {
+    if (highlightedIndex || highlightedIndex === 0) {
+      const ElementTemp = document.querySelector(
+        `[tabindex="${highlightedIndex}"]`
+      );
+      ElementTemp.classList.remove('bg-amber-300');
     }
-    let totalSeatsTemp = 0;
-    const major = universities[index];
-    universities[index][field] = Math.max(
-      0,
-      Math.min(Number(e.target.value), 1000)
-    );
+    clearTimeout(typingTimeout.current);
     typingTimeout.current = setTimeout(() => {
-      Object.keys(major).map(key => {
-        if (
-          key !== 'totalseats' &&
-          key !== 'major_id' &&
-          key !== 'major_name_ar' &&
-          key !== 'university_name'
-        ) {
-          totalSeatsTemp += major[key];
-        }
-      });
-      totalSeats[index] = totalSeatsTemp;
-      totalSeatsTemp = 0;
-      calculateTotalSeats(universities, totalSeats);
-      setRefresh(previous => !previous);
-    }, 350);
-    setRefresh(previous => !previous);
-  };
-
-  const handleSeatsChange = (e, index, gover) => {
-    if (typingTimeout.current) {
-      clearTimeout(typingTimeout.current);
-    }
-    let totalSeatsTemp = 0;
-    const rate = governorates.map(value => {
-      if (value.id in universities[index]) {
-        return value;
-      }
-      return null;
-    });
-    universities[index][gover] = Math.max(
-      0,
-      Math.min(Math.floor(Number(e.target.value)), 1000)
-    );
-    typingTimeout.current = setTimeout(() => {
-      if (rate) {
-        rate.map(value => {
-          if (value?.rate) {
-            universities[index][value.id] = Math.max(
-              0,
-              Math.min(
-                Math.floor((universities[index][gover] * value?.rate) / 100),
-                1000
-              )
-            );
-            totalSeatsTemp += universities[index][value.id];
+      universities.map((item, index) => {
+        if (item.major_code === e.target.value) {
+          const inputElement = document.querySelector(`[tabindex="${index}"]`);
+          if (inputElement) {
+            inputElement.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+            });
+            inputElement.classList.add('bg-amber-300');
+            setHighlightedIndex(index);
           }
-        });
-      }
-      totalSeats[index] = totalSeatsTemp;
-      calculateTotalSeats(universities, totalSeats);
-      setRefresh(previous => !previous);
-    }, 350);
-    setRefresh(previous => !previous);
-  };
-
-  const handleRateChange = (e, index) => {
-    if (typingTimeout.current) {
-      clearTimeout(typingTimeout.current);
-    }
-    governorates[index]['rate'] = Number(e.target.value);
-    if (Number(e.target.value) < 0) {
-      governorates[index]['rate'] = 0;
-    }
-    if (Number(e.target.value) > 100) {
-      governorates[index]['rate'] = 100;
-    }
-    let totalSeatsTemp = 0;
-    let totalRateTemp = 0;
-    typingTimeout.current = setTimeout(() => {
-      governorates.map(item => {
-        if (item.rate) {
-          totalRateTemp += item.rate;
         }
       });
-      setTotalRate(totalRateTemp);
-      universities.map((item, itemIndex) => {
-        if (item['totalseats']) {
-          item[governorates[index].id] = Math.floor(
-            (governorates[index]['rate'] * item['totalseats']) / 100
-          );
-          Object.keys(item).map(key => {
-            if (
-              key !== 'totalseats' &&
-              key !== 'major_id' &&
-              key !== 'major_name_ar' &&
-              key !== 'university_name'
-            ) {
-              totalSeatsTemp += item[key];
-            }
-          });
-          totalSeats[itemIndex] = totalSeatsTemp;
-          totalSeatsTemp = 0;
-        }
-      });
-      calculateTotalSeats(universities, totalSeats);
-    }, 350);
-    return setRefresh(previous => !previous);
+    }, 500);
   };
 
   useEffect(() => {
@@ -223,7 +144,7 @@ const ProcessSettingTable = ({ certificate_type }) => {
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
-  }, [refresh]);
+  }, []);
 
   if (!universities || !governorates || !totalSeats) {
     return <LoadingOverlay w={'160px'} h={'160px'} />;
@@ -232,8 +153,18 @@ const ProcessSettingTable = ({ certificate_type }) => {
   return (
     <>
       {loading && <LoadingOverlay w="160px" h="160px" />}
-      <div className="w-full border border-gray-300 ">
-        <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-0 z-10">
+      <div className="my-2 sticky top-0 z-10">
+        <input
+          type="search"
+          placeholder={t('majorCode')}
+          className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-3"
+          onChange={e => {
+            handleSearch(e);
+          }}
+        />
+      </div>
+      <div className="w-full border border-gray-300">
+        <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-10 z-10">
           <li className="w-[24vw] text-center  border-r border-gray-300 break-words p-2">
             {t('majors')}
           </li>
@@ -250,11 +181,11 @@ const ProcessSettingTable = ({ certificate_type }) => {
             );
           })}
           <li className="flex-1 text-center  border-r border-gray-300 break-words p-2">
-            {t('total')}
+            {t('totalSeatsSum')}
           </li>
         </ul>
         <ul
-          className={`flex border-b border-gray-300 sticky top-16 z-10 transition-colors duration-300 ${
+          className={`flex border-b border-gray-300 sticky top-24 z-10 transition-colors duration-300 ${
             isScrolled ? 'bg-gray-200' : 'bg-transparent'
           }`}
         >
@@ -268,18 +199,20 @@ const ProcessSettingTable = ({ certificate_type }) => {
                 <li className="flex-1 text-center relative border-r border-gray-300 break-words p-2 flex justify-center content-center">
                   <span className="absolute right-0 top-0 text-[9px]">%</span>
                   <input
-                    disabled
                     dir="ltr"
                     min="0"
                     max="100"
+                    disabled={
+                      index === 11 ||
+                      calculatedTotalSeatsSum !== 0 ||
+                      totalSeatsSum !== 0
+                    }
+                    onWheel={handleWheel}
                     onFocus={e => e.target.select()}
-                    onChange={e => {
-                      handleRateChange(e, index);
-                    }}
                     type="number"
                     value={governorates[index]?.rate || 0}
                     key={`rate-${index}`}
-                    className={`w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-not-allowed bg-secondary-gray text-left ${error ? 'border-2 border-red-400' : ''} ${totalRate !== 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
+                    className="w-full h-full p-1 m-0 border-2 border-gray-300 text-left disabled:cursor-not-allowed disabled:bg-secondary-gray disabled:border-gray-400"
                   />
                 </li>
               </React.Fragment>
@@ -287,7 +220,7 @@ const ProcessSettingTable = ({ certificate_type }) => {
           })}
           <li className="flex-1 text-center relative border-r border-gray-300 break-words p-2 flex justify-center content-center">
             <span
-              className={`absolute right-3 top-3 ${totalRate !== 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
+              className={`absolute right-3 top-3 ${totalRate !== 100 && totalRate !== 0 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
             >
               %
             </span>
@@ -296,7 +229,7 @@ const ProcessSettingTable = ({ certificate_type }) => {
               disabled
               type="number"
               value={totalRate || 0}
-              className={`w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-not-allowed bg-secondary-gray text-left ${error ? 'border-2 border-red-400' : ''} ${totalRate !== 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
+              className={`w-full h-full p-1 m-0 border-2 border-gray-400 no-arrows cursor-not-allowed bg-secondary-gray text-left ${error ? 'border-2 border-red-400' : ''} ${totalRate !== 100 && totalRate !== 0 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
             />
           </li>
         </ul>
@@ -305,48 +238,54 @@ const ProcessSettingTable = ({ certificate_type }) => {
             totalSeats.push(0);
           }
           return (
-            <ul key={`un-${index}`} className="flex border-b border-gray-300">
+            <ul
+              tabIndex={index}
+              key={`un-${index}`}
+              className={`flex border-b border-gray-300 ${totalSeats[index] !== universityKey.totalseats && !calculating.current ? 'bg-red-300' : ''}`}
+            >
               {Object.keys(universityKey).map((cell, cellIndex) => {
                 return (
                   cell !== 'major_id' &&
-                  cell !== 'university_name' && (
+                  cell !== 'university_name' &&
+                  cell !== 'major_code' && (
                     <li
                       key={`cell-${cellIndex}`}
                       className={`${
-                        cellIndex === 1 ? 'w-[24vw]' : 'flex-1'
+                        cellIndex === 2 ? 'w-[24vw]' : 'flex-1'
                       } relative border-r border-gray-300 break-words p-2 flex items-center`}
                     >
-                      {cellIndex === 1 ? (
-                        `${universityKey['university_name']} : ${universityKey[cell]}`
-                      ) : cellIndex === 2 ? (
+                      {cellIndex === 2 ? (
+                        <ul>
+                          <li className="cursor-pointer">
+                            {universityKey['university_name']} :{' '}
+                            {universityKey[cell]}
+                          </li>
+                        </ul>
+                      ) : cellIndex === 3 ? (
                         <input
                           disabled
                           dir="ltr"
                           min="0"
                           max="1000"
                           type="number"
+                          onWheel={handleWheel}
                           onFocus={e => e.target.select()}
-                          onChange={e => {
-                            handleSeatsChange(e, index, cell);
-                          }}
                           value={universityKey[cell]}
                           key={`cell-${cellIndex}`}
-                          className={`w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-not-allowed bg-secondary-gray text-left ${error ? 'border-2 border-red-400' : ''} ${totalRate !== 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
+                          className="w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer disabled:border-2 disabled:border-gray-400 disabled:cursor-not-allowed disabled:bg-secondary-gray"
                         />
                       ) : (
                         <input
-                          disabled
                           dir="ltr"
                           min="0"
                           max="1000"
                           type="number"
+                          onWheel={handleWheel}
+                          disabled
                           onFocus={e => e.target.select()}
-                          onChange={e => {
-                            handleChange(e, index, cell);
-                          }}
                           value={universityKey[cell]}
                           key={`cell-${cellIndex}`}
-                          className={`w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-not-allowed bg-secondary-gray text-left ${error ? 'border-2 border-red-400' : ''} ${totalRate !== 100 ? 'text-red-600' : totalRate === 100 ? 'text-green-600' : ''}`}
+                          className={`w-full h-full p-1 m-0 border-2 border-gray-300 no-arrows cursor-pointer ltr ${cellIndex === 16 ? ' cursor-not-allowed bg-secondary-gray border-gray-400' : ''} disabled:border-2 disabled:border-gray-400 disabled:cursor-not-allowed disabled:bg-secondary-gray`}
                         />
                       )}
                     </li>
