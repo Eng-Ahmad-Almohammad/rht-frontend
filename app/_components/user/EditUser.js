@@ -626,7 +626,13 @@ const EditUser = ({ id }) => {
                       name="isAdmin"
                       value="true"
                       checked={isAdmin === true}
-                      onChange={() => setIsAdmin(true)}
+                      onChange={() => {
+                        setSelectedPermissions([]);
+                        setData(pre => {
+                          return { ...pre, permissions: [] };
+                        });
+                        setIsAdmin(true);
+                      }}
                       className="form-radio text-primary-darkGreen"
                     />
                     <span className="ml-2 text-gray-700 px-2">{t('yes')}</span>
@@ -639,6 +645,9 @@ const EditUser = ({ id }) => {
                       checked={isAdmin === false}
                       onChange={() => {
                         setSelectedPermissions([]);
+                        setData(pre => {
+                          return { ...pre, permissions: [] };
+                        });
                         setIsAdmin(false);
                       }}
                       className="form-radio text-primary-darkGreen"
