@@ -271,5 +271,6 @@
   "activeUsers": "المستخدمين النشطين",
   "inActiveUsers": "المستخدمين الغير نشطين",
   "editNotification": "تعديل الإشعار",
-  "noStudentToTransfer": "لا يوجد طلاب لمناقلتهم"
+  "noStudentToTransfer": "لا يوجد طلاب لمناقلتهم",
+  "searchByMajorCode": "البحث برمز التخصص"
 }

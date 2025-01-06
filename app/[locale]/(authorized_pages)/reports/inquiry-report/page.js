@@ -30,6 +30,7 @@ const Page = () => {
     national_number: '',
     only_objected: '',
     only_son_of_martyr: '',
+    full_name_ar: '',
     limit: 100,
     offset: (currentPage - 1) * pageSize
   });
@@ -201,7 +202,7 @@ const Page = () => {
           <span className="px-2">{t('inquiryReport')}</span>
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-          <div className="grid grid-cols-12 gap-2">
+          <div className="flex flex-row gap-2">
             <input
               type="search"
               placeholder={t('searchByNationalNumber')}
@@ -216,6 +217,14 @@ const Page = () => {
               className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-4 col-span-3"
               onChange={e => {
                 handleSearch(e, 'year');
+              }}
+            />
+            <input
+              type="search"
+              placeholder={t('searchByStudentName')}
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-4 col-span-3"
+              onChange={e => {
+                handleSearch(e, 'full_name_ar');
               }}
             />
             <select

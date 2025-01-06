@@ -20,6 +20,8 @@ const Page = () => {
   const [pageSize, setPageSize] = useState(100);
   const [currentPage, setCurrentPage] = useState(1);
   const [rows, setRows] = useState();
+  const [filters, setFilters] = useState([]);
+  const [debouncedValue, setDebouncedValue] = useState(filters);
 
   const parseData = data => {
     const parsedData = [];
@@ -89,7 +91,8 @@ const Page = () => {
   const fetchWrongChoiceData = async () => {
     const response = await getWrongChoice(
       (currentPage - 1) * pageSize,
-      pageSize
+      pageSize,
+      filters
     );
     let parsedData = [];
     if (response === null) {
@@ -114,10 +117,22 @@ const Page = () => {
     }
     return { parsedData };
   };
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(filters);
+      setCurrentPage(0);
+    }, 500);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters]);
 
   useEffect(() => {
     fetchWrongChoiceData();
-  }, [currentPage]);
+    if (debouncedValue) {
+      fetchWrongChoiceData();
+    }
+  }, [currentPage, debouncedValue]);
 
   const createBlob = async blob => {
     return await new Promise(resolve => {
@@ -146,6 +161,7 @@ const Page = () => {
       toast.error(t('contactAdmin'));
     }
   };
+
   return (
     <>
       {loading ? (
@@ -162,7 +178,14 @@ const Page = () => {
               <span className="px-2">{t('handleBadChoice')}</span>
             </div>
             <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-              <div className="flex flex-row gap-3 justify-end">
+              <div className="flex flex-row gap-3 items-center justify-end">
+                <input
+                  type="search"
+                  placeholder={t('searchByNationalNumber')}
+                  className="border border-primary-darkGreen rounded-md p-2 w-full col-span-1 h-12 my-4"
+                  onChange={e => setFilters(e.target.value)}
+                />
+
                 <button
                   className="text-center  bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
                   onClick={() => {

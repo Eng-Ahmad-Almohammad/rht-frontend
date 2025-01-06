@@ -17,7 +17,8 @@ const FinalResultsReport = ({ certificate_type }) => {
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState({
     national_number: '',
-    year: ''
+    year: '',
+    major_code: ''
   });
   const [debouncedValue, setDebouncedValue] = useState(filters);
 
@@ -109,7 +110,8 @@ const FinalResultsReport = ({ certificate_type }) => {
             onChange={e =>
               setFilters({
                 national_number: e.target.value,
-                year: filters.year
+                year: filters.year,
+                major_code: filters.major_code
               })
             }
           />
@@ -120,7 +122,20 @@ const FinalResultsReport = ({ certificate_type }) => {
             onChange={e =>
               setFilters({
                 national_number: filters.national_number,
+                major_code: filters.major_code,
                 year: e.target.value
+              })
+            }
+          />
+          <input
+            type="search"
+            placeholder={t('searchByMajorCode')}
+            className="border border-primary-darkGreen rounded-md p-2 w-full col-span-1 h-12 my-4"
+            onChange={e =>
+              setFilters({
+                national_number: filters.national_number,
+                year: filters.year,
+                major_code: e.target.value
               })
             }
           />
