@@ -270,5 +270,7 @@
   "editNotification": "Edit Notification",
   "inActiveUsers": "In Active Users",
   "noStudentToTransfer": "There is no student to transfer.",
-  "searchByMajorCode": "Search By Major Code"
+  "verifyFromMobileNum": "Verify From Mobile Number",
+  "verifyFromEmail": "Verify From Email",
+  "verifySuccess": "Verify Success"
 }

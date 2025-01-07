@@ -15,7 +15,8 @@ import {
   addNewUser,
   GetPermissions,
   GetRanks,
-  validateUniqueness
+  validateUniqueness,
+  verifyUserContact
 } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -24,6 +25,7 @@ import { signOut } from 'next-auth/react';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import Button from '@/app/_components/button';
 import Tooltip from '@/app/_components/Tooltip';
+import VerificationModal from './VerificationModal';
 
 /* eslint-disable camelcase */
 
@@ -39,7 +41,6 @@ const CreateNewUser = () => {
     phone_number: null,
     email: null
   });
-
   const [isAdmin, setIsAdmin] = useState(true);
   const animatedComponents = makeAnimated();
   const router = useRouter();
@@ -48,6 +49,23 @@ const CreateNewUser = () => {
   // eslint-disable-next-line no-unused-vars
   const [filters, setFilters] = useState([]);
   const [debouncedValue, setDebouncedValue] = useState(filters);
+  const [show, setShow] = useState(false);
+  const [fieldToChange, setFieldToChange] = useState('');
+
+  const [isVerify, setIsVerify] = useState({
+    mobileNum: true,
+    email: false
+  });
+
+  const [verifyButton, setVerifyButton] = useState({
+    mobileNum: true,
+    email: true
+  });
+
+  const [inputValidationValue, setInputValidationValue] = useState({
+    email: '',
+    mobileNum: ''
+  });
 
   async function GetRanksData() {
     setLoading(true);
@@ -121,6 +139,14 @@ const CreateNewUser = () => {
       }
     } else if (field === 'email') {
       const response = await validateUniqueness(requestBody, locale);
+      setVerifyButton(pre => ({
+        ...pre,
+        email: true
+      }));
+      setInputValidationValue(pre => ({
+        ...pre,
+        email: value
+      }));
       if (response === null) {
         toast.error(t('failedToFetchPermissionsData'));
       } else {
@@ -132,10 +158,18 @@ const CreateNewUser = () => {
             ...pre,
             email: responseBody.email[0]
           }));
+          setVerifyButton(pre => ({
+            ...pre,
+            email: true
+          }));
         } else if (status === 200) {
           setFormErrors(pre => ({
             ...pre,
             email: null
+          }));
+          setVerifyButton(pre => ({
+            ...pre,
+            email: false
           }));
         } else if (status === 403) {
           toast.error(t('youDoNotHavePermission'));
@@ -145,6 +179,10 @@ const CreateNewUser = () => {
       }
     } else if (field === 'phone_number') {
       const response = await validateUniqueness(requestBody, locale);
+      setInputValidationValue(pre => ({
+        ...pre,
+        mobileNum: value
+      }));
       if (response === null) {
         toast.error(t('failedToFetchPermissionsData'));
       } else {
@@ -156,10 +194,18 @@ const CreateNewUser = () => {
             ...pre,
             phone_number: responseBody.phone_number[0]
           }));
+          setVerifyButton(pre => ({
+            ...pre,
+            mobileNum: true
+          }));
         } else if (status === 200) {
           setFormErrors(pre => ({
             ...pre,
             phone_number: null
+          }));
+          setVerifyButton(pre => ({
+            ...pre,
+            mobileNum: false
           }));
         } else if (status === 403) {
           toast.error(t('youDoNotHavePermission'));
@@ -170,16 +216,6 @@ const CreateNewUser = () => {
     }
     return requestBody;
   }
-  useEffect(() => {
-    if (formErrors) {
-      const fieldErrors = Object.values(formErrors).filter(Boolean);
-      if (fieldErrors.length > 0) {
-        setBlockSubmit(true);
-      } else {
-        setBlockSubmit(false);
-      }
-    }
-  }, [formErrors]);
   // eslint-disable-next-line space-before-function-paren
   async function CreateUser(e) {
     setFormErrors([]);
@@ -269,6 +305,7 @@ const CreateNewUser = () => {
       selected ? selected.map(option => option.value) : []
     );
   };
+
   const options =
     permissions?.length > 0
       ? permissions.map(perm => ({
@@ -297,6 +334,17 @@ const CreateNewUser = () => {
   };
 
   useEffect(() => {
+    if (formErrors) {
+      const fieldErrors = Object.values(formErrors).filter(Boolean);
+      if (fieldErrors.length > 0) {
+        setBlockSubmit(true);
+      } else {
+        setBlockSubmit(false);
+      }
+    }
+  }, [formErrors]);
+
+  useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedValue(filters);
     }, 500);
@@ -318,20 +366,53 @@ const CreateNewUser = () => {
     GetPermissionsData();
   }, []);
 
+  async function handleVerifyEmail() {
+    const email = {
+      email: inputValidationValue.email
+    };
+    const response = await verifyUserContact(email);
+    if (response === null) {
+      toast.error(t('failedToFetchRanksData'));
+    } else {
+      const { status } = response;
+      if (status === 401) {
+        return signOut({ callbackUrl: '/login' });
+      }
+      if (status === 201) {
+        // toast.success(t('otpIsSent'));
+      } else if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+      } else {
+        toast.error(t('contactAdmin'));
+      }
+    }
+    return email;
+  }
+  async function handleVerifyPhone() {
+    const mobile = {
+      mobileNum: inputValidationValue.mobileNum
+    };
+    const response = await verifyUserContact(mobile);
+    if (response === null) {
+      toast.error(t('failedToFetchRanksData'));
+    } else {
+      const { status } = response;
+      if (status === 401) {
+        return signOut({ callbackUrl: '/login' });
+      }
+      if (status === 201) {
+        // toast.success(t('otpIsSent'));
+      } else if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+      } else {
+        toast.error(t('contactAdmin'));
+      }
+    }
+    return mobile;
+  }
+
   return (
     <>
-      <ToastContainer
-        position="top-center"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={locale === 'ar'}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-      />
       <div className="grid grid-cols-12 p-5 gap-4">
         <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
           <span>
@@ -497,15 +578,34 @@ const CreateNewUser = () => {
                     />
                   </span>
                 </label>
-                <input
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  onChange={e =>
-                    fetchValidateUniqueness('phone_number', e.target.value)
-                  }
-                  id="phone_number"
-                  type="text"
-                  name="phone_number"
-                />
+                <div className="flex flex-wrap md:flex-nowrap gap-3">
+                  <input
+                    className="mb-0 flex-grow text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                    onChange={e => {
+                      fetchValidateUniqueness('phone_number', e.target.value);
+                    }}
+                    id="phone_number"
+                    type="text"
+                    name="phone_number"
+                  />
+                  <button
+                    disabled={verifyButton.mobileNum}
+                    type="button"
+                    onClick={() => {
+                      handleVerifyPhone();
+                      setFieldToChange('phone');
+                      setShow(true);
+                    }}
+                    className={
+                      verifyButton.mobileNum
+                        ? 'bg-[#a5b99d] cursor-not-allowed text-white p-3 rounded-md'
+                        : 'text-center bg-primary-darkGreen text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen w-full md:w-auto'
+                    }
+                  >
+                    {t('verifyFromMobileNum')}
+                  </button>
+                </div>
+
                 <FormErrorField error={formErrors?.phone_number} />
               </div>
               <div className="col-span-1 px-3 mb-4">
@@ -529,15 +629,37 @@ const CreateNewUser = () => {
                     />
                   </span>
                 </label>
-                <input
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  onChange={e =>
-                    fetchValidateUniqueness('email', e.target.value)
-                  }
-                  id="email"
-                  type="text"
-                  name="email"
-                />
+                <div className="flex flex-wrap md:flex-nowrap gap-3">
+                  <input
+                    className="mb-0 flex-grow text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                    onChange={e => {
+                      fetchValidateUniqueness('email', e.target.value);
+                      setVerifyButton(pre => ({
+                        ...pre,
+                        email: false
+                      }));
+                    }}
+                    id="email"
+                    type="text"
+                    name="email"
+                  />
+                  <button
+                    disabled={verifyButton.email}
+                    type="button"
+                    onClick={() => {
+                      handleVerifyEmail();
+                      setFieldToChange('email');
+                      setShow(true);
+                    }}
+                    className={
+                      verifyButton.email
+                        ? 'bg-[#a5b99d] cursor-not-allowed text-white p-3 rounded-md'
+                        : 'text-center bg-primary-darkGreen text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen w-full md:w-auto'
+                    }
+                  >
+                    {t('verifyFromEmail')}
+                  </button>
+                </div>
                 <FormErrorField error={formErrors?.email} />
               </div>
               <div className="col-span-1 px-3 mb-4">
@@ -629,6 +751,7 @@ const CreateNewUser = () => {
                 </div>
               )}
             </form>
+
             <div className="w-full flex flex-row justify-between">
               <Button
                 btnType="link"
@@ -642,14 +765,41 @@ const CreateNewUser = () => {
                 btnType="button"
                 form="AddUserForm"
                 type="submit"
-                disabled={loading || blockSubmit}
+                disabled={
+                  loading ||
+                  blockSubmit ||
+                  isVerify.email === false ||
+                  isVerify.mobileNum === false
+                }
               >
                 {t('create')}
               </Button>
             </div>
           </>
         </div>
+        {show && (
+          <VerificationModal
+            isOpen={show}
+            onClose={() => setShow(false)}
+            isPhoneNumber={fieldToChange === 'phone'}
+            isVerify={isVerify}
+            setIsVerify={setIsVerify}
+            inputValidationValue={inputValidationValue}
+          />
+        )}
       </div>
+      <ToastContainer
+        position="top-center"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={locale === 'ar'}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
     </>
   );
 };
