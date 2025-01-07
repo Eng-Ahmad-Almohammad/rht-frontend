@@ -8,7 +8,7 @@ import { signOut } from 'next-auth/react';
 import Loading from '@/app/_components/Loading';
 import Pagination from '@/app/_components/Pagination';
 import Link from 'next/link';
-import SimilarMajorsTable from '@/app/_components/similar-majors/SimilarMajorsTable';
+import Table from '@/app/_components/tables/Table';
 
 const Page = () => {
   const { t, i18n } = useTranslation(['translation']);
@@ -19,24 +19,15 @@ const Page = () => {
   const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
 
-  const parseData = (data, locale) => {
-    const groupedData = data.map(unv => {
-      return [
-        {
-          name:
-            locale === 'ar' ? unv.university.name_ar : unv.university.name_en,
-          id: unv.university.id
-        },
-        unv.university.groups.map(group => group.code),
-        unv.university.groups.map(group =>
-          group.majors.map(major =>
-            locale === 'ar' ? major.name_ar : major.name_en
-          )
-        )
-      ];
+  const parseData = data => {
+    return data.map(d => {
+      const validMajors = d.majors.map(v => {
+        return locale === 'ar'
+          ? `${v.university.name_ar} / ${v.name_ar}`
+          : `${v.university.name_en} / ${v.name_en}`;
+      });
+      return { code: d.code, majors: validMajors };
     });
-
-    return groupedData;
   };
 
   const getSimilarMajorsData = async () => {
@@ -96,10 +87,7 @@ const Page = () => {
                 {t('create')}
               </Link>
             </div>
-            <SimilarMajorsTable
-              rows={rows}
-              columns={[t('university'), t('group'), t('major')]}
-            />
+            <Table rows={rows} columns={[t('group'), t('major')]} />
             <Pagination
               totalCount={totalCount}
               pageSize={pageSize}

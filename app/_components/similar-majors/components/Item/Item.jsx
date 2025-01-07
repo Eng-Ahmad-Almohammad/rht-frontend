@@ -5,6 +5,7 @@ import { Handle, Remove } from './components';
 
 import styles from './Item.module.scss';
 import { useTranslation } from 'react-i18next';
+import { Tooltip } from 'react-tooltip';
 
 export const Item = React.memo(
   React.forwardRef((props, ref) => {
@@ -87,6 +88,17 @@ export const Item = React.memo(
         }}
         ref={ref}
       >
+        <Tooltip
+          id={value}
+          place={'top'}
+          content={
+            <p>
+              {locale === 'ar'
+                ? majorsMap[value].university_name_ar
+                : majorsMap[value].university_name_en}
+            </p>
+          }
+        />
         <div
           className={classNames(
             styles.Item,
@@ -101,6 +113,7 @@ export const Item = React.memo(
           {...(!handle ? listeners : undefined)}
           {...restProps}
           tabIndex={!handle ? 0 : undefined}
+          data-tooltip-id={value}
         >
           {locale === 'ar'
             ? majorsMap[value].name_ar
