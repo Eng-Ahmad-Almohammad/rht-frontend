@@ -1,7 +1,7 @@
 'use client';
 import { MultipleContainers } from '@/app/_components/similar-majors/containers/MultipleContainers';
 import {
-  getSimilarMajorGroupsPerUniversityId,
+  getSimilarMajorGroups,
   getMajors,
   createOrUpdateMajors
 } from '@/lib/actions';
@@ -32,6 +32,7 @@ const SimilarMajors = ({ id }) => {
 
     return nonIntersectingMajors;
   };
+
   const parsData = (similarMajorBody, allMajorBody) => {
     const result = {};
     similarMajorBody.map(v => {
@@ -41,8 +42,13 @@ const SimilarMajors = ({ id }) => {
       similarMajorBody,
       allMajorBody
     );
+    const flatSimilarMajorBody = similarMajorBody.flatMap(item =>
+      item.majors.map(major => major)
+    );
+
+    const mergedAllMajorBody = allMajorBody.concat(flatSimilarMajorBody);
     result['0'] = nonSelectedMajors;
-    return result;
+    return { result, mergedAllMajorBody };
   };
 
   const transformMajorsToMap = allMajorBody => {
@@ -50,7 +56,9 @@ const SimilarMajors = ({ id }) => {
     allMajorBody.forEach(major => {
       majorsMap[major.id] = {
         name_ar: major.name_ar,
-        name_en: major.name_en
+        name_en: major.name_en,
+        university_name_ar: major.university.name_ar,
+        university_name_en: major.university.name_en
       };
     });
     return majorsMap;
@@ -62,7 +70,7 @@ const SimilarMajors = ({ id }) => {
       setLoading(true);
 
       const [similarMajorResponse, allMajorResponse] = await Promise.all([
-        getSimilarMajorGroupsPerUniversityId(id),
+        getSimilarMajorGroups(),
         getMajors(id)
       ]);
       if (!similarMajorResponse || !allMajorResponse) {
@@ -79,9 +87,12 @@ const SimilarMajors = ({ id }) => {
         if (similarMajorStatus === 403 || allMajorStatus === 403) {
           toast.error(t('youDoNotHavePermission'));
         } else if (similarMajorStatus === 200 && allMajorStatus === 200) {
-          const processedData = parsData(similarMajorBody, allMajorBody);
-          setItems(processedData);
-          const majorsMap = transformMajorsToMap(allMajorBody);
+          const { result, mergedAllMajorBody } = parsData(
+            similarMajorBody,
+            allMajorBody
+          );
+          setItems(result);
+          const majorsMap = transformMajorsToMap(mergedAllMajorBody);
           setMajorsMap(majorsMap);
         } else {
           toast.error(t('contactAdmin'));
@@ -171,6 +182,7 @@ const SimilarMajors = ({ id }) => {
                 setItems={setItems}
                 majorsMap={majorsMap}
                 strategy={rectSortingStrategy}
+                containerStyle={{ width: '400px' }}
               />
             </div>
           </div>
