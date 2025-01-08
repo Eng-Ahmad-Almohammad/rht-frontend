@@ -83,6 +83,7 @@ const VerificationModal = ({
           signOut();
           return;
         } else if (status === 200) {
+          toast.success(t('verifySuccess'));
           if (isPhoneNumber) {
             setIsVerify(pre => ({
               ...pre,
@@ -94,7 +95,6 @@ const VerificationModal = ({
               email: true
             }));
           }
-          toast.success(t('verifySuccess'));
           handleClose();
         } else if (status === 400) {
           setFormErrors(responseBody);
