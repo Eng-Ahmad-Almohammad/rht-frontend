@@ -394,7 +394,7 @@ const CreateNewUser = () => {
   }
   async function handleVerifyPhone() {
     const mobile = {
-      mobileNum: inputValidationValue.mobileNum
+      phone_number: inputValidationValue.mobileNum
     };
     const response = await verifyUserContact(mobile);
     if (response === null) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Dialog,
   DialogBackdrop,
@@ -36,8 +36,9 @@ const EditPrioritiesModal = ({
   const tranValidation = editPrioritiesSchema(t);
   const [unselectedUniversities, setUnselectedUniversities] = useState([]);
   const [selectedUniversities, setSelectedUniversities] = useState([]);
+  const typing = useRef();
+  const [priorityObject, setPriorityObject] = useState({});
   const locale = i18n.language;
-
   const [priorityNumberValidation, setPriorityNumberValidation] = useState([]);
 
   async function FetchDataGovernorates() {
@@ -82,8 +83,9 @@ const EditPrioritiesModal = ({
             selectedData.push({
               ...university,
               checked: true,
-              order: un.order
+              priority: un.order
             });
+            priorityObject[selectedData.length - 1] = un.order;
           } else {
             unSelectedData.push(university);
           }
@@ -104,10 +106,43 @@ const EditPrioritiesModal = ({
     FetchDataUniversities();
   }, []);
 
+  const handlePriorityChange = (index, order) => {
+    const selected = [...selectedUniversities];
+    selected[index].order = Number(order);
+    setSelectedUniversities(selected);
+  };
+
+  const handleOnInput = (e, i) => {
+    const sanitizedValue = e.target.value.replace(/\D/g, '');
+    clearTimeout(typing.current);
+    typing.current = setTimeout(() => {
+      const parsedValue = parseInt(sanitizedValue, 10);
+      const isValueInObject = Object.values(priorityObject).some(
+        value => value === parsedValue
+      );
+      if (parseInt(sanitizedValue) !== 0 && !isValueInObject) {
+        e.target.value = sanitizedValue;
+        handlePriorityChange(i, e.target.value);
+      } else {
+        e.target.value = '';
+        handlePriorityChange(i, e.target.value);
+      }
+    }, '500');
+  };
+
   const handleCheck = id => {
     const foundIndex = unselectedUniversities.findIndex(obj => obj.id === id);
     const foundObject = unselectedUniversities.splice(foundIndex, 1)[0];
-    const newSelected = [{ ...foundObject, order: 0 }, ...selectedUniversities];
+    let priorityCount = 1;
+
+    while (Object.values(priorityObject).includes(priorityCount)) {
+      priorityCount++;
+    }
+    const newSelected = [
+      ...selectedUniversities,
+      { ...foundObject, priority: priorityCount }
+    ];
+    priorityObject[newSelected.length - 1] = priorityCount;
     setSelectedUniversities(newSelected);
   };
 
@@ -115,16 +150,15 @@ const EditPrioritiesModal = ({
     const foundIndex = selectedUniversities.findIndex(obj => obj.id === id);
     const foundObject = selectedUniversities.splice(foundIndex, 1)[0];
     const newUnselected = [
-      { ...foundObject, order: 0 },
+      { ...foundObject, priority: null },
       ...unselectedUniversities
     ];
+    const newPriorityObject = {};
+    selectedUniversities.map((item, index) => {
+      newPriorityObject[index] = item.priority;
+    });
+    setPriorityObject(newPriorityObject);
     setUnselectedUniversities(newUnselected);
-  };
-
-  const handlePriorityChange = (index, order) => {
-    const selected = [...selectedUniversities];
-    selected[index].order = Number(order);
-    setSelectedUniversities(selected);
   };
 
   useEffect(() => {
@@ -144,7 +178,7 @@ const EditPrioritiesModal = ({
 
     const governorate_id = editPriorities?.governorate_id;
 
-    const priorityNumber = selectedUniversities.map(v => v.order);
+    const priorityNumber = selectedUniversities.map(v => v.priority);
     const validatedFields = tranValidation.safeParse({
       governorate_id: governorate_id,
       priorityNumber: priorityNumber
@@ -161,7 +195,7 @@ const EditPrioritiesModal = ({
       governorate: governorate_id,
       orders: selectedUniversities.map(university => ({
         university: university.id,
-        order: Number(university.order)
+        order: Number(university.priority)
       }))
     };
 
@@ -281,17 +315,18 @@ const EditPrioritiesModal = ({
                             placeholder={
                               locale === 'ar' ? 'رقم الأولوية' : 'Priority'
                             }
-                            defaultValue={un.order || ''}
-                            onInput={e => {
-                              // Ensure only integers are entered
-                              e.target.value = e.target.value.replace(
-                                /\D/g,
-                                ''
-                              );
-                            }}
-                            onChange={e =>
-                              handlePriorityChange(i, e.target.value)
-                            }
+                            defaultValue={un.priority}
+                            // onInput={e => {
+                            //   // Ensure only integers are entered
+                            //   e.target.value = e.target.value.replace(
+                            //     /\D/g,
+                            //     ''
+                            //   );
+                            // }}
+                            // onChange={e =>
+                            //   handlePriorityChange(i, e.target.value)
+                            // }
+                            onInput={e => handleOnInput(e, i)}
                           />
                         </li>
                       </div>
