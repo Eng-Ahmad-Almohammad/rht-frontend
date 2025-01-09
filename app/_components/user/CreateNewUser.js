@@ -53,7 +53,7 @@ const CreateNewUser = () => {
   const [fieldToChange, setFieldToChange] = useState('');
 
   const [isVerify, setIsVerify] = useState({
-    mobileNum: true,
+    mobileNum: false,
     email: false
   });
 
@@ -179,6 +179,10 @@ const CreateNewUser = () => {
       }
     } else if (field === 'phone_number') {
       const response = await validateUniqueness(requestBody, locale);
+      setVerifyButton(pre => ({
+        ...pre,
+        mobileNum: true
+      }));
       setInputValidationValue(pre => ({
         ...pre,
         mobileNum: value
