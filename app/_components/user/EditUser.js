@@ -16,7 +16,8 @@ import {
   GetPermissions,
   GetRanks,
   updateUser,
-  validateUniqueness
+  validateUniqueness,
+  verifyUserContact
 } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -26,6 +27,7 @@ import Button from '@/app/_components/button';
 import { signOut } from 'next-auth/react';
 // import { Tooltip as ReactTooltip } from 'react-tooltip';
 import Tooltip from '@/app/_components/Tooltip';
+import VerificationModal from './VerificationModal';
 
 const EditUser = ({ id }) => {
   const { t } = useTranslation(['translation']);
@@ -53,6 +55,25 @@ const EditUser = ({ id }) => {
   const [emailValue, setEmailValue] = useState('');
   const [userNameValue, setUserNameValue] = useState('');
   const [phoneValue, setPhoneValue] = useState('');
+
+  const [isVerify, setIsVerify] = useState({
+    mobileNum: true,
+    email: true
+  });
+
+  const [verifyButton, setVerifyButton] = useState({
+    mobileNum: true,
+    email: true
+  });
+
+  const [inputValidationValue, setInputValidationValue] = useState({
+    email: '',
+    mobileNum: ''
+  });
+
+  const [show, setShow] = useState(false);
+  const [fieldToChange, setFieldToChange] = useState('');
+
   // eslint-disable-next-line space-before-function-paren
   async function GetRanksData() {
     setLoading(true);
@@ -229,6 +250,7 @@ const EditUser = ({ id }) => {
     value: perm.id,
     label: locale === 'en' ? perm.name_en : perm.name_ar
   }));
+
   async function fetchValidateUniqueness(field, value) {
     const requestBody = {
       [field]: value
@@ -263,8 +285,22 @@ const EditUser = ({ id }) => {
         }
       }
     } else if (field === 'email') {
+      setInputValidationValue(pre => ({
+        ...pre,
+        email: value
+      }));
+
+      setIsVerify(pre => ({
+        ...pre,
+        email: false
+      }));
+
       if (value === emailValue) {
         setFormErrors(pre => ({ ...pre, email: null }));
+        setIsVerify(pre => ({
+          ...pre,
+          email: true
+        }));
         return null;
       } else {
         const response = await validateUniqueness(requestBody, locale);
@@ -279,10 +315,18 @@ const EditUser = ({ id }) => {
               ...pre,
               email: responseBody.email[0]
             }));
+            setVerifyButton(pre => ({
+              ...pre,
+              email: true
+            }));
           } else if (status === 200) {
             setFormErrors(pre => ({
               ...pre,
               email: null
+            }));
+            setVerifyButton(pre => ({
+              ...pre,
+              email: false
             }));
           } else if (status === 403) {
             toast.error(t('youDoNotHavePermission'));
@@ -292,8 +336,22 @@ const EditUser = ({ id }) => {
         }
       }
     } else if (field === 'phone_number') {
+      setInputValidationValue(pre => ({
+        ...pre,
+        mobileNum: value
+      }));
+
+      setIsVerify(pre => ({
+        ...pre,
+        mobileNum: false
+      }));
+
       if (value === phoneValue) {
         setFormErrors(pre => ({ ...pre, phone_number: null }));
+        setIsVerify(pre => ({
+          ...pre,
+          mobileNum: true
+        }));
         return null;
       } else {
         const response = await validateUniqueness(requestBody, locale);
@@ -308,10 +366,18 @@ const EditUser = ({ id }) => {
               ...pre,
               phone_number: responseBody.phone_number[0]
             }));
+            setVerifyButton(pre => ({
+              ...pre,
+              mobileNum: true
+            }));
           } else if (status === 200) {
             setFormErrors(pre => ({
               ...pre,
               phone_number: null
+            }));
+            setVerifyButton(pre => ({
+              ...pre,
+              mobileNum: false
             }));
           } else if (status === 403) {
             toast.error(t('youDoNotHavePermission'));
@@ -358,6 +424,50 @@ const EditUser = ({ id }) => {
       [name]: result?.error?.errors[0]?.message
     }));
   };
+  async function handleVerifyEmail() {
+    const email = {
+      email: inputValidationValue.email
+    };
+    const response = await verifyUserContact(email);
+    if (response === null) {
+      toast.error(t('failedToFetchRanksData'));
+    } else {
+      const { status } = response;
+      if (status === 401) {
+        return signOut({ callbackUrl: '/login' });
+      }
+      if (status === 201) {
+        // toast.success(t('otpIsSent'));
+      } else if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+      } else {
+        toast.error(t('contactAdmin'));
+      }
+    }
+    return email;
+  }
+  async function handleVerifyMobile() {
+    const mobile = {
+      phone_number: inputValidationValue.mobileNum
+    };
+    const response = await verifyUserContact(mobile);
+    if (response === null) {
+      toast.error(t('failedToFetchRanksData'));
+    } else {
+      const { status } = response;
+      if (status === 401) {
+        return signOut({ callbackUrl: '/login' });
+      }
+      if (status === 201) {
+        // toast.success(t('otpIsSent'));
+      } else if (status === 403) {
+        toast.error(t('youDoNotHavePermission'));
+      } else {
+        toast.error(t('contactAdmin'));
+      }
+    }
+    return mobile;
+  }
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedValue(filters);
@@ -551,16 +661,40 @@ const EditUser = ({ id }) => {
                     />
                   </span>
                 </label>
-                <input
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  id="phone_number"
-                  onBlur={e =>
-                    fetchValidateUniqueness('phone_number', e.target.value)
-                  }
-                  type="text"
-                  name="phone_number"
-                  defaultValue={data.phone_number}
-                />
+                <div className="flex flex-wrap md:flex-nowrap gap-3">
+                  <input
+                    className="mb-0 flex-grow text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                    id="phone_number"
+                    onBlur={e =>
+                      fetchValidateUniqueness('phone_number', e.target.value)
+                    }
+                    type="text"
+                    name="phone_number"
+                    defaultValue={data.phone_number}
+                  />
+                  <button
+                    disabled={
+                      verifyButton.mobileNum ||
+                      inputValidationValue.mobileNum === phoneValue ||
+                      isVerify.mobileNum === true
+                    }
+                    type="button"
+                    onClick={() => {
+                      handleVerifyMobile();
+                      setFieldToChange('phone');
+                      setShow(true);
+                    }}
+                    className={`p-3 rounded-md w-full md:w-auto ${
+                      verifyButton.mobileNum ||
+                      inputValidationValue.mobileNum === phoneValue ||
+                      isVerify.mobileNum === true
+                        ? 'bg-[#a5b99d] cursor-not-allowed text-white'
+                        : 'bg-primary-darkGreen text-white hover:bg-primary-hoverDarkGreen'
+                    }`}
+                  >
+                    {t('verifyFromMobileNum')}
+                  </button>
+                </div>
                 <FormErrorField error={formErrors?.phone_number} />
               </div>
               <div className="col-span-1 px-3 mb-4">
@@ -584,14 +718,41 @@ const EditUser = ({ id }) => {
                     />
                   </span>
                 </label>
-                <input
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  id="email"
-                  onBlur={e => fetchValidateUniqueness('email', e.target.value)}
-                  type="text"
-                  name="email"
-                  defaultValue={data.email}
-                />
+                <div className="flex flex-wrap md:flex-nowrap gap-3">
+                  <input
+                    className="mb-0 flex-grow text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                    id="email"
+                    onBlur={e =>
+                      fetchValidateUniqueness('email', e.target.value)
+                    }
+                    type="text"
+                    name="email"
+                    defaultValue={data.email}
+                  />
+                  <button
+                    disabled={
+                      verifyButton.email ||
+                      inputValidationValue.email === emailValue ||
+                      isVerify.email === true
+                    }
+                    type="button"
+                    onClick={() => {
+                      handleVerifyEmail();
+
+                      setFieldToChange('email');
+                      setShow(true);
+                    }}
+                    className={`p-3 rounded-md w-full md:w-auto ${
+                      verifyButton.email ||
+                      inputValidationValue.email === emailValue ||
+                      isVerify.email === true
+                        ? 'bg-[#a5b99d] cursor-not-allowed text-white'
+                        : 'bg-primary-darkGreen text-white hover:bg-primary-hoverDarkGreen'
+                    }`}
+                  >
+                    {t('verifyFromEmail')}
+                  </button>
+                </div>
                 <FormErrorField error={formErrors?.email} />
               </div>
               <div className="col-span-1 px-3 mb-4">
@@ -759,7 +920,12 @@ const EditUser = ({ id }) => {
                 btnType="button"
                 form="EditUserForm"
                 type="submit"
-                disabled={loading || blockSubmit}
+                disabled={
+                  loading ||
+                  blockSubmit ||
+                  isVerify.email === false ||
+                  isVerify.mobileNum === false
+                }
               >
                 {t('save')}
               </Button>
@@ -767,6 +933,16 @@ const EditUser = ({ id }) => {
           </>
         </div>
       </div>
+      {show && (
+        <VerificationModal
+          isOpen={show}
+          onClose={() => setShow(false)}
+          isPhoneNumber={fieldToChange === 'phone'}
+          isVerify={isVerify}
+          setIsVerify={setIsVerify}
+          inputValidationValue={inputValidationValue}
+        />
+      )}
     </>
   );
 };

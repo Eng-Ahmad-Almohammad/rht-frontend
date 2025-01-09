@@ -22,7 +22,8 @@ const Page = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [rows, setRows] = useState();
   const [filter, setFilter] = useState({
-    year: ''
+    year: '',
+    code: ''
   });
   const typeingTimeout = useRef(null);
 
@@ -45,6 +46,7 @@ const Page = () => {
   const fetchInOutReport = async () => {
     const response = await getInOutReport(
       filter.year,
+      filter.code,
       (currentPage - 1) * pageSize,
       pageSize
     );
@@ -75,8 +77,8 @@ const Page = () => {
     return { parsedData };
   };
 
-  const handleSearch = e => {
-    filter['year'] = parseInt(e.target.value);
+  const handleSearch = (e, inputName) => {
+    filter[inputName] = e.target.value;
     clearTimeout(typeingTimeout.current);
     typeingTimeout.current = setTimeout(() => {
       setLoading(true);
@@ -142,13 +144,21 @@ const Page = () => {
           <span className="px-2">{t('inboundAndOutboundReport')}</span>
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-          <div className="grid grid-cols-12 gap-2 justify-end">
+          <div className="flex flex-row items-center gap-5">
             <input
               type="search"
               placeholder={t('searchByYear')}
               className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-10"
               onChange={e => {
-                handleSearch(e);
+                handleSearch(e, 'year');
+              }}
+            />
+            <input
+              type="search"
+              placeholder={t('searchByMajorCode')}
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-10"
+              onChange={e => {
+                handleSearch(e, 'code');
               }}
             />
             <Button

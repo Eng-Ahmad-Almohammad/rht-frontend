@@ -271,5 +271,8 @@
   "activeUsers": "المستخدمين النشطين",
   "inActiveUsers": "المستخدمين الغير نشطين",
   "editNotification": "تعديل الإشعار",
-  "noStudentToTransfer": "لا يوجد طلاب لمناقلتهم"
+  "noStudentToTransfer": "لا يوجد طلاب لمناقلتهم",
+  "verifyFromMobileNum": "التحقق من رقم الهاتف",
+  "verifyFromEmail": "التحقق من البريد الالكتروني",
+  "verifySuccess": "تم التحقق بنجاح"
 }
