@@ -283,7 +283,10 @@ export const MultipleContainers = ({
     const newContainerId = getNextContainerId();
 
     unstable_batchedUpdates(() => {
-      setContainers(containers => [...containers, newContainerId]);
+      setContainers(containers => {
+        const [firstContainer, ...restContainers] = containers;
+        return [firstContainer, newContainerId, ...restContainers];
+      });
       setItems(items => ({
         ...items,
         [newContainerId]: []
