@@ -7,9 +7,11 @@ import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
 import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 
 const ObjectedTransfers = ({ certificate_type }) => {
   const { t, i18n } = useTranslation(['translation']);
+  const router = useRouter();
   const locale = i18n.language;
   const [currentPage, setCurrentPage] = useState(1);
   const [dataCount, setDataCount] = useState();
@@ -106,29 +108,61 @@ const ObjectedTransfers = ({ certificate_type }) => {
   };
 
   const startTransfare = async () => {
-    const response = await startTransfareProcess(certificate_type);
-    if (response === null) {
-      toast.error(t('somethingWentWring'));
+    if (certificate_type === 1) {
+      startTransfareProcess(certificate_type)
+        .then(response => {
+          if (response === null) {
+            toast.error(t('somethingWentWring'));
+          } else {
+            const { status } = response;
+            if (status === 401) {
+              signOut();
+            } else if (status === 403) {
+              toast.error(t('youDoNotHavePermission'));
+            } else if (status === 200) {
+              toast.success(t('tranferFinished'));
+            } else if (status === 400) {
+              toast.error(t('noStudentToTransfer'));
+            } else {
+              toast.error(t('contactAdmin'));
+            }
+          }
+        })
+        .catch(() => {
+          toast.error(t('somethingWentWring'));
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+
+      // Redirect immediately after initiating the API call
       setLoading(false);
+      router.push('/system-locked');
     } else {
-      const { status } = response;
-      if (status === 401) {
-        setLoading(false);
-        signOut();
-        return;
-      }
-      if (status === 403) {
-        toast.error(t('youDoNotHavePermission'));
-        setLoading(false);
-      } else if (status === 200) {
-        toast.success(t('tranferFinished'));
-        setLoading(false);
-      } else if (status === 400) {
-        toast.error(t('noStudentToTransfer'));
+      const response = await startTransfareProcess(certificate_type);
+      if (response === null) {
+        toast.error(t('somethingWentWring'));
         setLoading(false);
       } else {
-        toast.error(t('contactAdmin'));
-        setLoading(false);
+        const { status } = response;
+        if (status === 401) {
+          setLoading(false);
+          signOut();
+          return;
+        }
+        if (status === 403) {
+          toast.error(t('youDoNotHavePermission'));
+          setLoading(false);
+        } else if (status === 200) {
+          toast.success(t('tranferFinished'));
+          setLoading(false);
+        } else if (status === 400) {
+          toast.error(t('noStudentToTransfer'));
+          setLoading(false);
+        } else {
+          toast.error(t('contactAdmin'));
+          setLoading(false);
+        }
       }
     }
   };
