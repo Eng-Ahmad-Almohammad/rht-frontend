@@ -44,9 +44,18 @@ const Page = () => {
   };
 
   const fetchInOutReport = async () => {
+    let filters = '?';
+    Object.keys(filter).map((item, index) => {
+      if (filter[item] !== '' && String(filter[item]).trim() !== '') {
+        if (index === 0) {
+          filters += `${item}=${filter[item]}`;
+        } else {
+          filters += `&${item}=${filter[item]}`;
+        }
+      }
+    });
     const response = await getInOutReport(
-      filter.year,
-      filter.code,
+      filters,
       (currentPage - 1) * pageSize,
       pageSize
     );

@@ -20,7 +20,7 @@ const Page = () => {
   const [pageSize, setPageSize] = useState(100);
   const [currentPage, setCurrentPage] = useState(1);
   const [rows, setRows] = useState();
-  const [filters, setFilters] = useState([]);
+  const [filters, setFilters] = useState('');
   const [debouncedValue, setDebouncedValue] = useState(filters);
 
   const parseData = data => {
