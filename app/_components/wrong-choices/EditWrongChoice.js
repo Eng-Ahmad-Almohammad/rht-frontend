@@ -65,7 +65,8 @@ const HandleWrongChoice = ({ id }) => {
       data?.accepted_student?.high_school_certificate?.id,
       data?.accepted_student?.gender?.id,
       data?.accepted_student?.religion?.id,
-      data?.accepted_student?.original_gov?.id
+      data?.accepted_student?.original_gov?.id,
+      data?.accepted_student?.id
     );
     if (response === null) {
       toast.error(t('somethingWentWring'));
