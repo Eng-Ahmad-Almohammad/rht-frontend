@@ -106,40 +106,12 @@ const ObjectedTransfers = ({ certificate_type }) => {
   };
 
   const startTransfare = async () => {
-    if (certificate_type === 1) {
-      startTransfareProcess(certificate_type)
-        .then(response => {
-          if (response === null) {
-            toast.error(t('somethingWentWring'));
-          } else {
-            const { status } = response;
-            if (status === 401) {
-              signOut();
-            } else if (status === 403) {
-              toast.error(t('youDoNotHavePermission'));
-            } else if (status === 200) {
-              toast.success(t('tranferFinished'));
-            } else if (status === 400) {
-              toast.error(t('noStudentToTransfer'));
-            } else {
-              toast.error(t('contactAdmin'));
-            }
-          }
-        })
-        .catch(() => {
-          toast.error(t('somethingWentWring'));
-        });
-
-      // Redirect immediately after initiating the API call
-      setTimeout(() => {
-        window.location.reload();
-      }, 2000);
+    setLoading(true);
+    const response = await startTransfareProcess(certificate_type);
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+      setLoading(false);
     } else {
-      const response = await startTransfareProcess(certificate_type);
-      if (response === null) {
-        toast.error(t('somethingWentWring'));
-        setLoading(false);
-      }
       const { status } = response;
       if (status === 401) {
         setLoading(false);
@@ -156,25 +128,8 @@ const ObjectedTransfers = ({ certificate_type }) => {
         toast.error(t('noStudentToTransfer'));
         setLoading(false);
       } else {
-        const { status } = response;
-        if (status === 401) {
-          setLoading(false);
-          signOut();
-          return;
-        }
-        if (status === 403) {
-          toast.error(t('youDoNotHavePermission'));
-          setLoading(false);
-        } else if (status === 200) {
-          toast.success(t('tranferFinished'));
-          setLoading(false);
-        } else if (status === 400) {
-          toast.error(t('noStudentToTransfer'));
-          setLoading(false);
-        } else {
-          toast.error(t('contactAdmin'));
-          setLoading(false);
-        }
+        toast.error(t('contactAdmin'));
+        setLoading(false);
       }
     }
   };
@@ -213,16 +168,15 @@ const ObjectedTransfers = ({ certificate_type }) => {
               className="border border-primary-darkGreen rounded-md p-2 w-full col-span-10 h-12 my-4"
               onChange={e => setFilters({ national_number: e.target.value })}
             />
-            <Button
-              btnType="button"
-              className="col-span-2"
+            <button
+              className="col-span-2 h-12 p-3 my-4 mx-2 text-center bg-primary-darkGreen text-white rounded-md hover:bg-primary-hoverDarkGreen disabled:bg-secondary-gray"
               onClick={() => {
                 setLoading(true);
                 startTransfare();
               }}
             >
               {t('startTransfers')}
-            </Button>
+            </button>
           </div>
           <div className="text-sm">
             <Table
