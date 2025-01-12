@@ -111,22 +111,6 @@ const ObjectedTransfers = ({ certificate_type }) => {
     if (response === null) {
       toast.error(t('somethingWentWring'));
       setLoading(false);
-    }
-    const { status } = response;
-    if (status === 401) {
-      setLoading(false);
-      signOut();
-      return;
-    }
-    if (status === 403) {
-      toast.error(t('youDoNotHavePermission'));
-      setLoading(false);
-    } else if (status === 200) {
-      toast.success(t('tranferFinished'));
-      setLoading(false);
-    } else if (status === 400) {
-      toast.error(t('noStudentToTransfer'));
-      setLoading(false);
     } else {
       const { status } = response;
       if (status === 401) {
