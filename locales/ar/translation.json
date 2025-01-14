@@ -274,5 +274,7 @@
   "noStudentToTransfer": "لا يوجد طلاب لمناقلتهم",
   "verifyFromMobileNum": "التحقق من رقم الهاتف",
   "verifyFromEmail": "التحقق من البريد الالكتروني",
-  "verifySuccess": "تم التحقق بنجاح"
+  "verifySuccess": "تم التحقق بنجاح",
+  "outer": "خارجي",
+  "searchByMajorCode": "البحث برمز التخصص"
 }

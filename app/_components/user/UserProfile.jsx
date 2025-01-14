@@ -154,15 +154,19 @@ const UserProfile = ({ id }) => {
                   disabled
                   value={userData?.phone_number || ''}
                 />
-                <button
-                  onClick={() => {
-                    setFieldToChange('phone');
-                    setShow(true);
-                  }}
-                  className="text-center bg-primary-darkGreen text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen w-full md:w-auto"
-                >
-                  {t('changePhoneNum')}
-                </button>
+                {userData?.is_admin ? (
+                  ''
+                ) : (
+                  <button
+                    onClick={() => {
+                      setFieldToChange('phone');
+                      setShow(true);
+                    }}
+                    className="text-center bg-primary-darkGreen text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen w-full md:w-auto"
+                  >
+                    {t('changePhoneNum')}
+                  </button>
+                )}
               </div>
             </div>
 
@@ -182,15 +186,19 @@ const UserProfile = ({ id }) => {
                   disabled
                   value={userData?.email || ''}
                 />
-                <button
-                  onClick={() => {
-                    setFieldToChange('email');
-                    setShow(true);
-                  }}
-                  className="text-center bg-primary-darkGreen text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen w-full md:w-auto"
-                >
-                  {t('changeEmail')}
-                </button>
+                {userData?.is_admin ? (
+                  ''
+                ) : (
+                  <button
+                    onClick={() => {
+                      setFieldToChange('email');
+                      setShow(true);
+                    }}
+                    className="text-center bg-primary-darkGreen text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen w-full md:w-auto"
+                  >
+                    {t('changeEmail')}
+                  </button>
+                )}
               </div>
             </div>
 

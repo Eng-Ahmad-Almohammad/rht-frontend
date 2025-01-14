@@ -13,7 +13,7 @@ import Table from '@/app/_components/tables/Table';
 const Page = () => {
   const { t, i18n } = useTranslation(['translation']);
   const locale = i18n.language;
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [pageSize, setPageSize] = useState(5);
@@ -31,7 +31,6 @@ const Page = () => {
   };
 
   const getSimilarMajorsData = async () => {
-    setLoading(true);
     const response = await getSimilarMajors(
       (currentPage - 1) * pageSize,
       pageSize,

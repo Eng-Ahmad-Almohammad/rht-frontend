@@ -44,7 +44,6 @@ const EditUser = ({ id }) => {
     email: null
   });
   const [data, setData] = useState({});
-  const [isAdmin, setIsAdmin] = useState(null);
   const animatedComponents = makeAnimated();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -132,7 +131,6 @@ const EditUser = ({ id }) => {
         setPhoneValue(responseBody.phone_number);
         setUserNameValue(responseBody.username);
         setEmailValue(responseBody.email);
-        setIsAdmin(responseBody.is_admin);
         setActive(responseBody.is_active);
         const perms = responseBody.permissions.map(perm => perm.id);
         setSelectedPermissions(perms);
@@ -173,7 +171,6 @@ const EditUser = ({ id }) => {
     const full_name_en = e.target.full_name_en.value;
     const military_rank = e.target.military_rank.value;
     const email = e.target.email.value;
-    const isAdmin = e.target.isAdmin.value;
     const isActive = e.target.isActive.value;
     const permissions = selectedPermissions;
     const phone_number = e.target.phone_number.value;
@@ -183,7 +180,6 @@ const EditUser = ({ id }) => {
       username: username,
       full_name_ar: full_name_ar,
       full_name_en: full_name_en,
-      isAdmin: isAdmin,
       isActive: isActive,
       permission: permissions,
       phone_number: phone_number
@@ -202,7 +198,6 @@ const EditUser = ({ id }) => {
         phone_number: phone_number,
         military_rank_id: military_rank,
         is_active: isActive,
-        is_admin: isAdmin,
         permissions_ids: permissions,
         email: email
       };
@@ -755,60 +750,44 @@ const EditUser = ({ id }) => {
                 </div>
                 <FormErrorField error={formErrors?.email} />
               </div>
+
               <div className="col-span-1 px-3 mb-4">
                 <label
-                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="isAdmin"
+                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="permission"
                 >
                   <span className="flex flex-row gap-1 items-center">
-                    {t('isAdmin')}
+                    {t('permission')}
                     <span className="text-red-500"> * </span>
                     <Tooltip
-                      id="my-tooltip-8"
-                      place="bottom"
+                      id="my-tooltip-7"
+                      place="top"
                       content={[
                         locale === 'ar'
-                          ? 'اختر نعم إذا كان يجب أن يكون لهذا المستخدم صلاحيات المسؤول.'
-                          : 'Select Yes if this user should have admin privileges.',
-                        locale === 'ar'
-                          ? 'المسؤولون يمكنهم إدارة المستخدمين والإعدادات. اختر لا للمستخدمين العاديين.'
-                          : 'Admins can manage users and settings. Choose No for regular users.',
-                        locale === 'ar'
-                          ? 'منح صلاحيات المسؤول فقط للمستخدمين الموثوقين.'
-                          : 'Grant admin access only to trusted users.'
+                          ? 'يمكنك اختيار أذونات متعددة حسب الحاجة.'
+                          : 'You can choose multiple permissions as required'
                       ]}
                     />
                   </span>
                 </label>
-                <div className="flex items-center space-x-4">
-                  <label className="inline-flex items-center">
-                    <input
-                      type="radio"
-                      name="isAdmin"
-                      value="true"
-                      checked={isAdmin === true}
-                      onChange={() => setIsAdmin(true)}
-                      className="form-radio text-primary-darkGreen"
-                    />
-                    <span className="ml-2 text-gray-700 px-2">{t('yes')}</span>
-                  </label>
-                  <label className="inline-flex items-center">
-                    <input
-                      type="radio"
-                      name="isAdmin"
-                      value="false"
-                      checked={isAdmin === false}
-                      onChange={() => {
-                        setSelectedPermissions([]);
-                        setIsAdmin(false);
-                      }}
-                      className="form-radio text-primary-darkGreen"
-                    />
-                    <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
-                  </label>
-                </div>
-                <FormErrorField error={formErrors?.isAdmin} />
+                <Select
+                  name="permission"
+                  closeMenuOnSelect={false}
+                  components={animatedComponents}
+                  isMulti
+                  options={options}
+                  placeholder={t('permission')}
+                  onChange={handleChange}
+                  value={data.permissions?.map(permission => ({
+                    value: permission.id,
+                    label:
+                      locale === 'en' ? permission.name_en : permission.name_ar
+                  }))}
+                />
+
+                <FormErrorField error={formErrors?.permission} />
               </div>
+
               <div className="col-span-1 px-3 mb-4">
                 <label
                   className="block tracking-wide text-primary-darkGreen font-bold mb-2"
@@ -864,48 +843,6 @@ const EditUser = ({ id }) => {
                 </div>
                 <FormErrorField error={formErrors?.isActive} />
               </div>
-
-              {!isAdmin && (
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="permission"
-                  >
-                    <span className="flex flex-row gap-1 items-center">
-                      {t('permission')}
-                      <span className="text-red-500"> * </span>
-                      <Tooltip
-                        id="my-tooltip-7"
-                        place="top"
-                        content={[
-                          locale === 'ar'
-                            ? 'يمكنك اختيار أذونات متعددة حسب الحاجة.'
-                            : 'You can choose multiple permissions as required'
-                        ]}
-                      />
-                    </span>
-                  </label>
-                  <Select
-                    name="permission"
-                    closeMenuOnSelect={false}
-                    components={animatedComponents}
-                    isMulti
-                    options={options}
-                    placeholder={t('permission')}
-                    onChange={handleChange}
-                    value={data.permissions?.map(permission => ({
-                      value: permission.id,
-                      label:
-                        locale === 'en'
-                          ? permission.name_en
-                          : permission.name_ar
-                    }))}
-                  />
-                  {!isAdmin && formErrors?.permission && (
-                    <FormErrorField error={formErrors?.permission} />
-                  )}
-                </div>
-              )}
             </form>
             <div className="w-full flex flex-row justify-between">
               <Button
