@@ -8,7 +8,8 @@ import {
   createUserSchema,
   fullNameArSchema,
   fullNameEnSchema,
-  military_rank
+  military_rank,
+  phoneNumberSchema
 } from '@/lib/zod';
 import { useTranslation } from 'react-i18next';
 import {
@@ -41,7 +42,6 @@ const CreateNewUser = () => {
     phone_number: null,
     email: null
   });
-  const [isAdmin, setIsAdmin] = useState(true);
   const animatedComponents = makeAnimated();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -72,7 +72,7 @@ const CreateNewUser = () => {
     const response = await GetRanks();
 
     if (response === null) {
-      toast.error(t('failedToFetchRanksData'));
+      toast.error(t('somethingWentWring'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
@@ -92,11 +92,11 @@ const CreateNewUser = () => {
     setLoading(true);
     const response = await GetPermissions();
     if (response === null) {
-      toast.error(t('failedToFetchPermissionsData'));
+      toast.error(t('somethingWentWring'));
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
-        return toast.error(t('failedToFetchPermissionsData'));
+        return signOut({ callbackUrl: '/login' });
       }
       if (status === 200) {
         setPermissions(responseBody);
@@ -116,11 +116,11 @@ const CreateNewUser = () => {
     if (field === 'username') {
       const response = await validateUniqueness(requestBody, locale);
       if (response === null) {
-        toast.error(t('failedToFetchPermissionsData'));
+        toast.error(t('somethingWentWring'));
       } else {
         const { status, responseBody } = response;
         if (status === 401) {
-          return toast.error(t('failedToFetchPermissionsData'));
+          return signOut({ callbackUrl: '/login' });
         } else if (status === 400) {
           setFormErrors(pre => ({
             ...pre,
@@ -148,11 +148,11 @@ const CreateNewUser = () => {
         email: value
       }));
       if (response === null) {
-        toast.error(t('failedToFetchPermissionsData'));
+        toast.error(t('somethingWentWring'));
       } else {
         const { status, responseBody } = response;
         if (status === 401) {
-          return toast.error(t('failedToFetchPermissionsData'));
+          return signOut({ callbackUrl: '/login' });
         } else if (status === 400) {
           setFormErrors(pre => ({
             ...pre,
@@ -178,43 +178,55 @@ const CreateNewUser = () => {
         }
       }
     } else if (field === 'phone_number') {
-      const response = await validateUniqueness(requestBody, locale);
-      setVerifyButton(pre => ({
-        ...pre,
-        mobileNum: true
-      }));
-      setInputValidationValue(pre => ({
-        ...pre,
-        mobileNum: value
-      }));
-      if (response === null) {
-        toast.error(t('failedToFetchPermissionsData'));
+      const schema = phoneNumberSchema(t);
+
+      const validatedFields = schema.safeParse({
+        phoneNumber: value
+      });
+      if (!validatedFields.success) {
+        setFormErrors(pre => ({
+          ...pre,
+          phone_number: validatedFields.error.flatten().fieldErrors.phoneNumber
+        }));
       } else {
-        const { status, responseBody } = response;
-        if (status === 401) {
-          return toast.error(t('failedToFetchPermissionsData'));
-        } else if (status === 400) {
-          setFormErrors(pre => ({
-            ...pre,
-            phone_number: responseBody.phone_number[0]
-          }));
-          setVerifyButton(pre => ({
-            ...pre,
-            mobileNum: true
-          }));
-        } else if (status === 200) {
-          setFormErrors(pre => ({
-            ...pre,
-            phone_number: null
-          }));
-          setVerifyButton(pre => ({
-            ...pre,
-            mobileNum: false
-          }));
-        } else if (status === 403) {
-          toast.error(t('youDoNotHavePermission'));
+        const response = await validateUniqueness(requestBody, locale);
+        setVerifyButton(pre => ({
+          ...pre,
+          mobileNum: true
+        }));
+        setInputValidationValue(pre => ({
+          ...pre,
+          mobileNum: value
+        }));
+        if (response === null) {
+          toast.error(t('somethingWentWring'));
         } else {
-          toast.error(t('contactAdmin'));
+          const { status, responseBody } = response;
+          if (status === 401) {
+            return signOut({ callbackUrl: '/login' });
+          } else if (status === 400) {
+            setFormErrors(pre => ({
+              ...pre,
+              phone_number: responseBody.phone_number[0]
+            }));
+            setVerifyButton(pre => ({
+              ...pre,
+              mobileNum: true
+            }));
+          } else if (status === 200) {
+            setFormErrors(pre => ({
+              ...pre,
+              phone_number: null
+            }));
+            setVerifyButton(pre => ({
+              ...pre,
+              mobileNum: false
+            }));
+          } else if (status === 403) {
+            toast.error(t('youDoNotHavePermission'));
+          } else {
+            toast.error(t('contactAdmin'));
+          }
         }
       }
     }
@@ -231,7 +243,6 @@ const CreateNewUser = () => {
     const full_name_en = e.target.full_name_en.value;
     const military_rank = e.target.military_rank.value;
     const email = e.target.email.value;
-    const isAdmin = e.target.isAdmin.value;
     const permissions = selectedPermissions;
     const phone_number = e.target.phone_number.value;
 
@@ -241,7 +252,6 @@ const CreateNewUser = () => {
       full_name_ar: full_name_ar,
       full_name_en: full_name_en,
       email: email,
-      isAdmin: isAdmin,
       permission: permissions,
       phone_number: phone_number
     });
@@ -259,7 +269,6 @@ const CreateNewUser = () => {
         full_name_en: full_name_en,
         phone_number: phone_number,
         military_rank_id: military_rank,
-        is_admin: isAdmin,
         permissions_ids: permissions,
         email: email
       };
@@ -666,94 +675,40 @@ const CreateNewUser = () => {
                 </div>
                 <FormErrorField error={formErrors?.email} />
               </div>
+
               <div className="col-span-1 px-3 mb-4">
                 <label
                   className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="isAdmin"
+                  htmlFor="permission"
                 >
                   <span className="flex flex-row gap-1 items-center">
-                    {t('isAdmin')}
+                    {t('permission')}
                     <span className="text-red-500"> * </span>
                     <Tooltip
-                      id="my-tooltip-8"
-                      place="bottom"
+                      id="my-tooltip-9"
+                      place="top"
                       content={[
                         locale === 'ar'
-                          ? '`اختر "نعم" إذا كان يجب أن يكون لهذا المستخدم صلاحيات المسؤول.'
-                          : 'Select "Yes" if this user should have admin privileges.',
-                        locale === 'ar'
-                          ? 'المسؤولون يمكنهم إدارة المستخدمين والإعدادات. اختر "لا" للمستخدمين العاديين.'
-                          : 'Admins can manage users and settings. Choose "No" for regular users.',
-                        locale === 'ar'
-                          ? 'منح صلاحيات المسؤول فقط للمستخدمين الموثوقين.'
-                          : 'Grant admin access only to trusted users.'
+                          ? 'يمكنك اختيار أذونات متعددة حسب الحاجة.'
+                          : 'You can choose multiple permissions as required'
                       ]}
                     />
                   </span>
                 </label>
-                <div className="flex items-center space-x-4">
-                  <label className="inline-flex items-center">
-                    <input
-                      type="radio"
-                      name="isAdmin"
-                      value={isAdmin}
-                      onChange={() => setIsAdmin(!isAdmin)}
-                      defaultChecked={true}
-                      className="form-radio text-primary-darkGreen"
-                    />
+                <Select
+                  name="permission"
+                  closeMenuOnSelect={false}
+                  components={animatedComponents}
+                  isMulti
+                  options={options}
+                  placeholder={
+                    locale === 'en' ? 'Choose Roles' : 'إختر الصلاحيات'
+                  }
+                  onChange={handleChange}
+                />
 
-                    <span className="ml-2 text-gray-700 px-2">{t('yes')}</span>
-                  </label>
-                  <label className="inline-flex items-center">
-                    <input
-                      type="radio"
-                      name="isAdmin"
-                      value={isAdmin}
-                      onChange={() => setIsAdmin(!isAdmin)}
-                      className="form-radio text-primary-darkGreen"
-                    />
-                    <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
-                  </label>
-                </div>
-                <FormErrorField error={formErrors?.isAdmin} />
+                <FormErrorField error={formErrors?.permission} />
               </div>
-
-              {!isAdmin && (
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="permission"
-                  >
-                    <span className="flex flex-row gap-1 items-center">
-                      {t('permission')}
-                      <span className="text-red-500"> * </span>
-                      <Tooltip
-                        id="my-tooltip-9"
-                        place="top"
-                        content={[
-                          locale === 'ar'
-                            ? 'يمكنك اختيار أذونات متعددة حسب الحاجة.'
-                            : 'You can choose multiple permissions as required'
-                        ]}
-                      />
-                    </span>
-                  </label>
-                  <Select
-                    name="permission"
-                    closeMenuOnSelect={false}
-                    components={animatedComponents}
-                    isMulti
-                    options={options}
-                    placeholder={
-                      locale === 'en' ? 'Choose Roles' : 'إختر الصلاحيات'
-                    }
-                    onChange={handleChange}
-                  />
-                  {!isAdmin && formErrors?.permission && (
-                    <FormErrorField error={formErrors?.permission} />
-                  )}
-                </div>
-              )}
             </form>
 
             <div className="w-full flex flex-row justify-between">

@@ -42,9 +42,19 @@ const Page = () => {
   };
 
   const fetchInOutReport = async () => {
+    let filters = '?';
+    Object.keys(filter).map((item, index) => {
+      if (filter[item] !== '' && String(filter[item]).trim() !== '') {
+        if (index === 0) {
+          filters += `${item}=${filter[item]}`;
+        } else {
+          filters += `&${item}=${filter[item]}`;
+        }
+      }
+    });
     const response = await getInOutReport(
-      filter.year,
-      filter.code,
+      1,
+      filters,
       (currentPage - 1) * pageSize,
       pageSize
     );
@@ -118,7 +128,7 @@ const Page = () => {
       }
     });
     setFilter(filter);
-    const response = await exportExeclInOutReport(filters);
+    const response = await exportExeclInOutReport(filters, 1);
     if (response.status === 401) {
       signOut();
       return;
@@ -148,7 +158,7 @@ const Page = () => {
               placeholder={t('searchByYear')}
               className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-10"
               onChange={e => {
-                handleSearch(e);
+                handleSearch(e, 'year');
               }}
             />
             <input

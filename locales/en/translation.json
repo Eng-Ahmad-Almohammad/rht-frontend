@@ -272,5 +272,7 @@
   "noStudentToTransfer": "There is no student to transfer.",
   "verifyFromMobileNum": "Verify From Mobile Number",
   "verifyFromEmail": "Verify From Email",
-  "verifySuccess": "Verify Success"
+  "verifySuccess": "Verify Success",
+  "outer": "Outer",
+  "searchByMajorCode": "Search By Major Code"
 }
