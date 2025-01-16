@@ -7,7 +7,7 @@ import LoadingOverlay from '@/app/_components/loading-overlay';
 import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
 
-const FinalResultsReportMinistry = ({ certificate_type }) => {
+const AcceptTransfersMinistry = ({ certificate_type, id }) => {
   const { t, i18n } = useTranslation(['translation']);
   const locale = i18n.language;
   const [currentPage, setCurrentPage] = useState(1);
@@ -16,31 +16,50 @@ const FinalResultsReportMinistry = ({ certificate_type }) => {
   const [pageSize, setPageSize] = useState(100);
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState({
-    national_number: '',
-    year: '',
-    major_code: ''
+    national_number: ''
   });
   const [debouncedValue, setDebouncedValue] = useState(filters);
 
-  const parseData = async data => {
+  const parseData = async (data, locale) => {
     const parsedData = [];
     await data.map(v => {
       parsedData.push([
-        v?.accepted_student?.national_number || '',
-        v?.new_major_code || ''
+        locale === 'ar'
+          ? v?.accepted_student?.original_gov?.name_ar || ''
+          : v?.accepted_student?.original_gov?.name_en || '',
+        v.accepted_student.national_number || '',
+        locale === 'ar'
+          ? v?.accepted_student?.full_name_ar || ''
+          : v?.accepted_student?.full_name_en || '',
+        locale === 'ar'
+          ? v?.accepted_student?.certificate_type?.name_ar || ''
+          : v?.accepted_student?.certificate_type?.name_en || '',
+
+        v?.accepted_student?.score / 100,
+        v?.new_major_code,
+        v.new_major
+          ? locale === 'ar'
+            ? `${v?.new_major?.university?.name_ar || ''} / ${v?.new_major?.name_ar || ''}`
+            : `${v?.new_major?.university?.name_en || ''} / ${v?.new_major?.name_en || ''}`
+          : '',
+        v?.accepted_student?.major?.code || '',
+        locale === 'ar'
+          ? `${v?.accepted_student?.major?.university?.name_ar || ''} / ${v?.accepted_student?.major?.name_ar || ''}`
+          : `${v?.accepted_student?.major?.university?.name_en || ''} / ${v?.accepted_student?.major?.name_en || ''}`
       ]);
     });
     return parsedData;
   };
+
   const getResults = async certificate_type => {
     const response = await getStudentResultByCertificateType(
       certificate_type,
       (currentPage - 1) * pageSize,
       pageSize,
       filters,
-      locale
+      locale,
+      id
     );
-
     if (response === null) {
       toast.error(t('somethingWentWring'));
     } else {
@@ -83,47 +102,27 @@ const FinalResultsReportMinistry = ({ certificate_type }) => {
       {loading && <LoadingOverlay width={50} height={25} />}
 
       <div className="text-sm">
-        <div className="flex flex-row gap-3">
+        <div className="grid grid-cols-1 ">
           <input
             type="search"
             placeholder={t('searchByNationalNumber')}
             className="border border-primary-darkGreen rounded-md p-2 w-full col-span-1 h-12 my-4"
-            onChange={e =>
-              setFilters({
-                national_number: e.target.value,
-                year: filters.year,
-                major_code: filters.major_code
-              })
-            }
-          />
-          <input
-            type="search"
-            placeholder={t('searchByYear')}
-            className="border border-primary-darkGreen rounded-md p-2 w-full col-span-1 h-12 my-4"
-            onChange={e =>
-              setFilters({
-                national_number: filters.national_number,
-                major_code: filters.major_code,
-                year: e.target.value
-              })
-            }
-          />
-          <input
-            type="search"
-            placeholder={t('searchByMajorCode')}
-            className="border border-primary-darkGreen rounded-md p-2 w-full col-span-1 h-12 my-4"
-            onChange={e =>
-              setFilters({
-                national_number: filters.national_number,
-                year: filters.year,
-                major_code: e.target.value
-              })
-            }
+            onChange={e => setFilters({ national_number: e.target.value })}
           />
         </div>
         <Table
           rows={parsedData}
-          columns={[t('nationalNumber'), t('majorCode')]}
+          columns={[
+            t('originGovernorate'),
+            t('nationalNumber'),
+            t('studentName'),
+            t('certificateType'),
+            t('studentGPA'),
+            t('acceptedOptionCode'),
+            t('acceptableOption'),
+            t('majorCode'),
+            t('acceptedSpecialization')
+          ]}
         />
 
         <Pagination
@@ -150,4 +149,4 @@ const FinalResultsReportMinistry = ({ certificate_type }) => {
   );
 };
 
-export default FinalResultsReportMinistry;
+export default AcceptTransfersMinistry;

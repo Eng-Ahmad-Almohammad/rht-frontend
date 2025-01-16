@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Avatar from './Avatar';
 import Link from 'next/link';
@@ -7,6 +7,9 @@ import DropDownSettings from '@/app/_components/HeaderSettingsMenu';
 import DropDownReports from '@/app/_components/HeaderReportMenu';
 import { useTranslation } from 'react-i18next';
 import DropDownReportsMinistry from './HeaderReportMenuMinistry';
+import { toast } from 'react-toastify';
+import { signOut } from '@/auth';
+import { GetSystemStatus } from '@/lib/actions';
 
 const Header = ({ locale, session }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -15,7 +18,32 @@ const Header = ({ locale, session }) => {
   };
 
   const { t } = useTranslation('translation');
+  const [firstApproval, setFirstApproval] = useState(false);
 
+  const getSystemVars = async () => {
+    const currentYear = new Date().getFullYear();
+
+    const response = await GetSystemStatus(currentYear);
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
+    } else {
+      const { status, responseBody } = response;
+      if (status === 401) {
+        signOut();
+      } else if (status === 403) {
+        toast.error('dontHavePermission');
+      } else if (status === 200) {
+        setFirstApproval(responseBody?.first_approved);
+      } else {
+        toast.error(t('contactAdmin'));
+      }
+    }
+  };
+  useEffect(() => {
+    if (session.user.permissions.includes('12')) {
+      getSystemVars();
+    }
+  }, []);
   return (
     <div className="w-full bg-primary-darkGreen px-2 text-white">
       <div className="flex items-center justify-between py-2 gap-5">
@@ -78,7 +106,7 @@ const Header = ({ locale, session }) => {
               {t('processingTransfers')}
             </Link>
           )}
-          {(session.user.permissions.includes('12') ||
+          {((session.user.permissions.includes('12') && firstApproval) ||
             session.user.isAdmin) && (
             <Link
               href="/final-result"
@@ -114,7 +142,7 @@ const Header = ({ locale, session }) => {
           {(session.user.permissions.includes('10') ||
             session.user.isAdmin) && <DropDownReports />}
 
-          {session.user.permissions.includes('12') && (
+          {session.user.permissions.includes('12') && firstApproval && (
             <DropDownReportsMinistry />
           )}
         </div>

@@ -22,6 +22,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
   const [universities, setUniversities] = useState(0);
   const [governorates, setGovernorates] = useState(0);
   const [governorateTotal, setGovernorateTotal] = useState({});
+  const [governoratesRate, setGovernoratesRate] = useState({});
   const [refresh, setRefresh] = useState(false);
   const [loading, setLoading] = useState(false);
   const [majorDetails, setMajorDetails] = useState(false);
@@ -89,11 +90,16 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
     setTotalRate(totalRateTemp);
   };
 
-  const calculateTotalSeats = async (universities, totalSeatsArray) => {
+  const calculateTotalSeats = async (
+    universities,
+    totalSeatsArray,
+    governorate
+  ) => {
     let totalSeatsTemp = 0;
     let calculatedTotalSeatsTemp = 0;
     const governorateTotalTemp = {};
-    await Promise.all(
+    const governorateRateTemp = {};
+    await Promise.all([
       universities.map((major, index) => {
         Object.keys(major).map(key => {
           if (
@@ -113,11 +119,15 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
         totalSeatsTemp += major.totalseats;
         calculatedTotalSeatsTemp += totalSeatsArray[index];
         index += 1;
+      }),
+      governorate.map(item => {
+        governorateRateTemp[item.id] = (item.rate * totalSeatsTemp) / 100;
       })
-    );
+    ]);
     setGovernorateTotal(governorateTotalTemp);
     setTotalSeatsSum(totalSeatsTemp);
     setCalculatedTotalSeatsSum(calculatedTotalSeatsTemp);
+    setGovernoratesRate(governorateRateTemp);
   };
 
   const getUniversities = async () => {
@@ -137,7 +147,11 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
         await calculateRate(responseBody.governorate);
         setUniversities(responseBody.universities);
         setGovernorates(responseBody.governorate);
-        await calculateTotalSeats(responseBody.universities, totalSeatsArray);
+        await calculateTotalSeats(
+          responseBody.universities,
+          totalSeatsArray,
+          responseBody.governorate
+        );
       } else {
         toast.error(t('contactAdmin'));
       }
@@ -168,7 +182,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
       });
       totalSeats[index] = totalSeatsTemp;
       totalSeatsTemp = 0;
-      calculateTotalSeats(universities, totalSeats);
+      calculateTotalSeats(universities, totalSeats, governorates);
       setHasLocalChanges(true);
       setHasChanges(true);
       setRefresh(previous => !previous);
@@ -216,7 +230,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
         });
       }
       totalSeats[index] = totalSeatsTemp;
-      calculateTotalSeats(universities, totalSeats);
+      calculateTotalSeats(universities, totalSeats, governorates);
       setHasLocalChanges(true);
       setHasChanges(true);
       setRefresh(previous => !previous);
@@ -265,7 +279,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
           totalSeatsTemp = 0;
         }
       });
-      calculateTotalSeats(universities, totalSeats);
+      calculateTotalSeats(universities, totalSeats, governorates);
       setHasLocalChanges(true);
       setHasChanges(true);
       calculating.current = false;
@@ -569,6 +583,31 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
               className={`w-full h-full p-1 m-0 border-2 border-gray-400 no-arrows cursor-not-allowed bg-secondary-gray ${error ? 'border-2 border-red-400' : ''} ${totalSeatsSum !== calculatedTotalSeatsSum ? 'text-red-600' : totalSeatsSum === calculatedTotalSeatsSum ? 'text-green-600' : ''}`}
             />
           </li>
+        </ul>
+        <ul className="flex border-b border-gray-300">
+          <li className="w-[24vw] relative border-r border-gray-300 break-words p-2 flex items-center">
+            {t('totalEnteredSeatsGovernorate')}
+          </li>
+          <li className="flex-1 relative border-r border-gray-300 break-words p-2 flex items-center" />
+          {Object.keys(governoratesRate).map((value, index) => {
+            return (
+              <React.Fragment key={`total-${index}`}>
+                <li className="flex-1 text-center relative border-r border-gray-300 break-words p-2 flex justify-center content-center">
+                  <input
+                    dir="ltr"
+                    min="0"
+                    max="100"
+                    disabled
+                    onWheel={handleWheel}
+                    type="number"
+                    value={governoratesRate[value] || 0}
+                    className="w-full h-full p-1 m-0 border-2 border-gray-300 text-left disabled:cursor-not-allowed disabled:bg-secondary-gray disabled:border-gray-400"
+                  />
+                </li>
+              </React.Fragment>
+            );
+          })}
+          <li className="flex-1 relative border-r border-gray-300 break-words p-2 flex items-center" />
         </ul>
         <div className="bg-[#6d6d6dad] sticky bottom-0 z-10 flex justify-end">
           <Button btnType="button" onClick={handleSave}>

@@ -9,10 +9,6 @@ const DropDownReportsMinistry = () => {
 
   const pageName = [
     {
-      name: t('finalResultsReport'),
-      href: '/report/final-results-report-ministry'
-    },
-    {
       name: t('inboundAndOutboundReport'),
       href: '/report/inbound-and-outbound-report-ministry'
     }

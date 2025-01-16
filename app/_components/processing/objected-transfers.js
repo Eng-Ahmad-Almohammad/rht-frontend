@@ -20,6 +20,7 @@ const ObjectedTransfers = ({ certificate_type }) => {
     national_number: ''
   });
   const [debouncedValue, setDebouncedValue] = useState(filters);
+  const [transferLoading, setTransferLoading] = useState(false);
 
   const parseData = async (data, locale) => {
     const parsedData = [];
@@ -106,30 +107,29 @@ const ObjectedTransfers = ({ certificate_type }) => {
   };
 
   const startTransfare = async () => {
-    setLoading(true);
     const response = await startTransfareProcess(certificate_type);
     if (response === null) {
       toast.error(t('somethingWentWring'));
-      setLoading(false);
+      setTransferLoading(false);
     } else {
       const { status } = response;
       if (status === 401) {
-        setLoading(false);
+        setTransferLoading(false);
         signOut();
         return;
       }
       if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
-        setLoading(false);
+        setTransferLoading(false);
       } else if (status === 200) {
         toast.success(t('tranferFinished'));
-        setLoading(false);
+        setTransferLoading(false);
       } else if (status === 400) {
         toast.error(t('noStudentToTransfer'));
-        setLoading(false);
+        setTransferLoading(false);
       } else {
         toast.error(t('contactAdmin'));
-        setLoading(false);
+        setTransferLoading(false);
       }
     }
   };
@@ -158,7 +158,8 @@ const ObjectedTransfers = ({ certificate_type }) => {
 
   return (
     <>
-      {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
+      {loading ||
+        (transferLoading && <LoadingOverlay w={'160px'} h={'160px'} />)}
       {parsedData ? (
         <>
           <div className="grid grid-cols-12 ">
@@ -171,7 +172,7 @@ const ObjectedTransfers = ({ certificate_type }) => {
             <button
               className="col-span-2 h-12 p-3 my-4 mx-2 text-center bg-primary-darkGreen text-white rounded-md hover:bg-primary-hoverDarkGreen disabled:bg-secondary-gray"
               onClick={() => {
-                setLoading(true);
+                setTransferLoading(true);
                 startTransfare();
               }}
             >

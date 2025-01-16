@@ -161,6 +161,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
       } else if (transfer_lock || first_approved || high_education_approved) {
         if (
+          auth?.user?.permissions.length === 1 &&
+          auth?.user?.permissions.includes('12') &&
+          !first_approved
+        ) {
+          return NextResponse.redirect(new URL('/', request.nextUrl));
+        }
+        if (
           approvalLockedRoutes.some(route =>
             request.nextUrl.pathname.includes(route)
           ) &&
@@ -172,6 +179,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         } else {
           return true;
         }
+      } else if (
+        auth?.user?.permissions.length === 1 &&
+        auth?.user?.permissions.includes('12') &&
+        !first_approved &&
+        (request.nextUrl.pathname.includes('/report') ||
+          request.nextUrl.pathname.includes('/final-result'))
+      ) {
+        return NextResponse.redirect(new URL('/', request.nextUrl));
       }
 
       if (isLoggedIn && !auth?.user?.isAdmin) {

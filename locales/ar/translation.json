@@ -218,6 +218,7 @@
   "majorNameArabic": "اسم التخصص (عربي)",
   "majorNameEnglish": "اسم التخصص (انجليزي)",
   "majorCode": "رمز التخصص",
+  "acceptedOptionCode": " رمز التخصص المقبول به",
   "unauthorizedAccess": "دخول غير مصرح به",
   "unauthorizedAccessMSG": "تم رفض الوصول، إذا كنت تعتقد أن هذا خطأ، يرجى التواصل مع مسؤول النظام",
   "returnHome": "العودة إلى الصفحة الرئيسية",
@@ -276,5 +277,8 @@
   "verifyFromEmail": "التحقق من البريد الالكتروني",
   "verifySuccess": "تم التحقق بنجاح",
   "outer": "خارجي",
-  "searchByMajorCode": "البحث برمز التخصص"
+  "searchByMajorCode": "البحث برمز التخصص",
+  "totalEnteredSeatsGovernorate": "مجموع المقاعد المدخلة * نسبة المحافظة",
+  "systemIsWaitingForHeighEducation": "النظام ينتظر نتيجة رد القبول الموحد, يرجى المحاولة مرة أخرى لاحقًا.",
+  "systemIsWaitingForFinalDecision": "النظام ينتظر الاعتماد النهائي, يرجى المحاولة مرة أخرى لاحقًا."
 }

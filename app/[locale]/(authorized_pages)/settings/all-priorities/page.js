@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Table from '@/app/_components/tables/Table';
 import AddPrioritiesModal from '@/app/_components/priorities/AddPrioritiesModal';
 import { useTranslation } from 'react-i18next';
-import { GetPriorities } from '@/lib/actions';
+import { ExportPrioritiesToExcel, GetPriorities } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
 import EditPrioritiesModal from '@/app/_components/priorities/EditPrioritiesModal';
@@ -138,6 +138,7 @@ const Page = () => {
     let parsedData = [];
     if (response === null) {
       toast.error(t('failedToFetchPriorities'));
+      setLoading(false);
     } else {
       const { status, responseBody } = response;
       if (status === 401) {
@@ -147,13 +148,16 @@ const Page = () => {
         parsedData = parsePrioritiesData(responseBody.results);
         setPageSize(5);
         setTotalCount(responseBody.count);
+        setLoading(false);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
+        setLoading(false);
       } else {
         toast.error(t('contactAdmin'));
+        setLoading(false);
       }
     }
-    setLoading(false);
+
     return { parsedData };
   };
 
@@ -161,6 +165,32 @@ const Page = () => {
     fetchPrioritiesData();
   }, [update, currentPage, refreshDelete]);
 
+  const createBlob = async blob => {
+    return await new Promise(resolve => {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Priorities.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      resolve();
+    });
+  };
+  const handleExportExcel = async () => {
+    const response = await ExportPrioritiesToExcel(locale);
+    if (response.status === 401) {
+      signOut();
+      return;
+    } else if (response.status === 200) {
+      await createBlob(response.blob);
+      setLoading(false);
+    } else {
+      setLoading(false);
+      toast.error(t('contactAdmin'));
+    }
+  };
   return (
     <>
       {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
@@ -178,9 +208,19 @@ const Page = () => {
               variation="default"
               size="default"
               onClick={() => setOpenAddModal(true)}
-              className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen"
+              className="text-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen h-[42px]"
             >
               {t('create')}
+            </Button>
+            <Button
+              btnType="button"
+              className="flex justify-center items-center  bg-primary-darkGreen min-w-24 h-[42px] text-white p-3 rounded-md hover:bg-primary-hoverDarkGreen col-start-11 col-span-2"
+              onClick={() => {
+                setLoading(true);
+                handleExportExcel();
+              }}
+            >
+              {t('exportToExcel')}
             </Button>
           </div>
           <Table

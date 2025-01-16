@@ -31,6 +31,7 @@ const Page = () => {
     const parsedData = [];
     data.map(v => {
       parsedData.push([
+        v?.code,
         `${v?.university_name} : ${v?.name_en}` || '',
         v?.total_in_sum || 0,
         v?.total_out_sum || 0,
@@ -152,11 +153,11 @@ const Page = () => {
           <span className="px-2">{t('inboundAndOutboundReport')}</span>
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-          <div className="flex flex-row items-center gap-5">
+          <div className="grid grid-cols-12 gap-3">
             <input
               type="search"
               placeholder={t('searchByYear')}
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-10"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-5"
               onChange={e => {
                 handleSearch(e, 'year');
               }}
@@ -164,7 +165,7 @@ const Page = () => {
             <input
               type="search"
               placeholder={t('searchByMajorCode')}
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-10"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-6 col-span-5"
               onChange={e => {
                 handleSearch(e, 'code');
               }}
@@ -183,6 +184,7 @@ const Page = () => {
           <Table
             rows={rows}
             columns={[
+              t('majorCode'),
               t('major'),
               t('inbound'),
               t('outbound'),

@@ -38,13 +38,17 @@ const AcceptTransfers = ({ certificate_type, id }) => {
           ? v?.accepted_student?.residant_gov?.name_ar || ''
           : v?.accepted_student?.residant_gov?.name_en || '',
         v?.accepted_student?.score,
-
+        v?.new_major_code,
         v.new_major
           ? locale === 'ar'
             ? `${v?.new_major?.university?.name_ar || ''} / ${v?.new_major?.name_ar || ''}`
             : `${v?.new_major?.university?.name_en || ''} / ${v?.new_major?.name_en || ''}`
           : '',
-        v?.transfer_result_display || ''
+        v?.transfer_result_display || '',
+        v?.accepted_student?.major?.code || '',
+        locale === 'ar'
+          ? `${v?.accepted_student?.major?.university?.name_ar || ''} / ${v?.accepted_student?.major?.name_ar || ''}`
+          : `${v?.accepted_student?.major?.university?.name_en || ''} / ${v?.accepted_student?.major?.name_en || ''}`
       ]);
     });
     return parsedData;
@@ -118,8 +122,11 @@ const AcceptTransfers = ({ certificate_type, id }) => {
             t('certificateType'),
             t('residenceGovernorate'),
             t('studentGPA'),
+            t('acceptedOptionCode'),
             t('acceptableOption'),
-            t('note')
+            t('note'),
+            t('majorCode'),
+            t('acceptedSpecialization')
           ]}
         />
 
