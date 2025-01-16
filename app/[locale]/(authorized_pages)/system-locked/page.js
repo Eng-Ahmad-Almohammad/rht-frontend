@@ -11,6 +11,7 @@ import Button from '@/app/_components/button';
 const SystemLocked = () => {
   const { t } = useTranslation('translation');
   const [systemLock, setSystemLock] = useState(true);
+  const [lockType, setLockType] = useState(null);
 
   const checkSystemStatus = async () => {
     const response = await GetSystemStatus(new Date().getFullYear());
@@ -29,6 +30,26 @@ const SystemLocked = () => {
         if (allKeysFalse) {
           setSystemLock(false);
         }
+        let lockType = 1;
+        if (
+          responseBody.transfer_lock &&
+          !responseBody.first_approved &&
+          !responseBody.high_education_approved
+        ) {
+          lockType = 1;
+        } else if (
+          responseBody.first_approved &&
+          !responseBody.transfer_lock &&
+          !responseBody.high_education_approved
+        ) {
+          lockType = 2;
+        } else if (
+          responseBody.high_education_approved &&
+          !responseBody.transfer_lock
+        ) {
+          lockType = 3;
+        }
+        setLockType(lockType);
       }
     }
   };
@@ -49,7 +70,15 @@ const SystemLocked = () => {
           {systemLock ? t('systemLocked') : t('systemOpen')}
         </h1>
         {systemLock ? (
-          <p className="text-lg text-gray-600">{t('systemLockedMSG')}</p>
+          <p className="text-lg text-gray-600">
+            {lockType === 1
+              ? t('systemLockedMSG')
+              : lockType === 2
+                ? t('systemIsWaitingForHeighEducation')
+                : lockType === 3
+                  ? t('systemIsWaitingForFinalDecision')
+                  : ''}
+          </p>
         ) : (
           ''
         )}

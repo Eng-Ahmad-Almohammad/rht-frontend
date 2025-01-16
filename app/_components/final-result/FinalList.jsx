@@ -20,10 +20,12 @@ import { signOut, getSession } from 'next-auth/react';
 import AcceptTransfers from './AcceptTransfers';
 import NoteModal from './Note';
 import WarningBannar from '@/app/_components/final-result/WarningBannar';
+import AcceptTransfersMinistry from './AcceptTransferM';
 
 const FinalList = () => {
-  const { t } = useTranslation(['translation']);
+  const { t, i18n } = useTranslation(['translation']);
   const [data, setData] = useState();
+  const [ministryTabs, setMinistryTabs] = useState();
   const [loading, setLoading] = useState(true);
   const [userPermissions, setUserPermissions] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -103,6 +105,24 @@ const FinalList = () => {
           componant: <AcceptTransfers key={4} certificate_type={4} />
         }
       ]);
+
+      setMinistryTabs([
+        {
+          name: t('regular'),
+          certificate_type: 1,
+          componant: <AcceptTransfersMinistry key={1} certificate_type={1} />
+        },
+        {
+          name: t('foreign'),
+          certificate_type: 3,
+          componant: <AcceptTransfersMinistry key={3} certificate_type={3} />
+        },
+        {
+          name: t('repeated'),
+          certificate_type: 2,
+          componant: <AcceptTransfersMinistry key={2} certificate_type={2} />
+        }
+      ]);
     };
     getData();
   }, [refresh]);
@@ -122,7 +142,7 @@ const FinalList = () => {
   };
 
   const handleExportExcel = async () => {
-    const response = await exportStudentResultExecl();
+    const response = await exportStudentResultExecl(i18n.language);
     if (response.status === 401) {
       signOut();
       return;
@@ -281,7 +301,11 @@ const FinalList = () => {
           ) : (
             ''
           )}
-          <Tab tabs={data} />
+          {userPermissions && userPermissions.includes('12') ? (
+            <Tab tabs={ministryTabs} />
+          ) : (
+            <Tab tabs={data} />
+          )}
         </div>
         {show && (
           <NoteModal

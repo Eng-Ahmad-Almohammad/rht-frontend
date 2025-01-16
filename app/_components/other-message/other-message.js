@@ -47,7 +47,8 @@ const OtherMessage = () => {
           ? v?.accepted_student?.residant_gov?.name_ar
           : v?.accepted_student?.residant_gov?.name_en,
         v?.accepted_student?.score,
-        v?.new_major,
+        locale === 'ar' ? v?.new_major?.name_ar : v?.new_major?.name_en,
+
         v?.transfer_result_display,
         [
           <CheckField

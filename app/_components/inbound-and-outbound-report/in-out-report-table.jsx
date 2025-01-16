@@ -25,8 +25,10 @@ const InOutReportTable = ({ certificate_type }) => {
 
   const parseData = data => {
     const parsedData = [];
+
     data.map(v => {
       parsedData.push([
+        v?.code,
         `${v?.university_name} : ${v?.name_en}` || '',
         v?.total_in_sum || 0,
         v?.total_out_sum || 0,
@@ -142,11 +144,11 @@ const InOutReportTable = ({ certificate_type }) => {
       {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
       <div className="grid grid-cols-12 p-5 gap-4">
         <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-          <div className="flex flex-row items-center gap-5">
+          <div className="grid grid-cols-12 gap-3">
             <input
               type="search"
               placeholder={t('searchByYear')}
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-10"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-5"
               onChange={e => {
                 handleSearch(e, 'year');
               }}
@@ -154,7 +156,7 @@ const InOutReportTable = ({ certificate_type }) => {
             <input
               type="search"
               placeholder={t('searchByMajorCode')}
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-10"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-6 col-span-5"
               onChange={e => {
                 handleSearch(e, 'code');
               }}
@@ -173,6 +175,7 @@ const InOutReportTable = ({ certificate_type }) => {
           <Table
             rows={rows}
             columns={[
+              t('majorCode'),
               t('major'),
               t('inbound'),
               t('outbound'),

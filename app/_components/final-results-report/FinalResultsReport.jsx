@@ -1,4 +1,7 @@
-import { getStudentResultByCertificateType } from '@/lib/actions';
+import {
+  exportStudentResultExecl,
+  getStudentResultByCertificateType
+} from '@/lib/actions';
 import { useEffect, useState } from 'react';
 import Table from '@/app/_components/tables/Table';
 import Pagination from '@/app/_components/Pagination';
@@ -40,13 +43,17 @@ const FinalResultsReport = ({ certificate_type }) => {
           ? v?.accepted_student?.residant_gov?.name_ar || ''
           : v?.accepted_student?.residant_gov?.name_en || '',
         v?.accepted_student?.score,
-
+        v?.new_major_code,
         v.new_major
           ? locale === 'ar'
             ? `${v?.new_major?.university?.name_ar || ''} / ${v?.new_major?.name_ar || ''}`
             : `${v?.new_major?.university?.name_en || ''} / ${v?.new_major?.name_en || ''}`
           : '',
-        v?.transfer_result_display || ''
+        v?.transfer_result_display || '',
+        v?.accepted_student?.major?.code || '',
+        locale === 'ar'
+          ? `${v?.accepted_student?.major?.university?.name_ar || ''} / ${v?.accepted_student?.major?.name_ar || ''}`
+          : `${v?.accepted_student?.major?.university?.name_en || ''} / ${v?.accepted_student?.major?.name_en || ''}`
       ]);
     });
     return parsedData;
@@ -97,16 +104,44 @@ const FinalResultsReport = ({ certificate_type }) => {
     }
   }, [certificate_type, currentPage, debouncedValue]);
 
+  const createBlob = async blob => {
+    return await new Promise(resolve => {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'objected students results.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      resolve();
+    });
+  };
+
+  const handleExportExcel = async () => {
+    const response = await exportStudentResultExecl(locale, filters.year);
+    if (response.status === 401) {
+      signOut();
+      return;
+    } else if (response.status === 200) {
+      await createBlob(response.blob);
+      setLoading(false);
+    } else {
+      setLoading(false);
+      toast.error(t('contactAdmin'));
+    }
+  };
+
   return (
     <>
       {loading && <LoadingOverlay width={50} height={25} />}
 
       <div className="text-sm">
-        <div className="flex flex-row gap-3">
+        <div className="grid grid-cols-12 gap-3">
           <input
             type="search"
             placeholder={t('searchByNationalNumber')}
-            className="border border-primary-darkGreen rounded-md p-2 w-full col-span-1 h-12 my-4"
+            className="border border-primary-darkGreen rounded-md p-2 w-full col-start-1 col-span-3 h-12 my-4"
             onChange={e =>
               setFilters({
                 national_number: e.target.value,
@@ -118,7 +153,7 @@ const FinalResultsReport = ({ certificate_type }) => {
           <input
             type="search"
             placeholder={t('searchByYear')}
-            className="border border-primary-darkGreen rounded-md p-2 w-full col-span-1 h-12 my-4"
+            className="border border-primary-darkGreen rounded-md p-2 w-full col-start-4 col-span-3 h-12 my-4"
             onChange={e =>
               setFilters({
                 national_number: filters.national_number,
@@ -130,7 +165,7 @@ const FinalResultsReport = ({ certificate_type }) => {
           <input
             type="search"
             placeholder={t('searchByMajorCode')}
-            className="border border-primary-darkGreen rounded-md p-2 w-full col-span-1 h-12 my-4"
+            className="border border-primary-darkGreen rounded-md p-2 w-full col-start-7 col-span-3 h-12 my-4"
             onChange={e =>
               setFilters({
                 national_number: filters.national_number,
@@ -139,6 +174,15 @@ const FinalResultsReport = ({ certificate_type }) => {
               })
             }
           />
+          <button
+            className="text-center  bg-primary-darkGreen min-w-24 h-12 my-4 text-white p-2 rounded-md hover:bg-primary-hoverDarkGreen col-start-10 col-span-2"
+            onClick={() => {
+              setLoading(true);
+              handleExportExcel();
+            }}
+          >
+            {t('exportToExcel')}
+          </button>
         </div>
         <Table
           rows={parsedData}
@@ -149,8 +193,11 @@ const FinalResultsReport = ({ certificate_type }) => {
             t('certificateType'),
             t('residenceGovernorate'),
             t('studentGPA'),
+            t('acceptedOptionCode'),
             t('acceptableOption'),
-            t('note')
+            t('note'),
+            t('majorCode'),
+            t('acceptedSpecialization')
           ]}
         />
 

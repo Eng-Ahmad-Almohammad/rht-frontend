@@ -216,6 +216,7 @@
   "majorNameArabic": "Major Name (Arabic)",
   "majorNameEnglish": "Major Name (English)",
   "majorCode": "Major code",
+  "acceptedOptionCode": "Acceptable Option Code",
   "unauthorizedAccess": "Unauthorized Access",
   "unauthorizedAccessMSG": "Access denied, if you believe this is an error, contact the system administrator",
   "returnHome": "Return Home",
@@ -274,5 +275,8 @@
   "verifyFromEmail": "Verify From Email",
   "verifySuccess": "Verify Success",
   "outer": "Outer",
-  "searchByMajorCode": "Search By Major Code"
+  "searchByMajorCode": "Search By Major Code",
+  "totalEnteredSeatsGovernorate": "Total Entered Seats * Governorate Percent",
+  "systemIsWaitingForHeighEducation": "The system is currently waiting for heigh education response. Please try again later.",
+  "systemIsWaitingForFinalDecision": "The system is currently waiting for final approval. Please try again later."
 }

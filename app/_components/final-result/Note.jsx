@@ -58,6 +58,7 @@ const NoteModal = ({
               setIsFirstApprove(false);
               toast.success(t('rejectHeighEduction'));
               setRefresh(true);
+              window.location.reload();
               handleClose();
             } else {
               toast.error(t('contactAdmin'));
@@ -110,10 +111,15 @@ const NoteModal = ({
                   setLoading(true);
                   handleSubmit();
                 }}
-                type="submit"
                 className="min-w-[100px] flex justify-center items-center rounded-md bg-primary-darkGreen px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-hoverDarkGreen focus:outline-none focus:ring focus:ring-primary-darkGreen focus:ring-offset-2"
               >
                 {t('save')}
+              </button>
+              <button
+                onClick={handleClose}
+                className="min-w-[100px] flex justify-center items-center rounded-md bg-primary-red px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-400 focus:outline-none focus:ring focus:ring-primary-darkGreen focus:ring-offset-2"
+              >
+                {t('cancel')}
               </button>
             </div>
           </DialogPanel>
