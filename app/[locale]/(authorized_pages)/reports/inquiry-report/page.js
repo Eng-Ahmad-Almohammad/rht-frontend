@@ -61,9 +61,9 @@ const Page = () => {
           : v?.residant_gov?.name_en || '',
         v?.score || '',
         locale === 'ar'
-          ? v?.university?.name_ar || ''
-          : v?.university?.name_en || '',
-        locale === 'ar' ? v?.major?.name_ar || '' : v?.major?.name_en || '',
+          ? `${v?.university?.name_ar || ''} / ${v?.major?.name_ar || ''}`
+          : `${v?.university?.name_en || ''} / ${v?.major?.name_en || ''}`,
+
         v?.objection?.new_major
           ? locale === 'ar'
             ? `${v?.objection?.new_major?.university?.name_ar || ''} / ${v?.objection?.new_major?.name_ar || ''}`
@@ -273,8 +273,7 @@ const Page = () => {
               t('certificateType'),
               t('residenceGovernorate'),
               t('studentGPA'),
-              t('acceptedUniversity'),
-              t('acceptedSpecialization'),
+              t('oldMajor'),
               t('acceptableOption'),
               t('honorableStudentStatus'),
               t('transferStatus')

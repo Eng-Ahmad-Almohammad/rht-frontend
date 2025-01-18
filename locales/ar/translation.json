@@ -280,5 +280,7 @@
   "searchByMajorCode": "البحث برمز التخصص",
   "totalEnteredSeatsGovernorate": "مجموع المقاعد المدخلة * نسبة المحافظة",
   "systemIsWaitingForHeighEducation": "النظام ينتظر نتيجة رد القبول الموحد, يرجى المحاولة مرة أخرى لاحقًا.",
-  "systemIsWaitingForFinalDecision": "النظام ينتظر الاعتماد النهائي, يرجى المحاولة مرة أخرى لاحقًا."
+  "systemIsWaitingForFinalDecision": "النظام ينتظر الاعتماد النهائي, يرجى المحاولة مرة أخرى لاحقًا.",
+  "oldMajorCode": "رمز التخصص القديم",
+  "oldMajor": "التخصص القديم"
 }

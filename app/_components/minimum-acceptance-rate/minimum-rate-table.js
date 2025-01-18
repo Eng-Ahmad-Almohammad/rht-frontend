@@ -1,14 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
-import { getLeastApprovalReport } from '@/lib/actions';
+import {
+  exportExeclLeastApprovalReport,
+  getLeastApprovalReport
+} from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
 import Button from '@/app/_components/button';
 import Pagination from '@/app/_components/Pagination';
 
 const MinimumRateTable = ({ certificate_type }) => {
-  const { t } = useTranslation(['translation']);
+  const { t, i18n } = useTranslation(['translation']);
   const [universities, setUniversities] = useState(0);
   const [governorates, setGovernorates] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -75,44 +78,36 @@ const MinimumRateTable = ({ certificate_type }) => {
     }, 500);
   };
 
-  // const createBlob = async blob => {
-  //   return await new Promise(resolve => {
-  //     const url = window.URL.createObjectURL(blob);
-  //     const link = document.createElement('a');
-  //     link.href = url;
-  //     link.download = 'Inquiry report.xlsx';
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
-  //     window.URL.revokeObjectURL(url);
-  //     resolve();
-  //   });
-  // };
+  const createBlob = async blob => {
+    return await new Promise(resolve => {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Least approval rate.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      resolve();
+    });
+  };
 
-  // const handleExportExcel = async () => {
-  //   let filters = '?';
-  //   Object.keys(filter).map((item, index) => {
-  //     if (filter[item] !== '' && String(filter[item]).trim() !== '') {
-  //       if (index === 0) {
-  //         filters += `${item}=${filter[item]}`;
-  //       } else {
-  //         filters += `&${item}=${filter[item]}`;
-  //       }
-  //     }
-  //   });
-  //   setFilter(filter);
-  //   const response = await exportExeclInquiryReport(filters, locale);
-  //   if (response.status === 401) {
-  //     signOut();
-  //     return;
-  //   } else if (response.status === 200) {
-  //     await createBlob(response.blob);
-  //     setLoading(false);
-  //   } else {
-  //     setLoading(false);
-  //     toast.error(t('contactAdmin'));
-  //   }
-  // };
+  const handleExportExcel = async () => {
+    const response = await exportExeclLeastApprovalReport(
+      filter,
+      i18n.language
+    );
+    if (response.status === 401) {
+      signOut();
+      return;
+    } else if (response.status === 200) {
+      await createBlob(response.blob);
+      setLoading(false);
+    } else {
+      setLoading(false);
+      toast.error(t('contactAdmin'));
+    }
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -131,7 +126,7 @@ const MinimumRateTable = ({ certificate_type }) => {
   return (
     <>
       {loading && <LoadingOverlay w="160px" h="160px" />}
-      <div className="my-2 grid grid-cols-12 gap-2">
+      <div className="my-2 grid grid-cols-12 gap-4">
         <input
           type="search"
           placeholder={t('year')}
@@ -152,7 +147,7 @@ const MinimumRateTable = ({ certificate_type }) => {
           className="flex justify-center items-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md h-[42px] hover:bg-primary-hoverDarkGreen col-start-11 col-span-2"
           onClick={() => {
             setLoading(true);
-            // handleExportExcel();
+            handleExportExcel();
           }}
         >
           {t('exportToExcel')}

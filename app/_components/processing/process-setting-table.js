@@ -368,6 +368,22 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
     return <LoadingOverlay w={'160px'} h={'160px'} />;
   }
 
+  const handleKeyDown = (event, id) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const [row, column] = id.split('-');
+
+      let targetRow = Number(row);
+      if (event.shiftKey) {
+        targetRow -= 1;
+      } else {
+        targetRow += 1;
+      }
+
+      const field = document.getElementById(`${targetRow}-${column}`);
+      field?.focus();
+    }
+  };
   return (
     <>
       {loading && <LoadingOverlay w="160px" h="160px" />}
@@ -468,6 +484,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
             <ul
               tabIndex={index}
               key={`un-${index}`}
+              id={`un-${index}`}
               className={`flex border-b border-gray-300 ${totalSeats[index] !== universityKey.totalseats && !calculating.current ? 'bg-red-300' : ''}`}
             >
               {Object.keys(universityKey).map((cell, cellIndex) => {
@@ -500,6 +517,10 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
                           min="0"
                           max="1000"
                           type="number"
+                          id={`${index}-${cellIndex}`}
+                          onKeyDown={event =>
+                            handleKeyDown(event, `${index}-${cellIndex}`)
+                          }
                           onWheel={handleWheel}
                           onFocus={e => e.target.select()}
                           onChange={e => {
@@ -516,6 +537,10 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
                           min="0"
                           max="1000"
                           type="number"
+                          onKeyDown={event =>
+                            handleKeyDown(event, `${index}-${cellIndex}`)
+                          }
+                          id={`${index}-${cellIndex}`}
                           onWheel={handleWheel}
                           disabled={cellIndex === 16 || totalRate !== 100}
                           onFocus={e => e.target.select()}

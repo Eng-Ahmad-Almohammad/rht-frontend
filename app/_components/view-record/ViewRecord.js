@@ -24,7 +24,7 @@ const ViewRecord = ({ id }) => {
       {
         name: t('transferSettings'),
         certificate_type: 3,
-        componant: <ProcessingSettings key={3} />
+        componant: <ProcessingSettings key={3} year={id} />
       },
       {
         name: t('objectors'),

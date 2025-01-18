@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LoadingOverlay from '@/app/_components/loading-overlay';
-import { GetProcessSettings } from '@/lib/actions';
+import { exportProcessSettingToExecl, GetProcessSettings } from '@/lib/actions';
 import { toast, ToastContainer } from 'react-toastify';
 import { signOut } from 'next-auth/react';
+import Button from '@/app/_components/button';
 
 // eslint-disable-next-line no-unused-vars
-const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
-  const { t } = useTranslation(['translation']);
+const ProcessSettingTable = ({ certificate_type, year }) => {
+  const { t, i18n } = useTranslation(['translation']);
   const [totalSeats, setTotalSeats] = useState();
   const [totalSeatsSum, setTotalSeatsSum] = useState(0);
   const [calculatedTotalSeatsSum, setCalculatedTotalSeatsSum] = useState(0);
@@ -189,18 +190,54 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
     return <LoadingOverlay w={'160px'} h={'160px'} />;
   }
 
+  const createBlob = async blob => {
+    return await new Promise(resolve => {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Process settings.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      resolve();
+    });
+  };
+
+  const handleExportExcel = async () => {
+    const response = await exportProcessSettingToExecl(i18n.language, year);
+    if (response.status === 401) {
+      signOut();
+      return;
+    } else if (response.status === 200) {
+      await createBlob(response.blob);
+      setLoading(false);
+    } else {
+      setLoading(false);
+      toast.error(t('contactAdmin'));
+    }
+  };
   return (
     <>
       {loading && <LoadingOverlay w="160px" h="160px" />}
-      <div className="my-2 sticky top-0 z-10">
+      <div className="my-2 sticky top-0 z-10 grid grid-cols-12 gap-4">
         <input
           type="search"
           placeholder={t('majorCode')}
-          className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-3"
+          className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-10"
           onChange={e => {
             handleSearch(e);
           }}
         />
+        <Button
+          onClick={() => {
+            setLoading(true);
+            handleExportExcel();
+          }}
+          className={'col-start-11 col-span-2 h-[42px]'}
+        >
+          {t('exportToExcel')}
+        </Button>
       </div>
       <div className="w-full border border-gray-300">
         <ul className="flex bg-primary-darkGreen text-white border-b border-gray-300 sticky top-10 z-10">
