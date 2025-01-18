@@ -149,10 +149,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       } = responseBody;
 
       if (final_approved) {
-        if (
-          approvalLockedRoutes.includes(request.nextUrl.pathname) ||
-          request.nextUrl.pathname.includes('/final-result')
-        ) {
+        if (approvalLockedRoutes.includes(request.nextUrl.pathname)) {
           return NextResponse.redirect(
             new URL('/process-completed', request.nextUrl)
           );

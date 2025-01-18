@@ -73,45 +73,6 @@ const MinimumRateInnerTable = ({ certificate_type }) => {
     }, 500);
   };
 
-  // const createBlob = async blob => {
-  //   return await new Promise(resolve => {
-  //     const url = window.URL.createObjectURL(blob);
-  //     const link = document.createElement('a');
-  //     link.href = url;
-  //     link.download = 'Inquiry report.xlsx';
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
-  //     window.URL.revokeObjectURL(url);
-  //     resolve();
-  //   });
-  // };
-
-  // const handleExportExcel = async () => {
-  //   let filters = '?';
-  //   Object.keys(filter).map((item, index) => {
-  //     if (filter[item] !== '' && String(filter[item]).trim() !== '') {
-  //       if (index === 0) {
-  //         filters += `${item}=${filter[item]}`;
-  //       } else {
-  //         filters += `&${item}=${filter[item]}`;
-  //       }
-  //     }
-  //   });
-  //   setFilter(filter);
-  //   const response = await exportExeclInquiryReport(filters, locale);
-  //   if (response.status === 401) {
-  //     signOut();
-  //     return;
-  //   } else if (response.status === 200) {
-  //     await createBlob(response.blob);
-  //     setLoading(false);
-  //   } else {
-  //     setLoading(false);
-  //     toast.error(t('contactAdmin'));
-  //   }
-  // };
-
   useEffect(() => {
     setLoading(true);
     if (filter['year'] === '' && filter['year'].trim() === '') {

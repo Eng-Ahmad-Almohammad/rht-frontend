@@ -73,7 +73,10 @@ const FinalList = () => {
               setHeighEductionApproval(responseBody.high_education_approved);
               setIsFinalApproval(responseBody.final_approved);
             } else if (index === 2) {
-              setNotes(responseBody);
+              const parsedNotes = responseBody.map(value => {
+                return `${i18n.language === 'ar' ? value?.created_by?.full_name_ar || '' : value?.created_by?.full_name_en || ''}: ${value?.text}`;
+              });
+              setNotes(parsedNotes);
             }
             setLoading(false);
           } else {
@@ -267,14 +270,17 @@ const FinalList = () => {
           ) : (
             ''
           )}
-          {userPermissions.includes('12') &&
+          {(userPermissions.includes('12') || isAdmin) &&
           isFirstApprove &&
           !heighEductionApproval &&
           !isFinalApproval ? (
             <>
-              <Button onClick={handleHighEductionAccept}>
-                {t('higherEductionAcceptTransfers')}
-              </Button>
+              {' '}
+              {userPermissions.includes('12') && (
+                <Button onClick={handleHighEductionAccept}>
+                  {t('higherEductionAcceptTransfers')}
+                </Button>
+              )}
               <Button
                 onClick={handleHighEductionReject}
                 className="bg-primary-red  hover:bg-red-500"

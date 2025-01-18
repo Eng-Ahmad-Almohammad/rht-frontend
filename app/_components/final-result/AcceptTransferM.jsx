@@ -120,8 +120,8 @@ const AcceptTransfersMinistry = ({ certificate_type, id }) => {
             t('studentGPA'),
             t('acceptedOptionCode'),
             t('acceptableOption'),
-            t('majorCode'),
-            t('acceptedSpecialization')
+            t('oldMajorCode'),
+            t('oldMajor')
           ]}
         />
 

@@ -164,11 +164,11 @@ const Page = () => {
           <span className="px-2">{t('studentsContiguousRateReport')}</span>
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
-          <div className="flex flex-row gap-4">
+          <div className="grid grid-cols-12 p-5 gap-4">
             <input
               type="search"
               placeholder={t('searchByNationalNumber')}
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-5"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-1 col-span-3"
               onChange={e => {
                 handleSearch(e, 'national_number');
               }}
@@ -176,7 +176,7 @@ const Page = () => {
             <input
               type="search"
               placeholder={t('searchByYear')}
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-6 col-span-5"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-4 col-span-3"
               onChange={e => {
                 handleSearch(e, 'year');
               }}
@@ -184,14 +184,14 @@ const Page = () => {
             <input
               type="search"
               placeholder={t('searchByMajorCode')}
-              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-6 col-span-5"
+              className="border border-primary-darkGreen rounded-md p-2 w-full h-[42px] self-center col-start-7 col-span-3"
               onChange={e => {
                 handleSearch(e, 'major_code');
               }}
             />
 
             <Button
-              className="flex justify-center items-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md h-[42px] hover:bg-primary-hoverDarkGreen col-start-11 col-span-2"
+              className="flex justify-center items-center bg-primary-darkGreen min-w-24 text-white p-3 rounded-md h-[42px] hover:bg-primary-hoverDarkGreen col-start-10 col-span-2"
               onClick={() => {
                 setLoading(true);
                 handleExportExcel();

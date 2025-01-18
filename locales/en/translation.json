@@ -266,7 +266,7 @@
   "minimumAcceptanceRate": "Minimum Acceptance Rate",
   "AcceptType": "Accept Type",
   "RejectionReason": "Rejection Reason",
-  "honorableStudentStatus": "Honorable Students' Status",
+  "honorableStudentStatus": "Honorable Student Status",
   "activeUsers": "Active Users",
   "editNotification": "Edit Notification",
   "inActiveUsers": "In Active Users",
@@ -278,5 +278,7 @@
   "searchByMajorCode": "Search By Major Code",
   "totalEnteredSeatsGovernorate": "Total Entered Seats * Governorate Percent",
   "systemIsWaitingForHeighEducation": "The system is currently waiting for heigh education response. Please try again later.",
-  "systemIsWaitingForFinalDecision": "The system is currently waiting for final approval. Please try again later."
+  "systemIsWaitingForFinalDecision": "The system is currently waiting for final approval. Please try again later.",
+  "oldMajorCode": "Old Major code",
+  "oldMajor": "Old Major"
 }

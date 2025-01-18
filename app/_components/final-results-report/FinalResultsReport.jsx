@@ -196,8 +196,8 @@ const FinalResultsReport = ({ certificate_type }) => {
             t('acceptedOptionCode'),
             t('acceptableOption'),
             t('note'),
-            t('majorCode'),
-            t('acceptedSpecialization')
+            t('oldMajorCode'),
+            t('oldMajor')
           ]}
         />
 

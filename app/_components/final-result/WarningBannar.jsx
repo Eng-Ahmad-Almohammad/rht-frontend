@@ -11,7 +11,7 @@ const WarningBannar = ({ notes }) => {
       <ul className="list-disc pl-6">
         {notes.map((note, index) => (
           <li key={index} className="text-sm">
-            {note.text}
+            {note}
           </li>
         ))}
       </ul>
