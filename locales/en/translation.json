@@ -236,7 +236,7 @@
   "acceptHeighEduction": "The approval has been done",
   "rejectHeighEduction": "The rejection has been done",
   "finalApproval": "Transfer result has been approved for this year",
-  "systemOpen": "System is open again",
+  "systemOpen": "The transfer process has been done",
   "addNote": "Please add your notes",
   "minimumGPA": "Minimum GPA",
   "major": "Major",
@@ -280,5 +280,9 @@
   "systemIsWaitingForHeighEducation": "The system is currently waiting for heigh education response. Please try again later.",
   "systemIsWaitingForFinalDecision": "The system is currently waiting for final approval. Please try again later.",
   "oldMajorCode": "Old Major code",
-  "oldMajor": "Old Major"
+  "oldMajor": "Old Major",
+  "sendingSmsInBackground": "Sending SMS is being sent in the background, you can leave the page safely",
+  "studentsWithNoSms": "Students who did not receive SMS",
+  "resendSms": "Resend SMS to students",
+  "alreadySent": "Already sent"
 }

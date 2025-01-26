@@ -1,11 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Table from '@/app/_components/tables/Table';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { getObjectedStudentsSMS, getSMS, sendSMS } from '@/lib/actions';
+import {
+  getObjectedStudentsSMS,
+  getSMS,
+  sendSMSPerTemplate
+} from '@/lib/actions';
 import 'react-toastify/dist/ReactToastify.css';
 import { signOut } from 'next-auth/react';
 import Pagination from '@/app/_components/Pagination';
@@ -25,12 +28,18 @@ const OtherMessage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedTemplate, setSelectedTemplate] = useState();
   const [selectedStudents, setSelectedStudents] = useState([]);
+  const [refresh, setRefresh] = useState(false);
+  const [filters, setFilters] = useState({
+    national_number: ''
+  });
+  const [debouncedValue, setDebouncedValue] = useState(filters);
 
   const parseData = data => {
     const parsedData = [];
+    const studentToSelect = [];
     data?.map(v => {
       if (v?.is_other_sms) {
-        selectedStudents.push(v?.id);
+        studentToSelect.push(v?.id);
       }
       parsedData.push([
         locale === 'ar'
@@ -50,6 +59,7 @@ const OtherMessage = () => {
         locale === 'ar' ? v?.new_major?.name_ar : v?.new_major?.name_en,
 
         v?.transfer_result_display,
+        v?.is_other_sms_sent ? t('yes') : t('no'),
         [
           <CheckField
             key={v?.id}
@@ -61,12 +71,13 @@ const OtherMessage = () => {
         ]
       ]);
     });
-    setSelectedStudents(selectedStudents);
+
+    setSelectedStudents(studentToSelect);
     return parsedData;
   };
 
   const fetchSmsList = async () => {
-    const response = await getSMS();
+    const response = await getSMS(true);
     if (response === null) {
       toast.error(t('somethingWentWring'));
       return null;
@@ -92,6 +103,7 @@ const OtherMessage = () => {
 
   const fetchStudentsData = async () => {
     const response = await getObjectedStudentsSMS(
+      filters,
       (currentPage - 1) * pageSize,
       pageSize
     );
@@ -123,25 +135,32 @@ const OtherMessage = () => {
 
   const handleSave = async () => {
     const data = {
-      all_students: false,
       group_ids: selectedStudents,
       template_code: selectedTemplate
     };
-
-    const response = await sendSMS(data);
-    const { status } = response;
-    if (status === 401) {
-      return signOut();
-    }
-    if (status === 200) {
-      toast.success(t('sendSMS'));
+    const response = await sendSMSPerTemplate(data);
+    if (response === null) {
+      toast.error(t('somethingWentWring'));
       setLoading(false);
-    } else if (status === 403) {
-      setLoading(false);
-      toast.error(t('youDoNotHavePermission'));
     } else {
-      setLoading(false);
-      toast.error(t('contactAdmin'));
+      const { status } = response;
+      if (status === 401) {
+        return signOut();
+      }
+      if (status === 200) {
+        setRefresh(!refresh);
+        toast.success(t('sendSMS'));
+        setTimeout(() => {
+          window.location.reload();
+        }, 2000);
+        setLoading(false);
+      } else if (status === 403) {
+        setLoading(false);
+        toast.error(t('youDoNotHavePermission'));
+      } else {
+        setLoading(false);
+        toast.error(t('contactAdmin'));
+      }
     }
     return null;
   };
@@ -151,22 +170,29 @@ const OtherMessage = () => {
   };
 
   useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(filters);
+      setCurrentPage(1);
+    }, 1000);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters]);
+
+  useEffect(() => {
     setLoading(true);
     fetchSmsList();
     fetchStudentsData();
-  }, [currentPage]);
+    if (debouncedValue) {
+      fetchStudentsData();
+    }
+  }, [currentPage, debouncedValue, refresh]);
 
   return (
     <>
       {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
       <>
         <div className="grid grid-cols-12 p-5 gap-4">
-          <div className="flex items-center col-span-12 text-secondary-darkGold font-semibold text-2xl my-6">
-            <span>
-              <Image src="/home.png" width={25} height={25} alt="logo" />
-            </span>
-            <span className="px-2">{t('objectors')}</span>
-          </div>
           <div className="bg-white col-start-1 col-span-12 rounded-md p-3 ">
             <div className="flex flex-row gap-3">
               <select
@@ -185,6 +211,12 @@ const OtherMessage = () => {
                   </option>
                 ))}
               </select>
+              <input
+                type="search"
+                placeholder={t('searchByNationalNumber')}
+                className="border border-primary-darkGreen rounded-md p-2 w-full h-[45px]"
+                onChange={e => setFilters({ national_number: e.target.value })}
+              />
             </div>
             <Table
               rows={students}
@@ -197,6 +229,7 @@ const OtherMessage = () => {
                 t('studentGPA'),
                 t('acceptableOption'),
                 t('note'),
+                t('alreadySent'),
                 ''
               ]}
             />
@@ -210,6 +243,7 @@ const OtherMessage = () => {
               {t('cancel')}
             </Button>
             <Button
+              disabled={!selectedTemplate || selectedStudents.length === 0}
               btnType="button"
               onClick={() => {
                 setLoading(true);
@@ -220,18 +254,6 @@ const OtherMessage = () => {
             </Button>
           </div>
         </div>
-        <ToastContainer
-          position="top-center"
-          autoClose={5000}
-          hideProgressBar={false}
-          newestOnTop={false}
-          closeOnClick
-          rtl={locale === 'ar'}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-          theme="light"
-        />
       </>
     </>
   );
