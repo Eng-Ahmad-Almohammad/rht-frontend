@@ -113,7 +113,7 @@ const ProcessSettingTable = ({ certificate_type, year }) => {
   };
 
   const getUniversities = async () => {
-    const response = await GetProcessSettings(certificate_type);
+    const response = await GetProcessSettings(certificate_type, year);
     if (response === null) {
       toast.error(t('somethingWentWring'));
     } else {

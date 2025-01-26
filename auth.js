@@ -210,6 +210,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               return NextResponse.redirect(
                 new URL('/unauthorized', request.nextUrl)
               );
+            } else {
+              return true;
             }
           }
         }

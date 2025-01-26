@@ -12,7 +12,8 @@ import {
   GetSystemStatus,
   toggleFinalApprove,
   toggleFirstApprove,
-  toggleHeighEducationApprove
+  toggleHeighEducationApprove,
+  sendSMS
 } from '@/lib/actions';
 import { toast } from 'react-toastify';
 import LoadingOverlay from '@/app/_components/loading-overlay';
@@ -231,9 +232,29 @@ const FinalList = () => {
         toast.error(t('youDoNotHavePermission'));
         setLoading(false);
       } else if (status === 200) {
+        toast.success(t('sendingSmsInBackground'));
         setIsFinalApproval(true);
-        toast.success(t('finalApproval'));
         setLoading(false);
+        const response = await sendSMS();
+        const { status, responseBody } = response;
+        if (status === 401) {
+          // eslint-disable-next-line consistent-return
+          return signOut();
+        }
+        if (status === 200) {
+          toast.success(t('finalApproval'));
+          toast.success(t('sendSMS'));
+          setLoading(false);
+        } else if (status === 403) {
+          setLoading(false);
+          toast.error(t('youDoNotHavePermission'));
+        } else if (status === 400) {
+          setLoading(false);
+          toast.error(responseBody.error);
+        } else {
+          setLoading(false);
+          toast.error(t('contactAdmin'));
+        }
       } else {
         toast.error(t('contactAdmin'));
         setLoading(false);

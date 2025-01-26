@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ToastContainer } from 'react-toastify';
 import ProcessSettingTable from './process-setting-table';
+import ProcessSettingInnerTable from './process-setting-inner-table';
 
 const ProcessingSettings = ({ year }) => {
   const { t } = useTranslation(['translation']);
@@ -37,7 +38,7 @@ const ProcessingSettings = ({ year }) => {
         name: t('internal'),
         certificate_type: 4,
         componant: (
-          <ProcessSettingTable key={4} certificate_type={4} year={year} />
+          <ProcessSettingInnerTable key={4} certificate_type={4} year={year} />
         )
       }
     ]);

@@ -238,7 +238,7 @@
   "acceptHeighEduction": "تم الاعتماد بنجاح",
   "rejectHeighEduction": "تم الرفض بنجاح",
   "finalApproval": "تم اعتماد المناقلة لهذه السنة",
-  "systemOpen": "النظام مفتوح مرة أخرى",
+  "systemOpen": "تم الانهاء من المناقلة",
   "addNote": "أرجو إدخال الملاحظات",
   "minimumGPA": "أدنى معدل",
   "major": "التخصص",
@@ -282,5 +282,9 @@
   "systemIsWaitingForHeighEducation": "النظام ينتظر نتيجة رد القبول الموحد, يرجى المحاولة مرة أخرى لاحقًا.",
   "systemIsWaitingForFinalDecision": "النظام ينتظر الاعتماد النهائي, يرجى المحاولة مرة أخرى لاحقًا.",
   "oldMajorCode": "رمز التخصص القديم",
-  "oldMajor": "التخصص القديم"
+  "oldMajor": "التخصص القديم",
+  "sendingSmsInBackground": "يتم إرسال الرسائل في الخلفية يمكنك مغادرة الصفحة بأمان",
+  "studentsWithNoSms": "طلاب لم تصل لهم رسائل",
+  "resendSms": "إعادة إرسال الرسائل للطلاب",
+  "alreadySent": "تم الإرسال"
 }
