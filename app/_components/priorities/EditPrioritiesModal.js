@@ -9,11 +9,7 @@ import {
 } from '@headlessui/react';
 
 import { useTranslation } from 'react-i18next';
-import {
-  GetGovernorates,
-  getUniversities,
-  updatePriorities
-} from '@/lib/actions';
+import { getUniversities, updatePriorities } from '@/lib/actions';
 import { toast } from 'react-toastify';
 import { editPrioritiesSchema } from '@/lib/zod';
 import FormErrorField from '@/app/_components/FormErrorField';
@@ -30,7 +26,6 @@ const EditPrioritiesModal = ({
 }) => {
   const { t, i18n } = useTranslation(['translation']);
   const [loading, setLoading] = useState(false);
-  const [governorates, setGovernorates] = useState([]);
   const [formErrors, setFormErrors] = useState([]);
   const [blockSubmit, setBlockSubmit] = useState(false);
   const tranValidation = editPrioritiesSchema(t);
@@ -40,27 +35,6 @@ const EditPrioritiesModal = ({
   const [priorityObject, setPriorityObject] = useState({});
   const locale = i18n.language;
   const [priorityNumberValidation, setPriorityNumberValidation] = useState([]);
-
-  async function FetchDataGovernorates() {
-    setLoading(true);
-    const response = await GetGovernorates();
-    if (response === null) {
-      toast.error(t('failedToFetchPermissionsData'));
-    } else {
-      const { status, responseBody } = response;
-      if (status === 401) {
-        return signOut({ callbackUrl: '/login' });
-      }
-      if (status === 200) {
-        setGovernorates(responseBody);
-      } else if (status === 403) {
-        toast.error(t('youDoNotHavePermission'));
-      } else {
-        toast.error(t('contactAdmin'));
-      }
-    }
-    setLoading(false);
-  }
 
   async function FetchDataUniversities() {
     setLoading(true);
@@ -102,7 +76,6 @@ const EditPrioritiesModal = ({
   }
 
   useEffect(() => {
-    FetchDataGovernorates();
     FetchDataUniversities();
   }, []);
 
@@ -268,24 +241,13 @@ const EditPrioritiesModal = ({
                     {t('governorate')}
                     <span className="text-red-500"> * </span>
                   </label>
-                  <select
+                  <input
                     disabled
-                    name="governorate_id"
-                    defaultValue={editPriorities?.governorate_id}
-                    id="governorate_id"
+                    type="text"
+                    value={editPriorities?.governorate_name}
+                    placeholder={editPriorities?.governorate_name}
                     className="block w-full mb-3 h-[45px] px-3 py-2 rounded-md shadow-sm cursor-not-allowed bg-gray-100 text-gray-500 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400"
-                  >
-                    <option value="" disabled>
-                      -- {t('selectGovernorate')} --
-                    </option>
-
-                    {governorates.map(option => (
-                      <option key={option.id} value={option.id}>
-                        {locale === 'en' ? option.name_en : option.name_ar}
-                      </option>
-                    ))}
-                  </select>
-                  <FormErrorField error={formErrors?.governorate_id} />
+                  />
                 </div>
               </form>
               {loading === true ? (
@@ -316,16 +278,6 @@ const EditPrioritiesModal = ({
                               locale === 'ar' ? 'رقم الأولوية' : 'Priority'
                             }
                             defaultValue={un.priority}
-                            // onInput={e => {
-                            //   // Ensure only integers are entered
-                            //   e.target.value = e.target.value.replace(
-                            //     /\D/g,
-                            //     ''
-                            //   );
-                            // }}
-                            // onChange={e =>
-                            //   handlePriorityChange(i, e.target.value)
-                            // }
                             onInput={e => handleOnInput(e, i)}
                           />
                         </li>

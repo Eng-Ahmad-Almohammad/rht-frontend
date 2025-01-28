@@ -12,7 +12,6 @@ import {
   GetSystemStatus,
   toggleFinalApprove,
   toggleFirstApprove,
-  toggleHeighEducationApprove,
   sendSMS
 } from '@/lib/actions';
 import { toast } from 'react-toastify';
@@ -22,6 +21,7 @@ import AcceptTransfers from './AcceptTransfers';
 import NoteModal from './Note';
 import WarningBannar from '@/app/_components/final-result/WarningBannar';
 import AcceptTransfersMinistry from './AcceptTransferM';
+import ApprovalNote from './ApprovalNote';
 
 const FinalList = () => {
   const { t, i18n } = useTranslation(['translation']);
@@ -34,7 +34,8 @@ const FinalList = () => {
   const [isFirstApprove, setIsFirstApprove] = useState(false);
   const [heighEductionApproval, setHeighEductionApproval] = useState(false);
   const [isFinalApproval, setIsFinalApproval] = useState(false);
-  const [show, setShow] = useState(false);
+  const [showRejectPopup, setShowRejectPopup] = useState(false);
+  const [showAcceptPopup, setShowAcceptPopup] = useState(false);
   const [refresh, setRefresh] = useState(false);
   const [notes, setNotes] = useState([]);
   const currentYear = new Date().getFullYear();
@@ -185,35 +186,14 @@ const FinalList = () => {
     }
   };
 
+  // eslint-disable-next-line require-await
   const handleHighEductionAccept = async () => {
-    setLoading(true);
-    const response = await toggleHeighEducationApprove();
-    if (response === null) {
-      toast.error(t('somethingWentWring'));
-      setLoading(false);
-    } else {
-      const { status } = response;
-      if (status === 401) {
-        signOut();
-        return;
-      }
-      if (status === 403) {
-        toast.error(t('youDoNotHavePermission'));
-        setLoading(false);
-      } else if (status === 200) {
-        setHeighEductionApproval(true);
-        toast.success(t('acceptHeighEduction'));
-        setLoading(false);
-      } else {
-        toast.error(t('contactAdmin'));
-        setLoading(false);
-      }
-    }
+    setShowAcceptPopup(true);
   };
 
   // eslint-disable-next-line require-await
   const handleHighEductionReject = async () => {
-    setShow(true);
+    setShowRejectPopup(true);
   };
 
   const handleFinalApproval = async () => {
@@ -334,13 +314,23 @@ const FinalList = () => {
             <Tab tabs={data} />
           )}
         </div>
-        {show && (
+        {showRejectPopup && (
           <NoteModal
-            show={show}
-            setShow={setShow}
+            show={showRejectPopup}
+            setShow={setShowRejectPopup}
             setRefresh={setRefresh}
             setLoading={setLoading}
             setIsFirstApprove={setIsFirstApprove}
+          />
+        )}
+
+        {showAcceptPopup && (
+          <ApprovalNote
+            show={showAcceptPopup}
+            setShow={setShowAcceptPopup}
+            setRefresh={setRefresh}
+            setLoading={setLoading}
+            setHeighEductionApproval={setHeighEductionApproval}
           />
         )}
       </div>

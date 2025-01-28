@@ -75,7 +75,8 @@ const ObjectedTransfers = ({ certificate_type }) => {
           ? locale === 'ar'
             ? `${v?.choice_four?.university?.name_ar} / ${v?.choice_four?.name_ar}`
             : `${v?.choice_four?.university?.name_en} / ${v?.choice_four?.name_en}`
-          : ''
+          : '',
+        v.from_external_source ? t('no') : t('yes')
       ]);
     });
     return parsedData;
@@ -198,7 +199,8 @@ const ObjectedTransfers = ({ certificate_type }) => {
                 t('firstOption'),
                 t('secondOption'),
                 t('thirdOption'),
-                t('forthOption')
+                t('forthOption'),
+                t('AddedManually')
               ]}
             />
             <Pagination

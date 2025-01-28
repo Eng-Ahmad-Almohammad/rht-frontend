@@ -287,5 +287,6 @@
   "alreadySent": "Already sent",
   "mustBe255CharactersLong": "Must be 255 characters long or less",
   "CannotSetDefaultTemplateAsInactive": "Cannot set default template as inactive",
-  "isHeighEducation": "Heigh Eduction User"
+  "isHeighEducation": "Heigh Eduction User",
+  "AddedManually": "Added Manually"
 }
