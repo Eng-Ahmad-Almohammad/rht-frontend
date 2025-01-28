@@ -49,6 +49,7 @@ const EditPrioritiesModal = ({
       if (status === 200) {
         const selectedData = [];
         const unSelectedData = [];
+        const newPriorityObject = {};
         responseBody.map(university => {
           const un = editPriorities?.universities.find(
             item => item.id === university.id
@@ -59,11 +60,12 @@ const EditPrioritiesModal = ({
               checked: true,
               priority: un.order
             });
-            priorityObject[selectedData.length - 1] = un.order;
+            newPriorityObject[selectedData.length - 1] = un.order;
           } else {
             unSelectedData.push(university);
           }
         });
+        setPriorityObject(newPriorityObject);
         setUnselectedUniversities(unSelectedData);
         setSelectedUniversities(selectedData);
       } else if (status === 403) {
@@ -81,22 +83,32 @@ const EditPrioritiesModal = ({
 
   const handlePriorityChange = (index, order) => {
     const selected = [...selectedUniversities];
-    selected[index].order = Number(order);
+    selected[index].priority = Number(order);
     setSelectedUniversities(selected);
   };
 
   const handleOnInput = (e, i) => {
+    const newPriorityObject = priorityObject;
+    if (e.target.value === '') {
+      delete newPriorityObject[i];
+    }
     const sanitizedValue = e.target.value.replace(/\D/g, '');
     clearTimeout(typing.current);
     typing.current = setTimeout(() => {
       const parsedValue = parseInt(sanitizedValue, 10);
-      const isValueInObject = Object.values(priorityObject).some(
+      const isValueInObject = Object.values(newPriorityObject).some(
         value => value === parsedValue
       );
       if (parseInt(sanitizedValue) !== 0 && !isValueInObject) {
+        if (e.target.value !== '') {
+          newPriorityObject[i] = parsedValue;
+          setPriorityObject(newPriorityObject);
+        }
+
         e.target.value = sanitizedValue;
         handlePriorityChange(i, e.target.value);
       } else {
+        setPriorityObject(newPriorityObject);
         e.target.value = '';
         handlePriorityChange(i, e.target.value);
       }
@@ -113,9 +125,13 @@ const EditPrioritiesModal = ({
     }
     const newSelected = [
       ...selectedUniversities,
-      { ...foundObject, priority: priorityCount }
+      { ...foundObject, check: true, priority: priorityCount }
     ];
-    priorityObject[newSelected.length - 1] = priorityCount;
+    const newPriorityObject = {};
+    newSelected.map((item, index) => {
+      newPriorityObject[index] = item.priority;
+    });
+    setPriorityObject(newPriorityObject);
     setSelectedUniversities(newSelected);
   };
 
@@ -313,9 +329,6 @@ const EditPrioritiesModal = ({
                         value={''}
                         placeholder={
                           locale === 'ar' ? 'رقم الأولوية' : 'Priority'
-                        }
-                        onChange={e =>
-                          handlePriorityChange(university.id, e.target.value)
                         }
                         disabled={true}
                       />

@@ -26,11 +26,13 @@ const Notification = () => {
   const [confirmSaveSmsModal, setConfirmSaveSmsModal] = useState(false);
   const [refreshSms, setRefreshSms] = useState(false);
   const [active, setActive] = useState(true);
+  const [isDefault, setIsDefault] = useState(true);
   const [templateData, setTemplateData] = useState({
     template_code: '',
     template_text: '',
     subject: '',
-    is_default: active
+    is_active: active,
+    is_default: isDefault
   });
   const textareaRef = useRef(null);
   const [tokens, setTokens] = useState([]);
@@ -103,12 +105,20 @@ const Notification = () => {
       // setLoading(true);
       setFormErrors([]);
       const templateBody = templateData;
+      if (templateData.is_default && templateData.is_active === false) {
+        toast.error(t('CannotSetDefaultTemplateAsInactive'));
+        setLoading(false);
+        setLoadingBTN(false);
+        setBlockSubmit(false);
+        return;
+      }
       const response = await addNewSmsTemplate(templateBody, locale);
       if (response === null) {
         toast.error(t('failedToFetchTemplate'));
       } else {
         const { status, responseBody } = response;
         if (status === 401) {
+          // eslint-disable-next-line consistent-return
           return signOut({ callbackUrl: '/login' });
         }
         if (status === 201) {
@@ -135,12 +145,13 @@ const Notification = () => {
         }
       }
     }
+    // eslint-disable-next-line consistent-return
     return null;
   };
 
   function handleNotification(e) {
     e.preventDefault();
-    if (active) {
+    if (isDefault) {
       setConfirmSaveSmsModal(true);
     } else {
       handleAddSMS(e);
@@ -148,13 +159,24 @@ const Notification = () => {
   }
   const handleChange = (e, inputName) => {
     if (inputName === 'is_default') {
-      setActive(!active);
-    }
+      setTemplateData(prev => ({
+        ...prev,
+        is_default: !isDefault
+      }));
 
-    setTemplateData(prev => ({
-      ...prev,
-      [inputName]: e.target.value
-    }));
+      setIsDefault(!isDefault);
+    } else if (inputName === 'is_active') {
+      setTemplateData(prev => ({
+        ...prev,
+        is_active: !active
+      }));
+      setActive(!active);
+    } else {
+      setTemplateData(prev => ({
+        ...prev,
+        [inputName]: e.target.value
+      }));
+    }
   };
 
   useEffect(() => {
@@ -220,44 +242,84 @@ const Notification = () => {
                   />
                   <FormErrorField error={formErrors?.subject} />
                 </div>
-
-                <div className="col-span-3 px-3 mb-4">
-                  <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="templateIsDefault"
-                  >
-                    {t('templateIsDefault')}
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <div className="flex items-center space-x-4">
-                    <label className="inline-flex items-center">
-                      <input
-                        type="radio"
-                        name="is_default"
-                        value="true"
-                        checked={active === true}
-                        onChange={e => handleChange(e, 'is_default')}
-                        className="form-radio text-primary-darkGreen"
-                      />
-                      <span className="ml-2 text-gray-700 px-2">
-                        {t('yes')}
-                      </span>
+                <div className="grid grid-cols-2 gap-4 col-span-2">
+                  <div className="px-3 mb-4">
+                    <label
+                      className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                      htmlFor="templateStatus"
+                    >
+                      {t('templateStatus')}
+                      <span className="text-red-500">*</span>
                     </label>
-                    <label className="inline-flex items-center px-2">
-                      <input
-                        type="radio"
-                        name="is_default"
-                        value="false"
-                        checked={active === false}
-                        onChange={e => handleChange(e, 'is_default')}
-                        className="form-radio text-primary-darkGreen"
-                      />
-                      <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
-                    </label>
+                    <div className="flex items-center space-x-4">
+                      <label className="inline-flex items-center">
+                        <input
+                          type="radio"
+                          name="is_active"
+                          value="true"
+                          checked={active === true}
+                          onChange={e => handleChange(e, 'is_active')}
+                          className="form-radio text-primary-darkGreen"
+                        />
+                        <span className="ml-2 text-gray-700 px-2">
+                          {t('active')}
+                        </span>
+                      </label>
+                      <label className="inline-flex items-center px-2">
+                        <input
+                          type="radio"
+                          name="is_active"
+                          value="false"
+                          checked={active === false}
+                          onChange={e => handleChange(e, 'is_active')}
+                          className="form-radio text-primary-darkGreen"
+                        />
+                        <span className="ml-2 text-gray-700 px-2">
+                          {t('notActive')}
+                        </span>
+                      </label>
+                    </div>
+                    <FormErrorField error={formErrors?.is_active} />
                   </div>
-                  <FormErrorField error={formErrors?.is_default} />
+                  <div className="px-3 mb-4">
+                    <label
+                      className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                      htmlFor="templateIsDefault"
+                    >
+                      {t('templateIsDefault')}
+                      <span className="text-red-500">*</span>
+                    </label>
+                    <div className="flex items-center space-x-4">
+                      <label className="inline-flex items-center">
+                        <input
+                          type="radio"
+                          name="is_default"
+                          value="true"
+                          checked={isDefault === true}
+                          onChange={e => handleChange(e, 'is_default')}
+                          className="form-radio text-primary-darkGreen"
+                        />
+                        <span className="ml-2 text-gray-700 px-2">
+                          {t('yes')}
+                        </span>
+                      </label>
+                      <label className="inline-flex items-center px-2">
+                        <input
+                          type="radio"
+                          name="is_default"
+                          value="false"
+                          checked={isDefault === false}
+                          onChange={e => handleChange(e, 'is_default')}
+                          className="form-radio text-primary-darkGreen"
+                        />
+                        <span className="ml-2 text-gray-700 px-2">
+                          {t('no')}
+                        </span>
+                      </label>
+                    </div>
+                    <FormErrorField error={formErrors?.is_default} />
+                  </div>
                 </div>
-
                 <div className="col-span-4 px-3 mb-4">
                   <div style={{ marginBottom: '10px' }}>
                     {tokens.map(token => (

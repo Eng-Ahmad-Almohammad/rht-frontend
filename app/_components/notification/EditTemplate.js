@@ -93,6 +93,8 @@ const HandleEdit = ({ id }) => {
       if (templateData.is_default && templateData.is_active === false) {
         toast.error(t('CannotSetDefaultTemplateAsInactive'));
         setLoading(false);
+        setLoadingBTN(false);
+        setBlockSubmit(false);
         return;
       }
       const response = await updateSMSTemplate(id, template, locale);

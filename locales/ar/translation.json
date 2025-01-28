@@ -288,7 +288,7 @@
   "resendSms": "إعادة إرسال الرسائل للطلاب",
   "alreadySent": "تم الإرسال",
   "mustBe255CharactersLong": "هذا الحقل يجب ان يكون 255 حرف أو أقل",
-  "CannotSetDefaultTemplateAsInactive": "لا يمكن تغير النوذج لغير فعّال لأنه نموذج افتراضي",
+  "CannotSetDefaultTemplateAsInactive": "لا يمكن أن يكون النوذج غير فعّال لأنه نموذج افتراضي",
   "isHeighEducation": "مستخدم قبول موحد",
   "AddedManually": "مضاف يدويا"
 }
