@@ -8,7 +8,8 @@ import {
   updateUserSchema,
   fullNameArSchema,
   fullNameEnSchema,
-  military_rank
+  military_rank,
+  phoneNumberSchema
 } from '@/lib/zod';
 import { useTranslation } from 'react-i18next';
 import {
@@ -34,12 +35,14 @@ const EditUser = ({ id }) => {
   const { i18n } = useTranslation();
   const locale = i18n.language;
   const tranValidation = updateUserSchema(t);
+  const phoneNumberSchemaValidation = phoneNumberSchema(t);
   const [active, setActive] = useState(true);
   const [ranks, setRanks] = useState([]);
   const [permissions, setPermissions] = useState([]);
   const [options, setOptions] = useState();
   const [isHeighEducation, setIsHeighEducation] = useState(false);
   const [selectedPermissions, setSelectedPermissions] = useState([]);
+  const [selectedMilitaryRank, setSelectedMilitaryRank] = useState([]);
   const [formErrors, setFormErrors] = useState({
     username: null,
     phone_number: null,
@@ -149,6 +152,7 @@ const EditUser = ({ id }) => {
           responseBody.permissions.some(perm => perm.code === '12')
         );
         setSelectedPermissions(perms);
+        setSelectedMilitaryRank(responseBody.military_rank.id);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
       } else {
@@ -359,6 +363,13 @@ const EditUser = ({ id }) => {
         }));
         return null;
       } else {
+        const validatedFields = phoneNumberSchemaValidation.safeParse({
+          phoneNumber: value
+        });
+        if (!validatedFields.success) {
+          setFormErrors(validatedFields.error.flatten().fieldErrors);
+          return null;
+        }
         const response = await validateUniqueness(requestBody, locale);
         if (response === null) {
           toast.error(t('failedToFetchPermissionsData'));
@@ -513,421 +524,415 @@ const EditUser = ({ id }) => {
         </div>
         <div className="bg-white col-start-1 col-span-12 rounded-md p-5">
           {loading && <LoadingOverlay w={'160px'} h={'160px'} />}
-          <>
-            <form
-              id="EditUserForm"
-              onSubmit={e => EditUser(e)}
-              className="grid grid-cols-2 gap-4 mb-6"
-            >
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="military_rank"
-                >
-                  <span className="flex flex-row gap-1 items-center">
-                    {t('militaryRank')}{' '}
-                    <span className="text-red-500"> * </span>
-                    <Tooltip
-                      id="my-tooltip-4"
-                      place="bottom"
-                      content={[
-                        locale === 'ar'
-                          ? 'يجب اختيار رتبة عسكرية'
-                          : 'You must select a military rank.'
-                      ]}
-                    />
-                  </span>
-                </label>
-                <select
-                  id="military_rank"
-                  name="military_rank"
-                  className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
-                  defaultValue={data.name_ar}
-                >
-                  <option value="" disabled>
-                    -- {t('selectRank')} --
+
+          <form
+            id="EditUserForm"
+            onSubmit={e => EditUser(e)}
+            className="grid grid-cols-2 gap-4 mb-6"
+          >
+            <div className="col-span-1 px-3 mb-4">
+              <label
+                className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                htmlFor="military_rank"
+              >
+                <span className="flex flex-row gap-1 items-center">
+                  {t('militaryRank')} <span className="text-red-500"> * </span>
+                  <Tooltip
+                    id="my-tooltip-4"
+                    place="bottom"
+                    content={[
+                      locale === 'ar'
+                        ? 'يجب اختيار رتبة عسكرية'
+                        : 'You must select a military rank.'
+                    ]}
+                  />
+                </span>
+              </label>
+              <select
+                id="military_rank"
+                name="military_rank"
+                className="block w-full mb-3 h-[45px] px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm"
+                value={selectedMilitaryRank}
+                onChange={e => setSelectedMilitaryRank(e.target.value)}
+              >
+                <option value="" disabled>
+                  -- {t('selectRank')} --
+                </option>
+                {ranks.map(option => (
+                  <option key={option.id} value={option.id}>
+                    {locale === 'en' ? option.name_en : option.name_ar}
                   </option>
-                  {ranks.map(option => (
-                    <option key={option.id} value={option.id}>
-                      {locale === 'en' ? option.name_en : option.name_ar}
-                    </option>
-                  ))}
-                </select>
-                <FormErrorField error={formErrors?.military_rank} />
-              </div>
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="username"
-                >
-                  <span className="flex flex-row gap-1 items-center">
-                    {t('username')} <span className="text-red-500"> * </span>
-                    <Tooltip
-                      id="my-tooltip-1"
-                      place="bottom"
-                      content={[
-                        locale === 'ar'
-                          ? 'يجب إضافة ثلاثة أحرف على الأقل .'
-                          : 'At least three characters must be added.',
-                        locale === 'ar'
-                          ? 'يُسمح فقط بالأحرف، وعلامات الاقتباس، والشرطات السفلية، والواصلات، والنقاط، دون مسافات.'
-                          : 'Only letters, quotation marks, underscores, hyphens, and periods are allowed, no spaces.'
-                      ]}
-                    />
-                  </span>
-                </label>
+                ))}
+              </select>
+              <FormErrorField error={formErrors?.military_rank} />
+            </div>
+            <div className="col-span-1 px-3 mb-4">
+              <label
+                className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                htmlFor="username"
+              >
+                <span className="flex flex-row gap-1 items-center">
+                  {t('username')} <span className="text-red-500"> * </span>
+                  <Tooltip
+                    id="my-tooltip-1"
+                    place="bottom"
+                    content={[
+                      locale === 'ar'
+                        ? 'يجب إضافة ثلاثة أحرف على الأقل .'
+                        : 'At least three characters must be added.',
+                      locale === 'ar'
+                        ? 'يُسمح فقط بالأحرف، وعلامات الاقتباس، والشرطات السفلية، والواصلات، والنقاط، دون مسافات.'
+                        : 'Only letters, quotation marks, underscores, hyphens, and periods are allowed, no spaces.'
+                    ]}
+                  />
+                </span>
+              </label>
+              <input
+                className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                onBlur={e =>
+                  fetchValidateUniqueness('username', e.target.value)
+                }
+                id="username"
+                type="text"
+                name="username"
+                defaultValue={data.username}
+              />
+              <FormErrorField error={formErrors?.username} />
+            </div>
+            <div className="col-span-1 px-3 mb-4">
+              <label
+                className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                htmlFor="full_name_ar"
+              >
+                <span className="flex flex-row gap-1 items-center">
+                  {t('userNameAr')} <span className="text-red-500"> * </span>
+                  <Tooltip
+                    id="my-tooltip-2"
+                    place="bottom"
+                    content={[
+                      locale === 'ar'
+                        ? 'يجب أن يكون الحقل باللغة العربية .'
+                        : 'The field must be in Arabic.'
+                    ]}
+                  />
+                </span>
+              </label>
+              <input
+                onChange={handleInputChange}
+                className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                id="full_name_ar"
+                type="text"
+                name="full_name_ar"
+                defaultValue={data.full_name_ar}
+              />
+              <FormErrorField error={formErrors?.full_name_ar} />
+            </div>
+            <div className="col-span-1 px-3 mb-4">
+              <label
+                className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                htmlFor="full_name_en"
+              >
+                <span className="flex flex-row gap-1 items-center">
+                  {t('userNameEn')} <span className="text-red-500"> * </span>
+                  <Tooltip
+                    id="my-tooltip-3"
+                    place="bottom"
+                    content={[
+                      locale === 'ar'
+                        ? 'يجب أن يكون الحقل باللغة الإنجليزية'
+                        : 'The field must be in English.'
+                    ]}
+                  />
+                </span>
+              </label>
+              <input
+                onChange={handleInputChange}
+                className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                id="full_name_en"
+                type="text"
+                name="full_name_en"
+                defaultValue={data.full_name_en}
+              />
+              <FormErrorField error={formErrors?.full_name_en} />
+            </div>
+
+            <div className="col-span-1 px-3 mb-4">
+              <label
+                className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                htmlFor="phone_number"
+              >
+                <span className="flex flex-row gap-1 items-center">
+                  {t('phoneNumber')} <span className="text-red-500"> * </span>
+                  <Tooltip
+                    id="my-tooltip-5"
+                    place="bottom"
+                    content={[
+                      locale === 'ar'
+                        ? 'هذا الحقل يجب ان يكون 9 ارقام'
+                        : 'This field must be 9 digits.',
+                      locale === 'ar'
+                        ? 'يجب أن يبدأ رقم الهاتف بـ 77 أو 78 أو 79.'
+                        : 'The phone number must start with 77, 78, or 79.'
+                    ]}
+                  />
+                </span>
+              </label>
+              <div className="flex flex-wrap md:flex-nowrap gap-3">
                 <input
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  className="mb-0 flex-grow text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="phone_number"
                   onBlur={e =>
-                    fetchValidateUniqueness('username', e.target.value)
+                    fetchValidateUniqueness('phone_number', e.target.value)
                   }
-                  id="username"
                   type="text"
-                  name="username"
-                  defaultValue={data.username}
+                  name="phone_number"
+                  defaultValue={data.phone_number}
                 />
-                <FormErrorField error={formErrors?.username} />
-              </div>
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="full_name_ar"
+                <button
+                  disabled={
+                    verifyButton.mobileNum ||
+                    inputValidationValue.mobileNum === phoneValue ||
+                    isVerify.mobileNum === true
+                  }
+                  type="button"
+                  onClick={() => {
+                    handleVerifyMobile();
+                    setFieldToChange('phone');
+                    setShow(true);
+                  }}
+                  className={`p-3 rounded-md w-full md:w-auto ${
+                    verifyButton.mobileNum ||
+                    inputValidationValue.mobileNum === phoneValue ||
+                    isVerify.mobileNum === true
+                      ? 'bg-[#a5b99d] cursor-not-allowed text-white'
+                      : 'bg-primary-darkGreen text-white hover:bg-primary-hoverDarkGreen'
+                  }`}
                 >
-                  <span className="flex flex-row gap-1 items-center">
-                    {t('userNameAr')} <span className="text-red-500"> * </span>
-                    <Tooltip
-                      id="my-tooltip-2"
-                      place="bottom"
-                      content={[
-                        locale === 'ar'
-                          ? 'يجب أن يكون الحقل باللغة العربية .'
-                          : 'The field must be in Arabic.'
-                      ]}
-                    />
-                  </span>
-                </label>
+                  {t('verifyFromMobileNum')}
+                </button>
+              </div>
+              <FormErrorField error={formErrors?.phone_number} />
+              <FormErrorField error={formErrors?.phoneNumber} />
+            </div>
+            <div className="col-span-1 px-3 mb-4">
+              <label
+                className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                htmlFor="email"
+              >
+                <span className="flex flex-row gap-1 items-center">
+                  {t('email')} <span className="text-red-500"> * </span>
+                  <Tooltip
+                    id="my-tooltip-6"
+                    place="bottom"
+                    content={[
+                      locale === 'ar'
+                        ? 'أدخل عنوان بريد إلكتروني صحيح. تجنب المسافات أو الأحرف الخاصة.'
+                        : 'Enter a valid email address. Avoid spaces or special characters.',
+                      locale === 'ar'
+                        ? 'يرجى إدخال عنوان بريد إلكتروني صالح (مثل name@example.com).'
+                        : 'Please enter a valid email address (e.g., name@example.com).'
+                    ]}
+                  />
+                </span>
+              </label>
+              <div className="flex flex-wrap md:flex-nowrap gap-3">
                 <input
-                  onChange={handleInputChange}
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  id="full_name_ar"
+                  className="mb-0 flex-grow text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                  id="email"
+                  onBlur={e => fetchValidateUniqueness('email', e.target.value)}
                   type="text"
-                  name="full_name_ar"
-                  defaultValue={data.full_name_ar}
+                  name="email"
+                  defaultValue={data.email}
                 />
-                <FormErrorField error={formErrors?.full_name_ar} />
+                <button
+                  disabled={
+                    verifyButton.email ||
+                    inputValidationValue.email === emailValue ||
+                    isVerify.email === true
+                  }
+                  type="button"
+                  onClick={() => {
+                    handleVerifyEmail();
+
+                    setFieldToChange('email');
+                    setShow(true);
+                  }}
+                  className={`p-3 rounded-md w-full md:w-auto ${
+                    verifyButton.email ||
+                    inputValidationValue.email === emailValue ||
+                    isVerify.email === true
+                      ? 'bg-[#a5b99d] cursor-not-allowed text-white'
+                      : 'bg-primary-darkGreen text-white hover:bg-primary-hoverDarkGreen'
+                  }`}
+                >
+                  {t('verifyFromEmail')}
+                </button>
               </div>
+              <FormErrorField error={formErrors?.email} />
+            </div>
+            <div className="col-span-1 px-3 mb-4">
+              <label
+                className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                htmlFor="isHeighEducation"
+              >
+                {t('isHeighEducation')}
+                <span className="text-red-500">*</span>
+              </label>
+              <div className="flex items-center space-x-4">
+                <label className="inline-flex items-center">
+                  <input
+                    type="radio"
+                    name="isHeighEducation"
+                    value={isHeighEducation}
+                    checked={isHeighEducation ? true : false}
+                    onChange={() => {
+                      setIsHeighEducation(!isHeighEducation);
+                      const res = [];
+                      const h = permissions.filter(
+                        perm => perm.code === '12'
+                      )[0]?.id;
+
+                      res.push(h);
+                      setSelectedPermissions(res);
+                    }}
+                    className="form-radio text-primary-darkGreen"
+                  />
+                  <span className="ml-2 text-gray-700 px-2">{t('yes')}</span>
+                </label>
+                <label className="inline-flex items-center">
+                  <input
+                    type="radio"
+                    name="isHeighEducation"
+                    value={isHeighEducation}
+                    checked={isHeighEducation ? false : true}
+                    onChange={() => {
+                      setIsHeighEducation(!isHeighEducation);
+                      setData(prev => ({ ...prev, permissions: [] }));
+                      setSelectedPermissions([]);
+                    }}
+                    className="form-radio text-primary-darkGreen"
+                  />
+                  <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
+                </label>
+              </div>
+            </div>
+            {isHeighEducation ? (
+              ''
+            ) : (
               <div className="col-span-1 px-3 mb-4">
                 <label
                   className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="full_name_en"
+                  htmlFor="permission"
                 >
                   <span className="flex flex-row gap-1 items-center">
-                    {t('userNameEn')} <span className="text-red-500"> * </span>
-                    <Tooltip
-                      id="my-tooltip-3"
-                      place="bottom"
-                      content={[
-                        locale === 'ar'
-                          ? 'يجب أن يكون الحقل باللغة الإنجليزية'
-                          : 'The field must be in English.'
-                      ]}
-                    />
-                  </span>
-                </label>
-                <input
-                  onChange={handleInputChange}
-                  className="mb-3 appearance-none block w-full bg-white text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  id="full_name_en"
-                  type="text"
-                  name="full_name_en"
-                  defaultValue={data.full_name_en}
-                />
-                <FormErrorField error={formErrors?.full_name_en} />
-              </div>
-
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="phone_number"
-                >
-                  <span className="flex flex-row gap-1 items-center">
-                    {t('phoneNumber')} <span className="text-red-500"> * </span>
-                    <Tooltip
-                      id="my-tooltip-5"
-                      place="bottom"
-                      content={[
-                        locale === 'ar'
-                          ? 'هذا الحقل يجب ان يكون 9 ارقام'
-                          : 'This field must be 9 digits.',
-                        locale === 'ar'
-                          ? 'يجب أن يبدأ رقم الهاتف بـ 77 أو 78 أو 79.'
-                          : 'The phone number must start with 77, 78, or 79.'
-                      ]}
-                    />
-                  </span>
-                </label>
-                <div className="flex flex-wrap md:flex-nowrap gap-3">
-                  <input
-                    className="mb-0 flex-grow text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="phone_number"
-                    onBlur={e =>
-                      fetchValidateUniqueness('phone_number', e.target.value)
-                    }
-                    type="text"
-                    name="phone_number"
-                    defaultValue={data.phone_number}
-                  />
-                  <button
-                    disabled={
-                      verifyButton.mobileNum ||
-                      inputValidationValue.mobileNum === phoneValue ||
-                      isVerify.mobileNum === true
-                    }
-                    type="button"
-                    onClick={() => {
-                      handleVerifyMobile();
-                      setFieldToChange('phone');
-                      setShow(true);
-                    }}
-                    className={`p-3 rounded-md w-full md:w-auto ${
-                      verifyButton.mobileNum ||
-                      inputValidationValue.mobileNum === phoneValue ||
-                      isVerify.mobileNum === true
-                        ? 'bg-[#a5b99d] cursor-not-allowed text-white'
-                        : 'bg-primary-darkGreen text-white hover:bg-primary-hoverDarkGreen'
-                    }`}
-                  >
-                    {t('verifyFromMobileNum')}
-                  </button>
-                </div>
-                <FormErrorField error={formErrors?.phone_number} />
-              </div>
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="email"
-                >
-                  <span className="flex flex-row gap-1 items-center">
-                    {t('email')} <span className="text-red-500"> * </span>
-                    <Tooltip
-                      id="my-tooltip-6"
-                      place="bottom"
-                      content={[
-                        locale === 'ar'
-                          ? 'أدخل عنوان بريد إلكتروني صحيح. تجنب المسافات أو الأحرف الخاصة.'
-                          : 'Enter a valid email address. Avoid spaces or special characters.',
-                        locale === 'ar'
-                          ? 'يرجى إدخال عنوان بريد إلكتروني صالح (مثل name@example.com).'
-                          : 'Please enter a valid email address (e.g., name@example.com).'
-                      ]}
-                    />
-                  </span>
-                </label>
-                <div className="flex flex-wrap md:flex-nowrap gap-3">
-                  <input
-                    className="mb-0 flex-grow text-primary-darkGreen border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="email"
-                    onBlur={e =>
-                      fetchValidateUniqueness('email', e.target.value)
-                    }
-                    type="text"
-                    name="email"
-                    defaultValue={data.email}
-                  />
-                  <button
-                    disabled={
-                      verifyButton.email ||
-                      inputValidationValue.email === emailValue ||
-                      isVerify.email === true
-                    }
-                    type="button"
-                    onClick={() => {
-                      handleVerifyEmail();
-
-                      setFieldToChange('email');
-                      setShow(true);
-                    }}
-                    className={`p-3 rounded-md w-full md:w-auto ${
-                      verifyButton.email ||
-                      inputValidationValue.email === emailValue ||
-                      isVerify.email === true
-                        ? 'bg-[#a5b99d] cursor-not-allowed text-white'
-                        : 'bg-primary-darkGreen text-white hover:bg-primary-hoverDarkGreen'
-                    }`}
-                  >
-                    {t('verifyFromEmail')}
-                  </button>
-                </div>
-                <FormErrorField error={formErrors?.email} />
-              </div>
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="isHeighEducation"
-                >
-                  {t('isHeighEducation')}
-                  <span className="text-red-500">*</span>
-                </label>
-                <div className="flex items-center space-x-4">
-                  <label className="inline-flex items-center">
-                    <input
-                      type="radio"
-                      name="isHeighEducation"
-                      value={isHeighEducation}
-                      checked={isHeighEducation ? true : false}
-                      onChange={() => {
-                        setIsHeighEducation(!isHeighEducation);
-                        const res = [];
-                        const h = permissions.filter(
-                          perm => perm.code === '12'
-                        )[0]?.id;
-
-                        res.push(h);
-                        setSelectedPermissions(res);
-                      }}
-                      className="form-radio text-primary-darkGreen"
-                    />
-                    <span className="ml-2 text-gray-700 px-2">{t('yes')}</span>
-                  </label>
-                  <label className="inline-flex items-center">
-                    <input
-                      type="radio"
-                      name="isHeighEducation"
-                      value={isHeighEducation}
-                      checked={isHeighEducation ? false : true}
-                      onChange={() => {
-                        setIsHeighEducation(!isHeighEducation);
-                        setData(prev => ({ ...prev, permissions: [] }));
-                        setSelectedPermissions([]);
-                      }}
-                      className="form-radio text-primary-darkGreen"
-                    />
-                    <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
-                  </label>
-                </div>
-              </div>
-              {isHeighEducation ? (
-                ''
-              ) : (
-                <div className="col-span-1 px-3 mb-4">
-                  <label
-                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                    htmlFor="permission"
-                  >
-                    <span className="flex flex-row gap-1 items-center">
-                      {t('permission')}
-                      <span className="text-red-500"> * </span>
-                      <Tooltip
-                        id="my-tooltip-7"
-                        place="top"
-                        content={[
-                          locale === 'ar'
-                            ? 'يمكنك اختيار أذونات متعددة حسب الحاجة.'
-                            : 'You can choose multiple permissions as required'
-                        ]}
-                      />
-                    </span>
-                  </label>
-                  <Select
-                    name="permission"
-                    closeMenuOnSelect={false}
-                    components={animatedComponents}
-                    isMulti
-                    options={options}
-                    placeholder={t('permission')}
-                    onChange={handleChange}
-                    value={data.permissions?.map(permission => ({
-                      value: permission.id,
-                      label:
-                        locale === 'en'
-                          ? permission.name_en
-                          : permission.name_ar
-                    }))}
-                  />
-
-                  <FormErrorField error={formErrors?.permission} />
-                </div>
-              )}
-              <div className="col-span-1 px-3 mb-4">
-                <label
-                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="isActive"
-                >
-                  <span className="flex flex-row gap-1 items-center">
-                    {t('isActive')}
+                    {t('permission')}
                     <span className="text-red-500"> * </span>
                     <Tooltip
-                      id="my-tooltip-9"
-                      place="bottom"
+                      id="my-tooltip-7"
+                      place="top"
                       content={[
                         locale === 'ar'
-                          ? 'اختر نعم لتحديد المستخدم كنشط أو لا لتعطيله.'
-                          : 'Select Yes to mark the user as active or No to deactivate them.',
-                        locale === 'ar'
-                          ? 'المستخدمون النشطون لديهم وصول إلى حساباتهم. يتم تقييد المستخدمين غير النشطين.'
-                          : 'Active users have access to their accounts. Inactive users are restricted.',
-                        locale === 'ar'
-                          ? 'استخدم هذا الخيار للتحكم في حالة حساب المستخدم.'
-                          : 'Use this option to control the users account status.'
+                          ? 'يمكنك اختيار أذونات متعددة حسب الحاجة.'
+                          : 'You can choose multiple permissions as required'
                       ]}
                     />
                   </span>
                 </label>
-                <div className="flex items-center space-x-4">
-                  <label className="inline-flex items-center">
-                    <input
-                      type="radio"
-                      name="isActive"
-                      value="true"
-                      checked={active === true}
-                      onChange={() => setActive(true)}
-                      className="form-radio text-primary-darkGreen"
-                    />
-                    <span className="ml-2 text-gray-700 px-2">
-                      {t('active')}
-                    </span>
-                  </label>
-                  <label className="inline-flex items-center px-2">
-                    <input
-                      type="radio"
-                      name="isActive"
-                      value="false"
-                      checked={active === false}
-                      onChange={() => setActive(false)}
-                      className="form-radio text-primary-darkGreen"
-                    />
-                    <span className="ml-2 text-gray-700 px-2">
-                      {t('notActive')}
-                    </span>
-                  </label>
-                </div>
-                <FormErrorField error={formErrors?.isActive} />
+                <Select
+                  name="permission"
+                  closeMenuOnSelect={false}
+                  components={animatedComponents}
+                  isMulti
+                  options={options}
+                  placeholder={t('permission')}
+                  onChange={handleChange}
+                  value={data.permissions?.map(permission => ({
+                    value: permission.id,
+                    label:
+                      locale === 'en' ? permission.name_en : permission.name_ar
+                  }))}
+                />
+
+                <FormErrorField error={formErrors?.permission} />
               </div>
-            </form>
-            <div className="w-full flex flex-row justify-between">
-              <Button
-                btnType="link"
-                variation="dangerous"
-                url="/users"
-                disabled={loading || blockSubmit}
+            )}
+            <div className="col-span-1 px-3 mb-4">
+              <label
+                className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                htmlFor="isActive"
               >
-                {t('cancel')}
-              </Button>
-              <Button
-                btnType="button"
-                form="EditUserForm"
-                type="submit"
-                disabled={
-                  loading ||
-                  blockSubmit ||
-                  isVerify.email === false ||
-                  isVerify.mobileNum === false
-                }
-              >
-                {t('save')}
-              </Button>
+                <span className="flex flex-row gap-1 items-center">
+                  {t('isActive')}
+                  <span className="text-red-500"> * </span>
+                  <Tooltip
+                    id="my-tooltip-9"
+                    place="bottom"
+                    content={[
+                      locale === 'ar'
+                        ? 'اختر نعم لتحديد المستخدم كنشط أو لا لتعطيله.'
+                        : 'Select Yes to mark the user as active or No to deactivate them.',
+                      locale === 'ar'
+                        ? 'المستخدمون النشطون لديهم وصول إلى حساباتهم. يتم تقييد المستخدمين غير النشطين.'
+                        : 'Active users have access to their accounts. Inactive users are restricted.',
+                      locale === 'ar'
+                        ? 'استخدم هذا الخيار للتحكم في حالة حساب المستخدم.'
+                        : 'Use this option to control the users account status.'
+                    ]}
+                  />
+                </span>
+              </label>
+              <div className="flex items-center space-x-4">
+                <label className="inline-flex items-center">
+                  <input
+                    type="radio"
+                    name="isActive"
+                    value="true"
+                    checked={active === true}
+                    onChange={() => setActive(true)}
+                    className="form-radio text-primary-darkGreen"
+                  />
+                  <span className="ml-2 text-gray-700 px-2">{t('active')}</span>
+                </label>
+                <label className="inline-flex items-center px-2">
+                  <input
+                    type="radio"
+                    name="isActive"
+                    value="false"
+                    checked={active === false}
+                    onChange={() => setActive(false)}
+                    className="form-radio text-primary-darkGreen"
+                  />
+                  <span className="ml-2 text-gray-700 px-2">
+                    {t('notActive')}
+                  </span>
+                </label>
+              </div>
+              <FormErrorField error={formErrors?.isActive} />
             </div>
-          </>
+          </form>
+          <div className="w-full flex flex-row justify-between">
+            <Button
+              btnType="link"
+              variation="dangerous"
+              url="/users"
+              disabled={loading || blockSubmit}
+            >
+              {t('cancel')}
+            </Button>
+            <Button
+              btnType="button"
+              form="EditUserForm"
+              type="submit"
+              disabled={
+                loading ||
+                blockSubmit ||
+                isVerify.email === false ||
+                isVerify.mobileNum === false
+              }
+            >
+              {t('save')}
+            </Button>
+          </div>
         </div>
       </div>
       {show && (
