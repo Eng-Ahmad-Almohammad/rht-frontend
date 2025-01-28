@@ -181,10 +181,10 @@
   "newMajor": "New Major",
   "settingsHaveBeenSavedSuccessfully": "Settings Have Been Saved Successfully",
   "templateCode": "Template Code",
-  "templateSubject": "Template Subject",
+  "templateSubject": "Target Students",
   "templateText": "Template Text",
   "templateStatus": "Template Status",
-  "templateDefault": "templateDefault",
+  "templateDefault": "template Default",
   "addNotification": "Add Notification",
   "failedToFetchTemplate": "Failed To Fetch Templates",
   "templateHasBeenAddedSuccessfully": "Template has been added successfully",
@@ -284,5 +284,8 @@
   "sendingSmsInBackground": "Sending SMS is being sent in the background, you can leave the page safely",
   "studentsWithNoSms": "Students who did not receive SMS",
   "resendSms": "Resend SMS to students",
-  "alreadySent": "Already sent"
+  "alreadySent": "Already sent",
+  "mustBe255CharactersLong": "Must be 255 characters long or less",
+  "CannotSetDefaultTemplateAsInactive": "Cannot set default template as inactive",
+  "isHeighEducation": "Heigh Eduction User"
 }

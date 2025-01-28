@@ -286,5 +286,8 @@
   "sendingSmsInBackground": "يتم إرسال الرسائل في الخلفية يمكنك مغادرة الصفحة بأمان",
   "studentsWithNoSms": "طلاب لم تصل لهم رسائل",
   "resendSms": "إعادة إرسال الرسائل للطلاب",
-  "alreadySent": "تم الإرسال"
+  "alreadySent": "تم الإرسال",
+  "mustBe255CharactersLong": "هذا الحقل يجب ان يكون 255 حرف أو أقل",
+  "CannotSetDefaultTemplateAsInactive": "لا يمكن تغير النوذج لغير فعّال لأنه نموذج افتراضي",
+  "isHeighEducation": "مستخدم قبول موحد"
 }

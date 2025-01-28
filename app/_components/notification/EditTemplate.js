@@ -89,14 +89,19 @@ const HandleEdit = ({ id }) => {
       setLoading(false);
     } else {
       setFormErrors([]);
-      setLoading(true);
       const template = templateData;
+      if (templateData.is_default && templateData.is_active === false) {
+        toast.error(t('CannotSetDefaultTemplateAsInactive'));
+        setLoading(false);
+        return;
+      }
       const response = await updateSMSTemplate(id, template, locale);
       if (response === null) {
         toast.error(t('failedToFetchTemplate'));
       } else {
         const { status, responseBody } = response;
         if (status === 401) {
+          // eslint-disable-next-line consistent-return
           return signOut({ callbackUrl: '/login' });
         }
         if (status === 200) {
@@ -116,6 +121,7 @@ const HandleEdit = ({ id }) => {
         }
       }
     }
+    // eslint-disable-next-line consistent-return
     return { validatedFields };
   };
 
