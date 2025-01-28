@@ -36,6 +36,8 @@ const CreateNewUser = () => {
   const tranValidation = createUserSchema(t);
   const [ranks, setRanks] = useState([]);
   const [permissions, setPermissions] = useState([]);
+  const [options, setOptions] = useState();
+  const [isHeighEducation, setIsHeighEducation] = useState(false);
   const [selectedPermissions, setSelectedPermissions] = useState([]);
   const [formErrors, setFormErrors] = useState({
     username: null,
@@ -100,6 +102,16 @@ const CreateNewUser = () => {
       }
       if (status === 200) {
         setPermissions(responseBody);
+        const avaOptions =
+          responseBody?.length > 0
+            ? responseBody
+                .filter(perm => perm.code !== '12')
+                .map(perm => ({
+                  value: perm?.id,
+                  label: locale === 'en' ? perm?.name_en : perm?.name_ar
+                }))
+            : [];
+        setOptions(avaOptions);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
       } else {
@@ -318,14 +330,6 @@ const CreateNewUser = () => {
       selected ? selected.map(option => option.value) : []
     );
   };
-
-  const options =
-    permissions?.length > 0
-      ? permissions.map(perm => ({
-          value: perm?.id,
-          label: locale === 'en' ? perm?.name_en : perm?.name_ar
-        }))
-      : [];
 
   const handleInputChange = e => {
     const { name, value } = e.target;
@@ -675,40 +679,88 @@ const CreateNewUser = () => {
                 </div>
                 <FormErrorField error={formErrors?.email} />
               </div>
-
               <div className="col-span-1 px-3 mb-4">
                 <label
-                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="permission"
+                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="isHeighEducation"
                 >
-                  <span className="flex flex-row gap-1 items-center">
-                    {t('permission')}
-                    <span className="text-red-500"> * </span>
-                    <Tooltip
-                      id="my-tooltip-9"
-                      place="top"
-                      content={[
-                        locale === 'ar'
-                          ? 'يمكنك اختيار أذونات متعددة حسب الحاجة.'
-                          : 'You can choose multiple permissions as required'
-                      ]}
-                    />
-                  </span>
+                  {t('isHeighEducation')}
+                  <span className="text-red-500">*</span>
                 </label>
-                <Select
-                  name="permission"
-                  closeMenuOnSelect={false}
-                  components={animatedComponents}
-                  isMulti
-                  options={options}
-                  placeholder={
-                    locale === 'en' ? 'Choose Roles' : 'إختر الصلاحيات'
-                  }
-                  onChange={handleChange}
-                />
+                <div className="flex items-center space-x-4">
+                  <label className="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="isHeighEducation"
+                      value={isHeighEducation}
+                      onChange={() => {
+                        setIsHeighEducation(!isHeighEducation);
+                        const res = [];
+                        const h = permissions.filter(
+                          perm => perm.code === '12'
+                        )[0]?.id;
 
-                <FormErrorField error={formErrors?.permission} />
+                        res.push(h);
+                        setSelectedPermissions(res);
+                      }}
+                      className="form-radio text-primary-darkGreen"
+                    />
+
+                    <span className="ml-2 text-gray-700 px-2">{t('yes')}</span>
+                  </label>
+                  <label className="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="isHeighEducation"
+                      value={isHeighEducation}
+                      defaultChecked={true}
+                      onChange={() => {
+                        setIsHeighEducation(!isHeighEducation);
+                        setSelectedPermissions([]);
+                      }}
+                      className="form-radio text-primary-darkGreen"
+                    />
+                    <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
+                  </label>
+                </div>
               </div>
+              {isHeighEducation ? (
+                ''
+              ) : (
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="permission"
+                  >
+                    <span className="flex flex-row gap-1 items-center">
+                      {t('permission')}
+                      <span className="text-red-500"> * </span>
+                      <Tooltip
+                        id="my-tooltip-9"
+                        place="top"
+                        content={[
+                          locale === 'ar'
+                            ? 'يمكنك اختيار أذونات متعددة حسب الحاجة.'
+                            : 'You can choose multiple permissions as required'
+                        ]}
+                      />
+                    </span>
+                  </label>
+                  <Select
+                    name="permission"
+                    closeMenuOnSelect={false}
+                    components={animatedComponents}
+                    isMulti
+                    options={options}
+                    placeholder={
+                      locale === 'en' ? 'Choose Roles' : 'إختر الصلاحيات'
+                    }
+                    onChange={handleChange}
+                  />
+
+                  <FormErrorField error={formErrors?.permission} />
+                </div>
+              )}
             </form>
 
             <div className="w-full flex flex-row justify-between">

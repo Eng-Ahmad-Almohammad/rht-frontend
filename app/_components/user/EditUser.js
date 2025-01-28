@@ -37,6 +37,8 @@ const EditUser = ({ id }) => {
   const [active, setActive] = useState(true);
   const [ranks, setRanks] = useState([]);
   const [permissions, setPermissions] = useState([]);
+  const [options, setOptions] = useState();
+  const [isHeighEducation, setIsHeighEducation] = useState(false);
   const [selectedPermissions, setSelectedPermissions] = useState([]);
   const [formErrors, setFormErrors] = useState({
     username: null,
@@ -108,6 +110,16 @@ const EditUser = ({ id }) => {
       }
       if (status === 200) {
         setPermissions(responseBody);
+        const avaOptions =
+          responseBody?.length > 0
+            ? responseBody
+                .filter(perm => perm.code !== '12')
+                .map(perm => ({
+                  value: perm?.id,
+                  label: locale === 'en' ? perm?.name_en : perm?.name_ar
+                }))
+            : [];
+        setOptions(avaOptions);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
       } else {
@@ -133,6 +145,9 @@ const EditUser = ({ id }) => {
         setEmailValue(responseBody.email);
         setActive(responseBody.is_active);
         const perms = responseBody.permissions.map(perm => perm.id);
+        setIsHeighEducation(
+          responseBody.permissions.some(perm => perm.code === '12')
+        );
         setSelectedPermissions(perms);
       } else if (status === 403) {
         toast.error(t('youDoNotHavePermission'));
@@ -240,11 +255,6 @@ const EditUser = ({ id }) => {
       }
     }
   }
-
-  const options = permissions.map(perm => ({
-    value: perm.id,
-    label: locale === 'en' ? perm.name_en : perm.name_ar
-  }));
 
   async function fetchValidateUniqueness(field, value) {
     const requestBody = {
@@ -750,44 +760,94 @@ const EditUser = ({ id }) => {
                 </div>
                 <FormErrorField error={formErrors?.email} />
               </div>
-
               <div className="col-span-1 px-3 mb-4">
                 <label
-                  className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
-                  htmlFor="permission"
+                  className="block tracking-wide text-primary-darkGreen font-bold mb-2"
+                  htmlFor="isHeighEducation"
                 >
-                  <span className="flex flex-row gap-1 items-center">
-                    {t('permission')}
-                    <span className="text-red-500"> * </span>
-                    <Tooltip
-                      id="my-tooltip-7"
-                      place="top"
-                      content={[
-                        locale === 'ar'
-                          ? 'يمكنك اختيار أذونات متعددة حسب الحاجة.'
-                          : 'You can choose multiple permissions as required'
-                      ]}
-                    />
-                  </span>
+                  {t('isHeighEducation')}
+                  <span className="text-red-500">*</span>
                 </label>
-                <Select
-                  name="permission"
-                  closeMenuOnSelect={false}
-                  components={animatedComponents}
-                  isMulti
-                  options={options}
-                  placeholder={t('permission')}
-                  onChange={handleChange}
-                  value={data.permissions?.map(permission => ({
-                    value: permission.id,
-                    label:
-                      locale === 'en' ? permission.name_en : permission.name_ar
-                  }))}
-                />
+                <div className="flex items-center space-x-4">
+                  <label className="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="isHeighEducation"
+                      value={isHeighEducation}
+                      checked={isHeighEducation ? true : false}
+                      onChange={() => {
+                        setIsHeighEducation(!isHeighEducation);
+                        const res = [];
+                        const h = permissions.filter(
+                          perm => perm.code === '12'
+                        )[0]?.id;
 
-                <FormErrorField error={formErrors?.permission} />
+                        res.push(h);
+                        setSelectedPermissions(res);
+                      }}
+                      className="form-radio text-primary-darkGreen"
+                    />
+                    <span className="ml-2 text-gray-700 px-2">{t('yes')}</span>
+                  </label>
+                  <label className="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="isHeighEducation"
+                      value={isHeighEducation}
+                      checked={isHeighEducation ? false : true}
+                      onChange={() => {
+                        setIsHeighEducation(!isHeighEducation);
+                        setData(prev => ({ ...prev, permissions: [] }));
+                        setSelectedPermissions([]);
+                      }}
+                      className="form-radio text-primary-darkGreen"
+                    />
+                    <span className="ml-2 text-gray-700 px-2">{t('no')}</span>
+                  </label>
+                </div>
               </div>
+              {isHeighEducation ? (
+                ''
+              ) : (
+                <div className="col-span-1 px-3 mb-4">
+                  <label
+                    className="block   tracking-wide text-primary-darkGreen font-bold mb-2"
+                    htmlFor="permission"
+                  >
+                    <span className="flex flex-row gap-1 items-center">
+                      {t('permission')}
+                      <span className="text-red-500"> * </span>
+                      <Tooltip
+                        id="my-tooltip-7"
+                        place="top"
+                        content={[
+                          locale === 'ar'
+                            ? 'يمكنك اختيار أذونات متعددة حسب الحاجة.'
+                            : 'You can choose multiple permissions as required'
+                        ]}
+                      />
+                    </span>
+                  </label>
+                  <Select
+                    name="permission"
+                    closeMenuOnSelect={false}
+                    components={animatedComponents}
+                    isMulti
+                    options={options}
+                    placeholder={t('permission')}
+                    onChange={handleChange}
+                    value={data.permissions?.map(permission => ({
+                      value: permission.id,
+                      label:
+                        locale === 'en'
+                          ? permission.name_en
+                          : permission.name_ar
+                    }))}
+                  />
 
+                  <FormErrorField error={formErrors?.permission} />
+                </div>
+              )}
               <div className="col-span-1 px-3 mb-4">
                 <label
                   className="block tracking-wide text-primary-darkGreen font-bold mb-2"
