@@ -36,6 +36,7 @@ const NoteModal = ({
 
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
+      setLoading(false);
     } else {
       const response = await addNote(JSON.stringify({ text: text }));
       if (response === null) {

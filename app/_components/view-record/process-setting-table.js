@@ -433,7 +433,7 @@ const ProcessSettingTable = ({ certificate_type, year }) => {
                     disabled
                     onWheel={handleWheel}
                     type="number"
-                    value={governoratesRate[value] || 0}
+                    value={governoratesRate[value]?.toFixed(2) || 0}
                     className="w-full h-full p-1 m-0 border-2 border-gray-300 text-left disabled:cursor-not-allowed disabled:bg-secondary-gray disabled:border-gray-400"
                   />
                 </li>
