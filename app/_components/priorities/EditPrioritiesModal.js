@@ -89,10 +89,15 @@ const EditPrioritiesModal = ({
 
   const handleOnInput = (e, i) => {
     const newPriorityObject = priorityObject;
+
     if (e.target.value === '') {
       delete newPriorityObject[i];
     }
+
     const sanitizedValue = e.target.value.replace(/\D/g, '');
+    if (newPriorityObject[i] === parseInt(sanitizedValue, 10)) {
+      return;
+    }
     clearTimeout(typing.current);
     typing.current = setTimeout(() => {
       const parsedValue = parseInt(sanitizedValue, 10);
@@ -108,6 +113,7 @@ const EditPrioritiesModal = ({
         e.target.value = sanitizedValue;
         handlePriorityChange(i, e.target.value);
       } else {
+        delete newPriorityObject[i];
         setPriorityObject(newPriorityObject);
         e.target.value = '';
         handlePriorityChange(i, e.target.value);
@@ -232,7 +238,6 @@ const EditPrioritiesModal = ({
         transition
         className="fixed inset-0 bg-gray-500/75 transition-opacity"
       />
-
       <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
         <div className="flex min-h-full items-end justify-center p-4 sm:items-center sm:p-0">
           <DialogPanel className="relative transform overflow-hidden rounded-lg bg-white shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">

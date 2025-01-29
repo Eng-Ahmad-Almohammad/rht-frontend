@@ -352,11 +352,15 @@ const EditUser = ({ id }) => {
 
       setIsVerify(pre => ({
         ...pre,
-        mobileNum: false
+        mobileNum: true
       }));
 
       if (value === phoneValue) {
-        setFormErrors(pre => ({ ...pre, phone_number: null }));
+        setFormErrors(pre => ({
+          ...pre,
+          phone_number: null,
+          phoneNumber: null
+        }));
         setIsVerify(pre => ({
           ...pre,
           mobileNum: true
@@ -370,6 +374,15 @@ const EditUser = ({ id }) => {
           setFormErrors(validatedFields.error.flatten().fieldErrors);
           return null;
         }
+        setIsVerify(pre => ({
+          ...pre,
+          mobileNum: false
+        }));
+        setFormErrors(pre => ({
+          ...pre,
+          phone_number: null,
+          phoneNumber: null
+        }));
         const response = await validateUniqueness(requestBody, locale);
         if (response === null) {
           toast.error(t('failedToFetchPermissionsData'));
