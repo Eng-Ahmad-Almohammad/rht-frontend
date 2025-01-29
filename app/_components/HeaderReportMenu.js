@@ -17,7 +17,7 @@ const DropDownReports = () => {
       name: t('inboundAndOutboundReport'),
       href: '/reports/inbound-and-outbound-report'
     },
-    { name: t('finalResultsReport'), href: '/reports/final-results-report' },
+    { name: t('finalResultsReport'), href: '/reports/transfer-results-report' },
     {
       name: t('studentsContiguousRateReport'),
       href: '/reports/students-contiguous-rate-report'
