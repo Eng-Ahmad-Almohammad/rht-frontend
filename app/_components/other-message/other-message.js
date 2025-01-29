@@ -66,7 +66,6 @@ const OtherMessage = () => {
             isChecked={v?.is_other_sms}
             id={v?.id}
             setSelectedStudents={setSelectedStudents}
-            selectedStudents={selectedStudents}
           />
         ]
       ]);

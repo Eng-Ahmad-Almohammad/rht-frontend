@@ -6,12 +6,7 @@ import { useState } from 'react';
 import { toast, ToastContainer } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 
-const CheckField = ({
-  isChecked,
-  id,
-  setSelectedStudents,
-  selectedStudents
-}) => {
+const CheckField = ({ isChecked, id, setSelectedStudents }) => {
   const [check, setCheck] = useState(isChecked);
   const { t } = useTranslation(['translation']);
 
@@ -21,14 +16,13 @@ const CheckField = ({
       signOut();
       return;
     } else if (response.status === 200) {
-      if (!isCheck) {
-        selectedStudents.push(id);
-        setSelectedStudents(selectedStudents);
-      } else {
-        const indexToRemove = selectedStudents.indexOf(id);
-        selectedStudents.splice(indexToRemove, 1);
-        setSelectedStudents(selectedStudents);
-      }
+      setSelectedStudents(prevSelected => {
+        if (!isCheck) {
+          return [...prevSelected, id];
+        } else {
+          return prevSelected.filter(studentId => studentId !== id);
+        }
+      });
     } else {
       toast.error(t('contactAdmin'));
       window.location.reload();
