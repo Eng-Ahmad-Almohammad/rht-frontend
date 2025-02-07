@@ -8,6 +8,7 @@ import { signOut, getSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { GetCurrentUserData } from '@/lib/actions';
 import { useTranslation } from 'react-i18next';
+import { blacklistRefreshToken } from '@/lib/auth';
 
 const Avatar = ({ t }) => {
   // eslint-disable-next-line no-unused-vars
@@ -35,6 +36,11 @@ const Avatar = ({ t }) => {
     fetchData();
   }, []);
 
+  const logout = async () => {
+    const refresh = session.user.refresh;
+
+    await blacklistRefreshToken({ refresh });
+  };
   return (
     <Menu
       as="div"
@@ -64,7 +70,12 @@ const Avatar = ({ t }) => {
           </Link>
         </MenuItem>
 
-        <MenuItem onClick={() => signOut({ callbackUrl: '/login' })}>
+        <MenuItem
+          onClick={() => {
+            logout();
+            signOut({ callbackUrl: '/login' });
+          }}
+        >
           <Link
             href="#"
             className="flex justify-between px-4 py-2 text-sm text-black data-[focus]:bg-gray-100  data-[focus]:text-secondary-darkGold  "

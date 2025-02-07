@@ -80,6 +80,8 @@ const OTPPopup = ({ isOpen, onClose, username, password }) => {
       try {
         const result = await signIn('credentials', {
           otpNumber: otp,
+          password: password,
+          username: username,
           redirect: false
         });
         if (result.code === '400') {

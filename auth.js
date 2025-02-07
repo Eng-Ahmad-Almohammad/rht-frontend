@@ -19,7 +19,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     signIn: '/login'
   },
   session: {
-    strategy: 'jwt'
+    strategy: 'jwt',
+    maxAge: 8 * 60 * 60
   },
   callbacks: {
     async authorized({ auth, request }) {
@@ -271,14 +272,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Credentials({
       credentials: {
-        otpNumber: {}
+        otpNumber: '',
+        password: '',
+        username: ''
       },
       //! give the user the credentials he have when he trying to login in to system
       async authorize(credentials) {
         let user = null;
         const bodyJs = JSON.stringify({
           // eslint-disable-next-line camelcase
-          otp_number: credentials.otpNumber
+          otp_number: credentials.otpNumber,
+          password: credentials.password,
+          username: credentials.username
         });
         const response = await verifyLoginOTP(bodyJs);
         if (response === null) {

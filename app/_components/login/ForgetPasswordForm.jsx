@@ -13,7 +13,7 @@ import { toast } from 'react-toastify';
 
 const ForgetPasswordForm = () => {
   const router = useRouter();
-  const { t } = useTranslation(['translation']);
+  const { t, i18n } = useTranslation(['translation']);
   const [toggle, setToggle] = useState(true);
   const [confirmToggle, setConfirmToggle] = useState(true);
   const [formErrors, setFormErrors] = useState([]);
@@ -40,12 +40,16 @@ const ForgetPasswordForm = () => {
     if (!validatedFields.success) {
       setFormErrors(validatedFields.error.flatten().fieldErrors);
     } else {
-      const response = await forgetPassword({
-        // eslint-disable-next-line camelcase
-        new_password: password,
-        // eslint-disable-next-line camelcase
-        otp_number
-      });
+      const response = await forgetPassword(
+        {
+          // eslint-disable-next-line camelcase
+          new_password: password,
+          // eslint-disable-next-line camelcase
+          otp_number,
+          username: sessionStorage.getItem('username')
+        },
+        i18n.language
+      );
       if (response === null) {
         toast.error(t('failedToResetPassword'));
       } else {
@@ -73,21 +77,27 @@ const ForgetPasswordForm = () => {
     // eslint-disable-next-line camelcase
     const is_phone_number = 'phone' === sessionStorage.getItem('verifyBy');
     const username = sessionStorage.getItem('username');
-    const response = await sendForgetPasswordOTP({
-      username,
-      // eslint-disable-next-line camelcase
-      is_phone_number
-    });
+    const response = await sendForgetPasswordOTP(
+      {
+        username,
+        // eslint-disable-next-line camelcase
+        is_phone_number
+      },
+      i18n.language
+    );
     if (response === null) {
       toast.error(t('failedToSendOTP'));
     } else {
-      const { status } = response;
+      const { status, responseBody } = response;
       if (status === 404) {
         setFormErrors({ username: [t('invalidUsername')] });
         return;
       }
       if (status === 201) {
-        toast.success(t('otpIsSent'));
+        // eslint-disable-next-line no-unused-expressions
+        responseBody?.error?.[0] !== undefined
+          ? (toast.warning(responseBody.error[0]), setResend(false))
+          : toast.success(t('otpIsSent'));
       } else {
         toast.error(t('contactAdmin'));
       }
@@ -134,7 +144,10 @@ const ForgetPasswordForm = () => {
             </button>
           </div>
         </div>
-        <FormErrorField error={formErrors?.otp_number} />
+        <FormErrorField
+          className={'break-words max-w-[300px]'}
+          error={formErrors?.otp_number}
+        />
       </div>
       <div className="mb-4">
         <label htmlFor="password" className="block text-sm font-medium mb-1">
@@ -155,7 +168,10 @@ const ForgetPasswordForm = () => {
             className="cursor-pointer ml-2"
           />
         </div>
-        <FormErrorField error={formErrors?.password} />
+        <FormErrorField
+          className={'break-words max-w-[300px]'}
+          error={formErrors?.password}
+        />
       </div>
       <div className="mb-4">
         <label
@@ -179,7 +195,10 @@ const ForgetPasswordForm = () => {
             className="cursor-pointer ml-2"
           />
         </div>
-        <FormErrorField error={formErrors?.confirmPassword} />
+        <FormErrorField
+          className={'break-words max-w-[300px]'}
+          error={formErrors?.confirmPassword}
+        />
       </div>
       <div className="text-center max-h-[42px] w-full bg-primary-darkGreen text-white rounded-md hover:bg-primary-lightGreen mb-3">
         <button
