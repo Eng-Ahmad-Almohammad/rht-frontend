@@ -13,7 +13,7 @@ import Link from 'next/link';
 
 const UsernameForm = () => {
   const router = useRouter();
-  const { t } = useTranslation(['translation']);
+  const { t, i18n } = useTranslation(['translation']);
   const [formErrors, setFormErrors] = useState([]);
   const [username, setUsername] = useState('');
   const [loadingVerifyByPhone, setLoadingVerifyByPhone] = useState(false);
@@ -36,11 +36,14 @@ const UsernameForm = () => {
     } else {
       // eslint-disable-next-line camelcase
       const is_phone_number = otpType === 'phone';
-      const response = await sendForgetPasswordOTP({
-        username,
-        // eslint-disable-next-line camelcase
-        is_phone_number
-      });
+      const response = await sendForgetPasswordOTP(
+        {
+          username,
+          // eslint-disable-next-line camelcase
+          is_phone_number
+        },
+        i18n.language
+      );
       if (response === null) {
         toast.error(t('failedToSendOTP'));
       } else {

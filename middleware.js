@@ -17,6 +17,8 @@ export const middleware = async request => {
 
   // If no redirect, proceed with the i18n routing logic
   const i18nResponse = await i18nRouter(request, i18nConfig);
+  i18nResponse.headers.delete('x-next-i18n-router-locale');
+  i18nResponse.headers.set('X-Frame-Options', 'DENY');
   return i18nResponse;
 };
 
