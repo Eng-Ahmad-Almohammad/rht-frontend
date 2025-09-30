@@ -14,6 +14,15 @@ import ProcessSettingMajor from './process-setting-major';
 
 const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
   const { t } = useTranslation(['translation']);
+
+  // Utility function to fix floating-point precision issues
+  const add = (...nums) => {
+    return (
+      nums.reduce((acc, n) => acc + Math.round((n + Number.EPSILON) * 100), 0) /
+      100
+    );
+  };
+
   const [totalSeats, setTotalSeats] = useState();
   const [totalSeatsSum, setTotalSeatsSum] = useState(0);
   const [openModal, setOpenModal] = useState(false);
@@ -61,9 +70,12 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
             key !== 'university_name' &&
             key !== 'major_code'
           ) {
-            totalSeatsTemp += major[key];
+            totalSeatsTemp = add(totalSeatsTemp, major[key]);
             if (governorateTotalTemp[key]) {
-              governorateTotalTemp[key] += major[key];
+              governorateTotalTemp[key] = add(
+                governorateTotalTemp[key],
+                major[key]
+              );
             } else {
               governorateTotalTemp[key] = major[key];
             }
@@ -83,7 +95,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
     await Promise.all(
       governorates.map(item => {
         if (item.rate) {
-          totalRateTemp += item.rate;
+          totalRateTemp = add(totalRateTemp, item.rate);
         }
       })
     );
@@ -110,14 +122,20 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
             key !== 'major_code'
           ) {
             if (governorateTotalTemp[key]) {
-              governorateTotalTemp[key] += major[key];
+              governorateTotalTemp[key] = add(
+                governorateTotalTemp[key],
+                major[key]
+              );
             } else {
               governorateTotalTemp[key] = major[key];
             }
           }
         });
-        totalSeatsTemp += major.totalseats;
-        calculatedTotalSeatsTemp += totalSeatsArray[index];
+        totalSeatsTemp = add(totalSeatsTemp, major.totalseats);
+        calculatedTotalSeatsTemp = add(
+          calculatedTotalSeatsTemp,
+          totalSeatsArray[index]
+        );
         index += 1;
       }),
       governorate.map(item => {
@@ -177,7 +195,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
           key !== 'university_name' &&
           key !== 'major_code'
         ) {
-          totalSeatsTemp += major[key];
+          totalSeatsTemp = add(totalSeatsTemp, major[key]);
         }
       });
       totalSeats[index] = totalSeatsTemp;
@@ -212,7 +230,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
           const flooredValue = Math.floor(
             (universities[index][gover] * rate.rate) / 100
           );
-          flooredSum += flooredValue;
+          flooredSum = add(flooredSum, flooredValue);
           return {
             rate,
             value: flooredValue,
@@ -226,7 +244,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
         }
         calculations.map(calc => {
           universities[index][calc.rate.id] = calc.value;
-          totalSeatsTemp += calc.value;
+          totalSeatsTemp = add(totalSeatsTemp, calc.value);
         });
       }
       totalSeats[index] = totalSeatsTemp;
@@ -255,7 +273,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
     typingTimeout.current = setTimeout(() => {
       governorates.map(item => {
         if (item.rate) {
-          totalRateTemp += item.rate;
+          totalRateTemp = add(totalRateTemp, item.rate);
         }
       });
       setTotalRate(totalRateTemp);
@@ -272,7 +290,7 @@ const ProcessSettingTable = ({ certificate_type, setHasChanges }) => {
               key !== 'university_name' &&
               key !== 'major_code'
             ) {
-              totalSeatsTemp += item[key];
+              totalSeatsTemp = add(totalSeatsTemp, item[key]);
             }
           });
           totalSeats[itemIndex] = totalSeatsTemp;
